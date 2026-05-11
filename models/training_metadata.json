@@ -1,9 +1,9 @@
 {
   "best_model": "XGBoost + SMOTE",
-  "accuracy_mean": 87.65,
-  "f1_macro_mean": 87.63,
-  "holdout_test_accuracy": 87.5,
-  "holdout_test_f1_macro": 87.56,
+  "accuracy_mean": 87.59,
+  "f1_macro_mean": 87.57,
+  "holdout_test_accuracy": 87.61,
+  "holdout_test_f1_macro": 87.67,
   "n_features": 69,
   "feature_names": [
     "Raw_Energy",
@@ -107,23 +107,26 @@
       "f1_std": 1.84
     },
     "XGBoost + SMOTE": {
-      "accuracy_mean": 87.65,
-      "accuracy_std": 1.03,
-      "f1_mean": 87.63,
-      "f1_std": 1.02
+      "accuracy_mean": 87.59,
+      "accuracy_std": 1.07,
+      "f1_mean": 87.57,
+      "f1_std": 1.06
     }
   },
-  "timestamp": "2026-05-11T12:52:06.796203",
+  "timestamp": "2026-05-11T19:24:27.417029",
   "has_smote": true,
   "has_xgboost": true,
   "selected_models": [
     "rf",
     "xgb"
   ],
-  "xgb_device": "cpu",
+  "xgb_device": "cuda",
+  "run_mode": "quick",
   "cv_strategy": "StratifiedGroupKFold",
   "holdout_strategy": "GroupShuffleSplit",
   "holdout_test_size": 0.2,
+  "smoke_test": false,
+  "smoke_groups_per_label": null,
   "feature_whitelist_prefixes": [
     "Raw_",
     "L1_",

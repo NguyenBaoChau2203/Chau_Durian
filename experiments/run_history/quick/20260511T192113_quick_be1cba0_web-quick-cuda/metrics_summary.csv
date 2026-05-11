@@ -1,0 +1,16 @@
+metric,value
+best_model,XGBoost + SMOTE
+primary_metric,holdout_test_f1_macro
+cv_accuracy_mean,87.59
+cv_f1_macro_mean,87.57
+cv_predict_accuracy,87.59
+cv_predict_f1_macro,87.57
+holdout_test_accuracy,87.61
+holdout_test_f1_macro,87.67
+runtime_seconds,195.18
+n_samples_total,52320
+n_samples_train,41856
+n_samples_test,10464
+n_groups_total,545
+n_groups_train,436
+n_groups_test,109
