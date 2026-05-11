@@ -1,3 +1,257 @@
+# Current Status — updated 2026-05-11
+
+## Executive Summary
+
+The project is now in a **Ready with caveats** state for a progress/demo report. The local web demo, run history, report-grade policy, recent-run comparison, and Markdown export are all implemented and pushed to `origin/main`.
+
+Latest synced commit:
+
+```text
+1ad8bee feat: polish run history dashboard and exports
+```
+
+Git state at the end of the P0/P1/P2 work was clean and synced:
+
+```text
+main...origin/main
+```
+
+## Current Readiness
+
+- Demo readiness: ready for local demo.
+- Academic/report readiness: ready for progress reporting with caveats.
+- Final thesis/report conclusion: not final yet because no full run has been explicitly promoted to `report-grade`.
+- Key caveat: the current `87.67%` holdout F1-macro result comes from quick GPU runs, not from a full report-grade run.
+
+## Latest Important Runs
+
+Two recent quick GPU runs from the local web demo are the main current evidence for reproducibility/sanity checking:
+
+| Run ID | Mode | Commit | Best model | Holdout F1-macro | Runtime | Report-grade |
+|---|---|---|---|---:|---:|---|
+| `20260511T191014_quick_be1cba0_web-quick-cuda` | quick | `be1cba0` | XGBoost + SMOTE | `87.67%` | `211.85s` | `False` |
+| `20260511T192113_quick_be1cba0_web-quick-cuda` | quick | `be1cba0` | XGBoost + SMOTE | `87.67%` | `195.18s` | `False` |
+
+Interpretation:
+
+- The two quick GPU runs match on metric, dataset signature, model, and protocol.
+- The second run is faster by about `16.67s`.
+- This is a good reproducibility/demo signal, but not final report-grade evidence.
+
+## Report-Grade Policy
+
+A run should only be treated as `report-grade` when it is a full protocol run with enough audit trail:
+
+- full run mode/protocol
+- dataset checksum/signature recorded
+- git commit recorded
+- command/config recorded
+- group-aware split protocol recorded
+- train/test group overlap checked
+- preprocessing and SMOTE inside the training pipeline
+- evaluation artifacts available
+- warnings resolved or explicitly explained
+- run history/index/summary explicitly mark report-grade status
+
+Quick runs are useful for demo/sanity checking, but should not be presented as final conclusions. Smoke runs are plumbing checks only.
+
+## Leakage Guardrails Currently Documented
+
+The current training/evaluation story should be explained as guardrails, not as an absolute zero-risk proof:
+
+- Feature whitelist excludes metadata from `X`.
+- Group-aware CV/holdout reduces group leakage.
+- Holdout split checks train/test group overlap.
+- StandardScaler/preprocessing lives inside the model pipeline.
+- SMOTE is wrapped inside the training pipeline, so oversampling happens inside training folds.
+- Metadata/source/group/window columns are not treated as acoustic features.
+
+Recommended wording: “The pipeline has guardrails against common leakage paths.” Do not claim “leakage is impossible.”
+
+## OpenSpec Change: `review-model-and-demo-readiness`
+
+P0/P1/P2 have been completed or intentionally deferred as follows.
+
+### P0 Completed
+
+Purpose: lock the minimum defenses before a report/demo.
+
+Completed items:
+
+- clarified report-grade policy
+- documented quick/full/smoke/report-grade differences
+- documented leakage guardrails
+- updated web local wording so quick runs are not mistaken for final evidence
+- updated docs and OpenSpec tasks
+
+Commit:
+
+```text
+8807656 docs: clarify report-grade demo readiness
+```
+
+### P1 Completed
+
+Purpose: make recent runs easier to compare and export for slides/report notes.
+
+Completed items:
+
+- recent run comparison panel
+- summary/export support
+- warning that quick GPU `87.67%` is not report-grade
+- comparison of the two latest quick GPU runs
+
+Commit:
+
+```text
+bf4852d feat: add run comparison and report summary export
+```
+
+Deferred P1 items:
+
+- deeper historical backfill
+- longer explanation for why XGBoost + SMOTE is outperforming Random Forest + SMOTE
+
+### P2 Completed
+
+Purpose: polish/demo utility, not required for core report validity.
+
+Completed items:
+
+- lightweight run-history dashboard in `tools/local_demo_app.py`
+- filter for all/quick/full/report-grade runs
+- summary links from the dashboard
+- metadata-only Markdown export script: `tools/export_run_history_report.py`
+- generated report snapshot: `reports/run_history_report.md`
+- `load_run_history()` hydration from per-run `run.json` for older index rows
+- fixed local demo import path issue for `src.utils.run_history`
+- removed dynamic export timestamp to avoid unnecessary Git dirty state
+- updated docs and OpenSpec tasks
+
+Commit:
+
+```text
+1ad8bee feat: polish run history dashboard and exports
+```
+
+Deferred P2 items:
+
+- multi-seed/repeated-split comparison
+- PDF export
+- versioned model artifacts per run
+
+Reason for deferral: these are useful long-term but too expensive/risky before the current report checkpoint.
+
+## Local Web Demo
+
+Main file:
+
+```text
+tools/local_demo_app.py
+```
+
+Run command:
+
+```powershell
+python tools/local_demo_app.py --port 8765
+```
+
+Open:
+
+```text
+http://127.0.0.1:8765
+```
+
+Current web capabilities:
+
+- run/report buttons for quick/full CPU/GPU flows
+- warning bands for quick/non-report-grade state
+- recent run comparison
+- run-history dashboard with filter
+- links to run summaries/exports
+- explanation that this is a local demo/audit tool, not production software
+
+Last smoke check performed during P2:
+
+- `/` returned HTTP 200
+- `/api/status` returned HTTP 200
+- dashboard data loaded
+- comparison data loaded
+
+## Report Export
+
+Main script:
+
+```text
+tools/export_run_history_report.py
+```
+
+Command:
+
+```powershell
+python tools/export_run_history_report.py --output reports/run_history_report.md
+```
+
+Current export includes:
+
+- run id
+- mode
+- git commit
+- best model
+- primary metric
+- holdout F1
+- runtime
+- report-grade status
+- dataset signature
+- non-report-grade warning when applicable
+- latest-pair comparison
+
+The export is metadata-only and does not read raw signal samples or raw CSV rows.
+
+## Validation Recently Run
+
+Latest P2 checks passed:
+
+- `openspec validate --changes review-model-and-demo-readiness`
+- Python syntax check with `ast.parse`
+- export report generation
+- two quick GPU run hydration check
+- local web `/` and `/api/status` smoke check
+- Git status clean after push
+
+## Data / Artifact Caveat
+
+No new raw data/archive/model-heavy artifact was added by P2. However, this repository already tracks some large CSV files from earlier history. Do not claim the repo is fully lightweight. The correct statement is:
+
+> The project now has artifact-storage policy, artifact cataloging, and run-history/export structure to manage heavy data more deliberately going forward.
+
+## What To Say In The Report
+
+Good short story:
+
+- The project now has a reproducible run-history workflow.
+- Two quick GPU runs reproduced the same holdout F1-macro: `87.67%`.
+- The result is promising but still quick/demo, not report-grade.
+- Leakage risks are handled with guardrails: feature whitelist, group-aware split, pipeline preprocessing, and SMOTE inside folds.
+- The web local app is a demo/audit interface for explaining the pipeline and results.
+
+Avoid saying:
+
+- “The model is perfect.”
+- “Leakage is impossible.”
+- “87.67% is the final report result.”
+- “The local web app is production-ready.”
+- “The repository has no large data.”
+
+## Next Recommended Work
+
+1. Run one full report-grade candidate with complete audit trail.
+2. Backfill any important historical runs that should appear in the unified index.
+3. Add a concise explanation for why XGBoost + SMOTE beats RF + SMOTE on the current feature set.
+4. Consider multi-seed or repeated-split evaluation after the report checkpoint.
+5. Consider versioned model artifacts in a separate OpenSpec change.
+
+---
 # 📍 Trạng thái hiện tại — Cập nhật lần cuối: 2026-05-10
 
 ## Đang ở phase nào?
