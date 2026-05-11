@@ -18,17 +18,37 @@ This is easier to inspect than a database and can be upgraded to SQLite or DuckD
 
 ## Modes
 
-`quick` runs are for development checks:
+The project distinguishes three practical tiers, even though the current repository primarily writes `quick` and `full` run folders:
 
-- Faster model subset or smaller workflow
-- Useful for debugging and sanity checks
-- Not automatically report-grade
+- `smoke`: plumbing validation only; useful to confirm scripts, dependencies, and run-history writing.
+- `quick`: exploration / demo / sanity check; **not** the final conclusion and **not** report-grade.
+- `full`: intended evaluation protocol; this is the candidate source for report tables and figures.
 
-`full` runs are for serious evaluation:
+### Report-grade policy
 
-- Full intended evaluation protocol
-- Dataset checksum should be available
-- Candidate source for report tables and figures
+A run is only safe to present as `report-grade` when all of the following are true:
+
+- The run used the intended `full` protocol.
+- The dataset artifact checksum/signature was recorded.
+- The split was group-aware, and train/test groups do not overlap.
+- Preprocessing and SMOTE stayed inside the training pipeline, not before the split.
+- The run produced the expected evaluation artifacts and no unresolved warnings remained.
+- The run history records the git commit, command, environment, metrics, and artifact paths.
+- The run is explicitly marked in history/index/summary as `report-grade`, not only inferred from `full`.
+
+`quick` runs are still useful, but they must be described as exploration/demo runs only and never as the final conclusion. `smoke` runs should be described as plumbing checks and never as evidence for the final result.
+
+### Leakage risk checklist
+
+The current training pipeline is documented and audited against the most common leakage paths:
+
+- **Data leakage**: feature columns are whitelisted before training, and non-acoustic metadata columns are rejected.
+- **Group leakage**: `group_id` is preferred, with `source_file` as fallback, and the holdout split checks that train/test groups do not overlap.
+- **Preprocessing leakage**: scaling happens inside the model pipeline rather than on the full dataset before split.
+- **SMOTE leakage**: SMOTE is wrapped inside the pipeline, so oversampling happens only inside each training fold.
+- **Feature leakage from metadata/source/group/window**: metadata columns such as `source_file`, `source_column`, `group_id`, and `window_id` are kept as metadata and excluded from `X`.
+
+If the pipeline is retrained on a dataset version that changes the feature set or metadata layout, the run should be treated as non-report-grade until the audit trail is rechecked against the new artifact set.
 
 ## Run Folder
 
@@ -50,8 +70,7 @@ It may also contain copied figures or links to existing output artifacts.
 
 Each `run.json` should record:
 
-- Run ID and timestamp
-- Mode: quick or full
+- Run ID, timestamp, and run tier (`smoke` / `quick` / `full`)
 - Git commit
 - Command and config
 - Dataset artifact IDs and checksums
@@ -64,6 +83,7 @@ Each `run.json` should record:
 - Warnings or missing metadata
 - Output artifact paths
 - AI/comparison summary path when available
+- A `report_grade` flag with a clear explanation in the summary
 
 ## Index
 
@@ -71,6 +91,7 @@ Each `run.json` should record:
 
 - run ID
 - mode
+- run tier
 - timestamp
 - Git commit
 - dataset signature
@@ -78,7 +99,10 @@ Each `run.json` should record:
 - primary metric
 - holdout metrics
 - report-grade status
+- warnings
 - summary path
+
+The index is meant to make the answer to “kết quả này đến từ run nào?” trivial to audit.
 
 ## AI Summary
 

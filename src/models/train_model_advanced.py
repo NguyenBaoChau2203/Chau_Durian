@@ -115,11 +115,11 @@ def parse_args():
     )
     parser.add_argument(
         "--run-mode",
-        choices=("quick", "full"),
+        choices=("smoke", "quick", "full"),
         default=None,
         help=(
-            "Run-history mode. Defaults to full when all default models are selected, "
-            "otherwise quick."
+            "Run-history mode. smoke is for plumbing checks, quick is for exploration, "
+            "and full is the candidate for report-grade if metadata is complete."
         ),
     )
     parser.add_argument(

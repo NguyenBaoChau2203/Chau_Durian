@@ -89,6 +89,7 @@ RUN_MODES: dict[str, dict[str, Any]] = {
         "xgb_device": None,
         "include_pipeline_steps": False,
         "description": "Chỉ đọc artifact và kết quả đã có, không train lại.",
+        "tier": "report-grade",
     },
     "train_fast_cpu": {
         "label": "Train nhanh CPU",
@@ -96,6 +97,7 @@ RUN_MODES: dict[str, dict[str, Any]] = {
         "xgb_device": "cpu",
         "include_pipeline_steps": False,
         "description": "Train RF + XGBoost trên CPU để chạy nhanh trước buổi họp.",
+        "tier": "quick",
     },
     "train_fast_gpu": {
         "label": "Train nhanh GPU",
@@ -103,6 +105,7 @@ RUN_MODES: dict[str, dict[str, Any]] = {
         "xgb_device": "cuda",
         "include_pipeline_steps": False,
         "description": "Train RF trên CPU và XGBoost trên GPU CUDA.",
+        "tier": "quick",
     },
     "train_full_cpu": {
         "label": "Train full CPU",
@@ -110,6 +113,7 @@ RUN_MODES: dict[str, dict[str, Any]] = {
         "xgb_device": "cpu",
         "include_pipeline_steps": True,
         "description": "Tái tạo pipeline và benchmark RF + SVM + XGBoost trên CPU.",
+        "tier": "full",
     },
     "train_full_gpu": {
         "label": "Train full GPU",
@@ -117,6 +121,7 @@ RUN_MODES: dict[str, dict[str, Any]] = {
         "xgb_device": "cuda",
         "include_pipeline_steps": True,
         "description": "Tái tạo pipeline; RF/SVM dùng CPU, XGBoost dùng GPU CUDA.",
+        "tier": "full",
     },
 }
 STATE_LOCK = threading.Lock()
@@ -376,6 +381,30 @@ HTML = r"""<!doctype html>
       color: var(--muted);
     }
 
+    .warning-band {
+      border: 1px solid #efcfab;
+      background: #fff7ec;
+      color: #7a4b11;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .warning-band strong { display: block; margin-bottom: 6px; }
+
+    .policy-band {
+      border: 1px solid #d7e1d3;
+      background: #f9fbf8;
+      color: #405244;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .policy-band strong { display: block; margin-bottom: 6px; }
+    .policy-band ul { margin: 0; padding-left: 18px; }
+    .policy-band li + li { margin-top: 6px; }
+
     .briefing-band li + li { margin-top: 6px; }
 
     .panel {
@@ -502,7 +531,7 @@ HTML = r"""<!doctype html>
     <div class="wrap topbar">
       <div>
         <h1>Durian ML Local Demo</h1>
-        <p class="hint">Bảng điều khiển chạy pipeline v3/v4, nạp báo cáo hiện có và chọn đúng chế độ train cho buổi họp.</p>
+        <p class="hint">Bảng điều khiển này chỉ để minh họa pipeline và audit kết quả, không phải production app. Quick run chỉ dùng cho exploration/demo, smoke test không phải report-grade, và full run chỉ là ứng viên báo cáo khi metadata/protocol đầy đủ.</p>
       </div>
       <div id="statusPill" class="status-pill">Sẵn sàng</div>
     </div>
@@ -513,30 +542,32 @@ HTML = r"""<!doctype html>
       <div class="run-grid">
         <article class="run-card">
           <button data-mode="report" class="primary" type="button">Báo cáo hiện có</button>
-          <small>Đọc artifact, metric và nội dung thuyết trình đã có. Không train lại.</small>
+          <small>Đọc artifact, metric và ghi chú sẵn có. Đây là chế độ report-grade nếu đủ audit trail.</small>
         </article>
         <article class="run-card">
-          <button data-mode="train_fast_cpu" class="secondary" type="button">Train nhanh CPU</button>
-          <small>Chạy RF + XGBoost trên CPU. Phù hợp trước buổi họp.</small>
+          <button data-mode="train_fast_cpu" class="secondary" type="button">Quick run CPU</button>
+          <small>Chạy RF + XGBoost trên CPU. Chỉ dùng cho exploration/demo, không phải kết luận cuối hay report-grade.</small>
         </article>
         <article class="run-card">
-          <button data-mode="train_fast_gpu" class="secondary" type="button">Train nhanh GPU</button>
-          <small>RF dùng CPU, XGBoost dùng GPU CUDA nếu môi trường hỗ trợ.</small>
+          <button data-mode="train_fast_gpu" class="secondary" type="button">Quick run GPU</button>
+          <small>RF dùng CPU, XGBoost dùng GPU CUDA nếu môi trường hỗ trợ. Vẫn chỉ là quick run cho minh họa.</small>
         </article>
         <article class="run-card">
-          <button data-mode="train_full_cpu" data-confirm="Train full CPU có thể rất lâu vì chạy lại pipeline và SVM. Tiếp tục?" class="secondary" type="button">Train full CPU</button>
-          <small>Tái tạo pipeline và so sánh đầy đủ RF + SVM + XGBoost trên CPU.</small>
+          <button data-mode="train_full_cpu" data-confirm="Train full CPU có thể lâu vì chạy lại pipeline và SVM. Tiếp tục?" class="secondary" type="button">Full run CPU</button>
+          <small>Tái tạo pipeline và benchmark đầy đủ. Đây mới là ứng viên report-grade nếu metadata đủ.</small>
         </article>
         <article class="run-card">
-          <button data-mode="train_full_gpu" data-confirm="Train full GPU có thể rất lâu. RF/SVM vẫn dùng CPU, XGBoost dùng CUDA. Tiếp tục?" class="secondary" type="button">Train full GPU</button>
+          <button data-mode="train_full_gpu" data-confirm="Train full GPU có thể lâu. RF/SVM vẫn dùng CPU, XGBoost dùng CUDA. Tiếp tục?" class="secondary" type="button">Full run GPU</button>
           <small>Tái tạo pipeline; XGBoost dùng GPU, các bước còn lại vẫn dùng CPU.</small>
         </article>
       </div>
       <button id="stopBtn" class="ghost" type="button" disabled>Dừng tác vụ</button>
-      <p class="hint">Web local này tách rõ chế độ báo cáo, train nhanh và train full. GPU chỉ áp dụng cho XGBoost; Random Forest, SVM, preprocessing và ablation vẫn chạy bằng CPU.</p>
+      <p class="hint">Web local này là viewer + runner + explainer cho pipeline nghiên cứu, không phải production app. Quick run chỉ để kiểm tra nhanh, smoke test chỉ kiểm tra plumbing, full run mới là ứng viên báo cáo; GPU chỉ áp dụng cho XGBoost, còn Random Forest, SVM, preprocessing và ablation vẫn chạy bằng CPU.</p>
     </section>
 
     <section id="briefing" class="briefing" hidden></section>
+    <section id="policyBand" class="policy-band" hidden></section>
+    <section id="warningBand" class="warning-band" hidden></section>
 
     <section class="grid">
       <article class="panel">
@@ -623,7 +654,7 @@ HTML = r"""<!doctype html>
       statusPill.textContent = data.error ? "Có lỗi" : (data.running ? "Đang chạy" : "Sẵn sàng");
       statusPill.className = `status-pill ${data.error ? "error" : (data.running ? "running" : "")}`;
 
-      setText("mode", data.mode_label || "-");
+      setText("mode", formatMode(data.mode_label, data.run_tier, data.mode));
       setText("stage", data.current_stage);
       setText("started", data.started_at);
       setText("ended", data.ended_at);
@@ -631,17 +662,27 @@ HTML = r"""<!doctype html>
       setText("projectRoot", data.project_root);
 
       renderSummary(data.results || {});
-      renderBriefing(data.results || {});
-      renderTables(data.results || {});
+      renderBriefing(data.results || {}, data);
+      renderTables(data.results || {}, data);
       renderLogs(data.logs || []);
       renderCharts(data.results || {});
+      renderWarnings(data.results || {}, data);
     }
 
-    function renderBriefing(results) {
+    function formatMode(label, tier, mode) {
+      const parts = [];
+      if (label) parts.push(label);
+      if (tier) parts.push(`[${tier}]`);
+      if (mode) parts.push(`(${mode})`);
+      return parts.join(" ");
+    }
+
+    function renderBriefing(results, data) {
       const briefing = document.getElementById("briefing");
       const highlights = results.highlights || [];
       const changes = results.weekly_changes || [];
       const talkingPoints = results.talking_points || [];
+      const runTier = data.run_tier || "unknown";
       if (!highlights.length && !changes.length && !talkingPoints.length) {
         briefing.hidden = true;
         briefing.innerHTML = "";
@@ -672,6 +713,16 @@ HTML = r"""<!doctype html>
           </div>
         </div>
       `;
+      const policyBand = document.getElementById("policyBand");
+      policyBand.hidden = false;
+      policyBand.innerHTML = `
+        <strong>Policy báo cáo</strong>
+        <ul>
+          <li>Quick run chỉ để exploration/demo và không được xem là kết luận cuối.</li>
+          <li>Smoke test chỉ để kiểm tra plumbing, không report-grade.</li>
+          <li>Full/report-grade phải có seed, commit, dataset signature, split protocol, artifact đầy đủ và warning đã xử lý.</li>
+        </ul>
+      `;
       briefing.hidden = false;
     }
 
@@ -688,7 +739,38 @@ HTML = r"""<!doctype html>
       }
     }
 
-    function renderTables(results) {
+    function renderWarnings(results, data) {
+      const band = document.getElementById("warningBand");
+      const tier = data.run_tier || "unknown";
+      const warnings = (results.warnings || []).concat(data.error ? [data.error] : []);
+      if (tier === "quick") {
+        band.hidden = false;
+        band.innerHTML = `
+          <strong>Cảnh báo báo cáo</strong>
+          <div>Quick run chỉ dùng cho exploration/demo. Không được dùng số liệu này như kết luận cuối hoặc report-grade.</div>
+          ${warnings.length ? `<div style="margin-top:8px;">${warnings.map(escapeHtml).join("<br>")}</div>` : ""}
+        `;
+        return;
+      }
+      if (!warnings.length) {
+        band.hidden = false;
+        band.innerHTML = `<strong>Nhắc nhở demo</strong><div>Web local này phục vụ minh họa pipeline nghiên cứu, không phải production app.</div>`;
+        return;
+      }
+      if (warnings.length || tier === "quick") {
+        band.hidden = false;
+        band.innerHTML = `
+          <strong>Cảnh báo báo cáo</strong>
+          <div>${tier === "quick" ? "Quick run chỉ dùng để exploration/demo, không phải report-grade." : "Hãy kiểm tra trạng thái run và metadata trước khi dùng số liệu."}</div>
+          ${warnings.length ? `<div style="margin-top:8px;">${warnings.map(escapeHtml).join("<br>")}</div>` : ""}
+        `;
+      } else {
+        band.hidden = true;
+        band.innerHTML = "";
+      }
+    }
+
+    function renderTables(results, data) {
       const tables = document.getElementById("tables");
       tables.innerHTML = "";
 

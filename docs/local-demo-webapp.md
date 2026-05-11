@@ -2,9 +2,9 @@
 
 ## Mục đích
 
-Web demo local giúp trình bày pipeline ML phân loại độ chín sầu riêng theo cách dễ bấm và dễ giải thích. Thay vì mở PowerShell rồi chạy từng lệnh riêng lẻ, người dùng chỉ cần mở trang web trên máy local, bấm `Demo nhanh` hoặc `Demo full`, rồi theo dõi tiến trình, ý nghĩa từng bước và phần diễn giải kết quả cuối.
+Web demo local giúp trình bày pipeline ML phân loại độ chín sầu riêng theo cách dễ bấm và dễ giải thích. Thay vì mở PowerShell rồi chạy từng lệnh riêng lẻ, người dùng chỉ cần mở trang web trên máy local, bấm `Quick run` hoặc `Full run`, rồi theo dõi tiến trình, ý nghĩa từng bước và phần diễn giải kết quả cuối.
 
-Ứng dụng này phù hợp để demo trong buổi họp, báo cáo tiến độ hoặc giải thích cho người không cần xem chi tiết lệnh terminal. Web app không thay thế pipeline nghiên cứu; nó là lớp giao diện local để chạy và diễn giải các script/artifact đã có trong repo.
+Ứng dụng này phù hợp để demo trong buổi họp, báo cáo tiến độ hoặc giải thích cho người không cần xem chi tiết lệnh terminal. Web app không thay thế pipeline nghiên cứu; nó là lớp giao diện local để chạy và diễn giải các script/artifact đã có trong repo. Nó cũng cần nói rõ rằng đây **không phải** production app, mà là công cụ minh họa và audit trail cho báo cáo.
 
 ## Cách mở app
 
@@ -24,9 +24,9 @@ http://127.0.0.1:8765
 
 Nếu muốn đổi cổng, thay `8765` bằng cổng khác, ví dụ `--port 8770`.
 
-## Demo nhanh
+## Quick run
 
-`Demo nhanh` nên được dùng khi cần cho người xem hiểu pipeline và đọc kết quả trong thời gian ngắn.
+`Quick run` nên được dùng khi cần cho người xem hiểu pipeline và đọc kết quả trong thời gian ngắn.
 
 Chế độ này nên ưu tiên:
 
@@ -34,12 +34,14 @@ Chế độ này nên ưu tiên:
 - Đọc các kết quả đã có trong `experiments/v4_signal_quality_ablation/` và `experiments/v4_signal_normalization_ablation/`.
 - Hiển thị tóm tắt metric, bảng so sánh và diễn giải: baseline, clipping ablation, normalization ablation.
 - Không chạy lại các experiment dài nếu artifact đã tồn tại.
+- Gắn nhãn rõ rằng đây là chế độ exploration/demo, **không phải kết luận cuối**.
+- Hiển thị warning rõ ràng rằng quick run không phải report-grade và không dùng để chốt số liệu trước giảng viên.
 
-Dùng `Demo nhanh` khi demo trên lớp, trong buổi họp, hoặc khi muốn tránh việc chờ máy tính chạy lâu. Thông điệp cần truyền đạt là: pipeline đã có artifact nghiên cứu, app đang đọc lại và giải thích chúng theo thứ tự logic.
+Dùng `Quick run` khi demo trên lớp, trong buổi họp, hoặc khi muốn tránh việc chờ máy tính chạy lâu. Thông điệp cần truyền đạt là: pipeline đã có artifact nghiên cứu, app đang đọc lại và giải thích chúng theo thứ tự logic, nhưng kết luận báo cáo vẫn cần full/report-grade run.
 
-## Demo full
+## Full run
 
-`Demo full` nên được dùng khi cần tái tạo pipeline từ đầu hoặc muốn cho thấy artifact có thể được sinh lại.
+`Full run` nên được dùng khi cần tái tạo pipeline từ đầu hoặc muốn cho thấy artifact có thể được sinh lại.
 
 Chế độ này có thể chạy các bước:
 
@@ -49,7 +51,7 @@ Chế độ này có thể chạy các bước:
 - Chạy normalization ablation.
 - Đọc lại artifact và giải thích kết quả cuối.
 
-Cần cảnh báo rõ trên UI: `Demo full` có thể lâu, đặc biệt ở bước normalization ablation. Các file trong `data/processed/` và `experiments/v4_*` có thể được tạo lại hoặc ghi đè theo logic của script hiện có. Nếu đang giữ artifact cũ để đối chiếu, nên sao lưu riêng trước khi bấm `Demo full`.
+Cần cảnh báo rõ trên UI: `Full run` có thể lâu, đặc biệt ở bước normalization ablation. Các file trong `data/processed/` và `experiments/v4_*` có thể được tạo lại hoặc ghi đè theo logic của script hiện có. Nếu đang giữ artifact cũ để đối chiếu, nên sao lưu riêng trước khi bấm `Full run`. Chỉ full run có thể là ứng viên report-grade khi audit trail đầy đủ.
 
 ## Luồng pipeline nên giải thích trên app
 
@@ -151,9 +153,10 @@ experiments/v4_signal_normalization_ablation/notes.md
 
 App nên giải thích kết quả theo ba mức:
 
-- Metric chính là gì: F1-macro và accuracy trên group-level CV.
+- Metric chính là gì: F1-macro và accuracy trên group-level CV / holdout.
 - Cấu hình nào là baseline: original full/all windows.
 - Kết luận thực dụng: kết quả nào ổn định, kết quả nào cần xem là rủi ro dữ liệu.
+- Holdout là kiểm tra cuối trên nhóm chưa thấy; CV là kiểm tra độ ổn định trong phần train, không nên dùng CV một mình để chốt kết luận.
 
 ## Cách giải thích kết quả chính
 
@@ -164,12 +167,14 @@ Kết quả cần truyền đạt ngắn gọn:
 - `RMS normalization`, `Peak normalization` và `Drop scale-dependent features` đều làm giảm metric, nên model có thể đang dựa một phần vào thông tin scale-dependent như biên độ, năng lượng, lực gõ hoặc gain.
 - Trong clipping ablation, `Keep + high-clip flag` gần như giữ nguyên hoặc nhỉnh hơn rất nhẹ so với dùng toàn bộ window.
 - `Drop high clip` làm F1 giảm nhẹ, nên việc loại window clipping cao không cải thiện kết quả trong tập hiện tại.
+- Holdout score là kết quả cuối cần nhắc trong báo cáo; CV chỉ cho thấy độ ổn định trên train partition.
 - Kết luận nên thận trọng: clipping và scale-dependent features là rủi ro cần kiểm soát, nhưng không nên nói model "chỉ học clipping" nếu chưa có test độc lập theo trái/phiên thu.
+- Khi trình bày trước giảng viên, cần nói rõ run nào tạo ra số 87.67%, run đó có phải report-grade không, và vì sao quick run chỉ là minh họa.
 
 Một cách nói để demo:
 
 ```text
-Mô hình hiện đạt F1-macro khoảng 0.841 với feature gốc đầy đủ. Khi bỏ DC thì kết quả gần như không đổi, nhưng khi chuẩn hóa RMS/peak hoặc bỏ feature phụ thuộc biên độ thì F1 giảm. Điều này cho thấy tín hiệu biên độ/lực gõ/gain có thể đang đóng góp vào kết quả. Riêng clipping là rủi ro chất lượng dữ liệu vì phân bố không đều, nhưng thêm cờ clipping không giúp nhiều và loại high-clipping window lại làm giảm nhẹ metric.
+Mô hình hiện đạt F1-macro khoảng 0.841 với feature gốc đầy đủ. Khi bỏ DC thì kết quả gần như không đổi, nhưng khi chuẩn hóa RMS/peak hoặc bỏ feature phụ thuộc biên độ thì F1 giảm. Điều này cho thấy tín hiệu biên độ/lực gõ/gain có thể đang đóng góp vào kết quả. Riêng clipping là rủi ro chất lượng dữ liệu vì phân bố không đều, nhưng thêm cờ clipping không giúp nhiều và loại high-clipping window lại làm giảm nhẹ metric. Quan trọng là phải tách quick run với report-grade run trước khi dùng số liệu trong báo cáo.
 ```
 
 ## Lỗi thường gặp

@@ -23,6 +23,7 @@ RUN_HISTORY_DIR = Path("experiments/run_history")
 INDEX_COLUMNS = [
     "run_id",
     "mode",
+    "run_tier",
     "timestamp",
     "git_commit",
     "dataset_signature",
@@ -34,6 +35,7 @@ INDEX_COLUMNS = [
     "report_grade",
     "summary_path",
     "status",
+    "warnings",
     "notes",
 ]
 
@@ -174,8 +176,8 @@ def create_run_context(
 ) -> RunContext:
     project_root = project_root.resolve()
     mode = mode.lower()
-    if mode not in {"quick", "full"}:
-        raise ValueError("Run mode must be 'quick' or 'full'.")
+    if mode not in {"smoke", "quick", "full"}:
+        raise ValueError("Run mode must be 'smoke', 'quick', or 'full'.")
 
     started_at = utc_timestamp()
     commit = git_commit(project_root)
@@ -192,6 +194,7 @@ def create_run_context(
     record: dict[str, Any] = {
         "run_id": run_id,
         "mode": mode,
+        "run_tier": mode,
         "status": "started",
         "started_at": started_at,
         "finished_at": None,
@@ -235,6 +238,7 @@ def append_run_index(project_root: Path, record: dict[str, Any]) -> None:
     row = {
         "run_id": record.get("run_id", ""),
         "mode": record.get("mode", ""),
+        "run_tier": record.get("run_tier", record.get("mode", "")),
         "timestamp": record.get("finished_at") or record.get("started_at", ""),
         "git_commit": record.get("git_commit", ""),
         "dataset_signature": record.get("dataset_signature", ""),
@@ -246,6 +250,7 @@ def append_run_index(project_root: Path, record: dict[str, Any]) -> None:
         "report_grade": str(record.get("report_grade", False)),
         "summary_path": record.get("summary_path") or "",
         "status": record.get("status", ""),
+        "warnings": " | ".join(record.get("warnings", [])),
         "notes": record.get("notes", ""),
     }
     existing_rows.append(row)
@@ -287,6 +292,7 @@ def write_comparison_summary(
     primary_value = _float_or_none(metrics.get(primary_metric))
     comparable = comparable_prior_runs(record, prior_rows)
 
+    run_tier = record.get('run_tier', record.get('mode', 'unknown'))
     lines = [
         f"# Run Summary: {record['run_id']}",
         "",
@@ -297,6 +303,7 @@ def write_comparison_summary(
         "## Current Run",
         "",
         f"- Mode: `{record.get('mode')}`",
+        f"- Run tier: `{run_tier}`",
         f"- Git commit: `{record.get('git_commit')}`",
         f"- Dataset signature: `{record.get('dataset_signature')}`",
         f"- Best model: `{metrics.get('best_model', 'unknown')}`",
@@ -337,9 +344,13 @@ def write_comparison_summary(
         "",
     ])
     if record.get("report_grade"):
-        lines.append("This run is marked report-grade because it is a full run with dataset artifact checksums recorded.")
+        lines.append(
+            "This run is report-grade because it is a full run with complete audit metadata, dataset checksums, and evaluation artifacts recorded."
+        )
     else:
-        lines.append("This run is not automatically report-grade. Use it for exploration unless the missing metadata is resolved.")
+        lines.append(
+            "This run is not report-grade. Use it for exploration, smoke testing, or quick review unless the missing metadata is resolved."
+        )
 
     lines.extend([
         "",
@@ -370,7 +381,7 @@ def finalize_run_context(
     record["artifacts"] = artifacts
     record["warnings"] = warnings or []
     has_checksums = all(item.get("sha256") for item in record.get("dataset_artifacts", []))
-    record["report_grade"] = bool(report_grade) if report_grade is not None else bool(record.get("mode") == "full" and has_checksums)
+    record["report_grade"] = bool(report_grade) if report_grade is not None else bool(record.get("mode") == "full" and has_checksums and not record["warnings"])
 
     write_key_value_csv(context.run_dir / "metrics_summary.csv", metrics)
     summary_path = write_comparison_summary(context.project_root, record, prior_rows)
