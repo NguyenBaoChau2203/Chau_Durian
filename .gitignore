@@ -40,3 +40,13 @@ experiments/*_rerun_check/
 archive/*.zip
 archive/*.rar
 *.rar
+
+# Large artifact restore/cache locations
+*.zip
+*.7z
+data/restored/
+data/downloads/
+data/artifacts/cache/
+experiments/run_history/**/artifacts/
+experiments/run_history/**/*.pkl
+experiments/run_history/**/*.joblib

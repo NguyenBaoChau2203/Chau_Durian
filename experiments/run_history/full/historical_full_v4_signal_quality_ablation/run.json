@@ -1,0 +1,74 @@
+{
+  "run_id": "historical_full_v4_signal_quality_ablation",
+  "mode": "full",
+  "status": "completed",
+  "started_at": "2026-05-11T18:26:37",
+  "finished_at": "2026-05-11T18:26:37",
+  "git_commit": "c730511",
+  "command": "python.exe tools\\backfill_run_history.py --force",
+  "config": {
+    "source_experiment": "experiments/v4_signal_quality_ablation",
+    "backfilled": true,
+    "created_by_script": "src/utils/analyze_clipping_v3.py"
+  },
+  "dataset_artifacts": [
+    {
+      "artifact_id": "processed-durian-features-v3-all-columns",
+      "local_path": "data/processed/durian_features_v3_all_columns.csv",
+      "exists": true,
+      "size_bytes": 72907622,
+      "sha256": "50dd2ce061374aa58936dfece26e2a2a26b3581b5a863da27093b19d50f52c58"
+    }
+  ],
+  "dataset_signature": "processed-durian-features-v3-all-columns:50dd2ce06137",
+  "environment": {
+    "python": "3.11.9",
+    "platform": "Windows-10-10.0.26200-SP0"
+  },
+  "metrics": {
+    "best_model": "RandomForestClassifier",
+    "primary_metric": "cv_f1_macro_mean",
+    "cv_accuracy_mean": 84.12,
+    "cv_f1_macro_mean": 84.09,
+    "holdout_test_accuracy": null,
+    "holdout_test_f1_macro": null,
+    "runtime_seconds": 337.2964
+  },
+  "artifacts": {
+    "clip_ratio_distribution_by_label": "experiments/v4_signal_quality_ablation/clip_ratio_distribution_by_label.png",
+    "clipping_by_label": "experiments/v4_signal_quality_ablation/clipping_by_label.csv",
+    "confusion_matrix_01_all_windows": "experiments/v4_signal_quality_ablation/confusion_matrix_01_all_windows.png",
+    "confusion_matrix_02_drop_clip_ratio_gt_5pct": "experiments/v4_signal_quality_ablation/confusion_matrix_02_drop_clip_ratio_gt_5pct.png",
+    "confusion_matrix_03_keep_high_clip_flag": "experiments/v4_signal_quality_ablation/confusion_matrix_03_keep_high_clip_flag.png",
+    "confusion_matrix_group_cv": "experiments/v4_signal_quality_ablation/confusion_matrix_group_cv.png",
+    "feature_importance_01_all_windows": "experiments/v4_signal_quality_ablation/feature_importance_01_all_windows.png",
+    "feature_importance_02_drop_clip_ratio_gt_5pct": "experiments/v4_signal_quality_ablation/feature_importance_02_drop_clip_ratio_gt_5pct.png",
+    "feature_importance_03_keep_high_clip_flag": "experiments/v4_signal_quality_ablation/feature_importance_03_keep_high_clip_flag.png",
+    "metrics_comparison": "experiments/v4_signal_quality_ablation/metrics_comparison.png",
+    "top_clipping_sources": "experiments/v4_signal_quality_ablation/top_clipping_sources.png",
+    "class_metric_delta": "experiments/v4_signal_quality_ablation/class_metric_delta.csv",
+    "classification_report": "experiments/v4_signal_quality_ablation/classification_report.csv",
+    "clipping_by_source": "experiments/v4_signal_quality_ablation/clipping_by_source.csv",
+    "clipping_by_window": "experiments/v4_signal_quality_ablation/clipping_by_window.csv",
+    "confusion_matrices": "experiments/v4_signal_quality_ablation/confusion_matrices.csv",
+    "feature_importance": "experiments/v4_signal_quality_ablation/feature_importance.csv",
+    "fold_assignments": "experiments/v4_signal_quality_ablation/fold_assignments.csv",
+    "fold_metrics": "experiments/v4_signal_quality_ablation/fold_metrics.csv",
+    "metrics_summary": "experiments/v4_signal_quality_ablation/metrics_summary.csv",
+    "feature_schema": "experiments/v4_signal_quality_ablation/feature_schema.json",
+    "snapshot": "experiments/v4_signal_quality_ablation/snapshot.json",
+    "training_metadata": "experiments/v4_signal_quality_ablation/training_metadata.json",
+    "notes": "experiments/v4_signal_quality_ablation/notes.md"
+  },
+  "warnings": [
+    "Backfilled historical run; some provenance fields may be unknown."
+  ],
+  "missing_metadata_fields": [
+    "holdout_test_accuracy",
+    "holdout_test_f1_macro"
+  ],
+  "summary_path": "experiments/run_history/summaries/historical_full_v4_signal_quality_ablation-summary.md",
+  "notes": "Backfilled from existing experiment artifacts. Unknown fields are marked explicitly.",
+  "source_experiment": "experiments/v4_signal_quality_ablation",
+  "report_grade": false
+}

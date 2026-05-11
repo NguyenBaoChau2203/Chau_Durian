@@ -1,0 +1,8 @@
+metric,value
+best_model,XGBoost + SMOTE
+primary_metric,cv_f1_macro_mean
+cv_accuracy_mean,93.3
+cv_f1_macro_mean,90.46
+holdout_test_accuracy,
+holdout_test_f1_macro,
+runtime_seconds,

@@ -1,0 +1,8 @@
+metric,value
+best_model,RandomForestClassifier
+primary_metric,cv_f1_macro_mean
+cv_accuracy_mean,84.12
+cv_f1_macro_mean,84.09
+holdout_test_accuracy,
+holdout_test_f1_macro,
+runtime_seconds,1373.1171

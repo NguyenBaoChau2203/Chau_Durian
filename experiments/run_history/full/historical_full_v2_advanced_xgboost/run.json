@@ -1,0 +1,57 @@
+{
+  "run_id": "historical_full_v2_advanced_xgboost",
+  "mode": "full",
+  "status": "completed",
+  "started_at": "2026-05-11T18:26:37",
+  "finished_at": "2026-05-11T18:26:37",
+  "git_commit": "c730511",
+  "command": "python.exe tools\\backfill_run_history.py --force",
+  "config": {
+    "source_experiment": "experiments/v2_advanced_xgboost",
+    "backfilled": true,
+    "created_by_script": "unknown"
+  },
+  "dataset_artifacts": [
+    {
+      "artifact_id": "processed-durian-features-v3-all-columns",
+      "local_path": "data/processed/durian_features_v3_all_columns.csv",
+      "exists": true,
+      "size_bytes": 72907622,
+      "sha256": "50dd2ce061374aa58936dfece26e2a2a26b3581b5a863da27093b19d50f52c58"
+    }
+  ],
+  "dataset_signature": "processed-durian-features-v3-all-columns:50dd2ce06137",
+  "environment": {
+    "python": "3.11.9",
+    "platform": "Windows-10-10.0.26200-SP0"
+  },
+  "metrics": {
+    "best_model": "XGBoost + SMOTE",
+    "primary_metric": "cv_f1_macro_mean",
+    "cv_accuracy_mean": 93.3,
+    "cv_f1_macro_mean": 90.46,
+    "holdout_test_accuracy": null,
+    "holdout_test_f1_macro": null,
+    "runtime_seconds": null
+  },
+  "artifacts": {
+    "confusion_matrix_advanced": "experiments/v2_advanced_xgboost/confusion_matrix_advanced.png",
+    "confusion_matrix_cv_advanced": "experiments/v2_advanced_xgboost/confusion_matrix_cv_advanced.png",
+    "feature_importance": "experiments/v2_advanced_xgboost/feature_importance.png",
+    "model_comparison": "experiments/v2_advanced_xgboost/model_comparison.png",
+    "snapshot": "experiments/v2_advanced_xgboost/snapshot.json",
+    "training_metadata": "experiments/v2_advanced_xgboost/training_metadata.json"
+  },
+  "warnings": [
+    "Backfilled historical run; some provenance fields may be unknown."
+  ],
+  "missing_metadata_fields": [
+    "holdout_test_accuracy",
+    "holdout_test_f1_macro",
+    "runtime_seconds"
+  ],
+  "summary_path": "experiments/run_history/summaries/historical_full_v2_advanced_xgboost-summary.md",
+  "notes": "Backfilled from existing experiment artifacts. Unknown fields are marked explicitly.",
+  "source_experiment": "experiments/v2_advanced_xgboost",
+  "report_grade": false
+}

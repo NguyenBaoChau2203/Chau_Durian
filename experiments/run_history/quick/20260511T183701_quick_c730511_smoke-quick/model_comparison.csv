@@ -1,0 +1,2 @@
+Model,Accuracy (%),F1-Macro (%),Precision (%),Recall (%)
+Random Forest + SMOTE,38.57 +/- 2.89,35.09 +/- 0.15,36.41,41.06

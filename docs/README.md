@@ -17,3 +17,9 @@ Thư mục này là nguồn tài liệu làm việc mới cho giai đoạn cải
 2. Mọi feature phải truy vết được về `source_file`, `source_column`, `window_id`.
 3. Mọi đánh giá mô hình phải tránh rò rỉ dữ liệu giữa các window cùng nguồn.
 4. Kết quả đưa vào báo cáo/bài báo phải đi kèm cấu hình dữ liệu, split, model, metric và ngày chạy.
+
+## Bo sung quan ly du lieu va run history
+
+- `data-artifact-storage.md`: ke hoach dua du lieu/model/archive lon ra artifact storage, giu GitHub nhe bang catalog va restore guide.
+- `experiment-run-history.md`: cau truc `experiments/run_history/` de ghi quick/full runs, index, metadata va AI/comparison summaries.
+- `data/artifacts/artifact_catalog.csv`: catalog hien tai cho cac file lon hon 25 MB, gom size, checksum, GitHub status va huong xu ly.

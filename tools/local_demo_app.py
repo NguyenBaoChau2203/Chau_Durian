@@ -62,6 +62,15 @@ import sklearn
 print("Dependency OK: numpy, pandas, PyWavelets/pywt, scipy, scikit-learn, matplotlib")
 """
 
+SYNTAX_CHECK_CODE = r"""
+import ast
+from pathlib import Path
+for folder in ("src", "experiments", "tools"):
+    for path in Path(folder).rglob("*.py"):
+        ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+print("Syntax OK: src, experiments, tools")
+"""
+
 
 def detect_pipeline_python() -> Path:
     env_python = os.environ.get("DURIAN_DEMO_PYTHON")
@@ -1361,7 +1370,7 @@ def run_quick_demo() -> None:
     run_command(
         "Kiểm tra cú pháp Python",
         "Bước này compile nhanh các script chính để phát hiện lỗi cú pháp trước khi demo.",
-        [str(PYTHON_EXE), "-m", "compileall", "-q", "src", "experiments", "tools"],
+        [str(PYTHON_EXE), "-c", SYNTAX_CHECK_CODE],
     )
     stage(
         "Đọc kết quả có sẵn",
@@ -1439,6 +1448,12 @@ def run_training_demo(models: str, xgb_device: str, include_pipeline_steps: bool
         [str(PYTHON_EXE), "-c", DEPENDENCY_CHECK_CODE],
     )
 
+    run_command(
+        "Update artifact catalog",
+        "Re-scan large data/model/archive files and refresh data/artifacts/artifact_catalog.csv before training.",
+        [str(PYTHON_EXE), "tools/inventory_large_artifacts.py"],
+    )
+
     if include_pipeline_steps:
         run_command(
             "Extract feature v3",
@@ -1459,9 +1474,11 @@ def run_training_demo(models: str, xgb_device: str, include_pipeline_steps: bool
             ],
         )
 
+    run_mode = "full" if include_pipeline_steps else "quick"
+    experiment_slug = f"web-{run_mode}-{xgb_device}"
     run_command(
         f"Huấn luyện Hardened Model - {label}",
-        "Train với split group-aware, whitelist feature, validation và holdout test độc lập.",
+        "Train with group-aware split, feature validation, holdout test, and run-history logging.",
         [
             str(PYTHON_EXE),
             "src/models/train_model_advanced.py",
@@ -1469,6 +1486,12 @@ def run_training_demo(models: str, xgb_device: str, include_pipeline_steps: bool
             models,
             "--xgb-device",
             xgb_device,
+            "--run-mode",
+            run_mode,
+            "--experiment-slug",
+            experiment_slug,
+            "--run-note",
+            f"Started from local web demo: {label}",
         ],
     )
     stage(

@@ -19,6 +19,8 @@ import warnings
 warnings.filterwarnings('ignore')
 
 import argparse
+import sys
+from time import perf_counter
 import numpy as np
 import pandas as pd
 import matplotlib
@@ -77,6 +79,18 @@ EXPECTED_METADATA_COLUMNS = [
 TARGET_COLUMN = 'label'
 DEFAULT_MODELS = ("rf", "svm", "xgb")
 
+if str(BASE_DIR) not in sys.path:
+    sys.path.insert(0, str(BASE_DIR))
+
+from src.utils.run_history import (
+    artifact_reference,
+    create_run_context,
+    finalize_run_context,
+    repo_relative,
+    write_json,
+    write_matrix_csv,
+)
+
 
 def parse_args():
     parser = argparse.ArgumentParser(
@@ -99,6 +113,44 @@ def parse_args():
             "the NVIDIA GPU when the installed XGBoost build supports it."
         ),
     )
+    parser.add_argument(
+        "--run-mode",
+        choices=("quick", "full"),
+        default=None,
+        help=(
+            "Run-history mode. Defaults to full when all default models are selected, "
+            "otherwise quick."
+        ),
+    )
+    parser.add_argument(
+        "--experiment-slug",
+        default="advanced-training",
+        help="Short slug added to the run-history folder name.",
+    )
+    parser.add_argument(
+        "--run-note",
+        default="",
+        help="Optional note saved into the run-history record.",
+    )
+    parser.add_argument(
+        "--no-run-history",
+        action="store_true",
+        help="Disable writing experiments/run_history outputs for this run.",
+    )
+    parser.add_argument(
+        "--smoke-test",
+        action="store_true",
+        help=(
+            "Run on a small group-aware sample and write outputs inside the run folder. "
+            "Use this to validate quick/full run-history plumbing without replacing the main model artifacts."
+        ),
+    )
+    parser.add_argument(
+        "--smoke-groups-per-label",
+        type=int,
+        default=6,
+        help="Number of source groups per label to keep when --smoke-test is enabled.",
+    )
     args = parser.parse_args()
     selected = tuple(
         item.strip().lower()
@@ -112,6 +164,7 @@ def parse_args():
     if not selected:
         raise ValueError("--models must include at least one model key.")
     args.selected_models = selected
+    args.run_mode = args.run_mode or ("full" if set(selected) == set(DEFAULT_MODELS) else "quick")
     return args
 
 
@@ -290,7 +343,9 @@ def build_holdout_split(groups, y):
 
     group_labels = np.asarray(group_labels)
     group_sizes = np.asarray(group_sizes)
-    n_test_groups = max(1, int(round(len(unique_groups) * TEST_SIZE)))
+    n_classes = len(np.unique(y_array))
+    n_test_groups = max(n_classes, int(round(len(unique_groups) * TEST_SIZE)))
+    n_test_groups = min(n_test_groups, max(1, len(unique_groups) - 1))
 
     target_test_counts = np.array([
         max(1, int(round(np.sum(y_array == label) * TEST_SIZE)))
@@ -345,6 +400,37 @@ def build_holdout_split(groups, y):
         raise RuntimeError("Failed to build a non-empty holdout split.")
 
     return train_idx, test_idx
+
+
+def build_smoke_sample(df, groups, y, groups_per_label):
+    """Return a small but group-safe subset for fast plumbing validation."""
+    if groups_per_label < 2:
+        raise ValueError("--smoke-groups-per-label must be at least 2.")
+
+    smoke_group_ids = []
+    groups_series = groups.reset_index(drop=True)
+    y_array = np.asarray(y)
+    rng = np.random.default_rng(RANDOM_STATE)
+
+    for label in sorted(LABEL_NAMES):
+        label_groups = (
+            pd.Series(groups_series[y_array == label])
+            .drop_duplicates()
+            .astype(str)
+            .tolist()
+        )
+        if not label_groups:
+            raise RuntimeError(f"No smoke-test groups found for label {label}.")
+        label_groups = np.array(label_groups)
+        selected_count = min(groups_per_label, len(label_groups))
+        selected = rng.choice(label_groups, size=selected_count, replace=False)
+        smoke_group_ids.extend(selected.tolist())
+
+    smoke_mask = groups_series.astype(str).isin(smoke_group_ids)
+    sampled = df.loc[smoke_mask.to_numpy()].reset_index(drop=True)
+    if sampled.empty:
+        raise RuntimeError("Smoke-test sampling produced an empty dataset.")
+    return sampled
 
 
 def evaluate_models(X, y, groups, models):
@@ -510,14 +596,57 @@ def plot_feature_importance(model, feature_names, model_name, save_path, top_n=2
 # MAIN
 # ==============================================================================
 def main():
+    global N_FOLDS
+
     args = parse_args()
+    if args.smoke_test:
+        N_FOLDS = 2
+    run_started = perf_counter()
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
+    PLOTS_DIR.mkdir(parents=True, exist_ok=True)
+
+    run_context = None
+    if not args.no_run_history:
+        run_context = create_run_context(
+            project_root=BASE_DIR,
+            mode=args.run_mode,
+            experiment_slug=args.experiment_slug,
+            config={
+                'selected_models': list(args.selected_models),
+                'xgb_device': args.xgb_device,
+                'n_folds': N_FOLDS,
+                'random_state': RANDOM_STATE,
+                'test_size': TEST_SIZE,
+                'smoke_test': args.smoke_test,
+                'smoke_groups_per_label': args.smoke_groups_per_label,
+            },
+            dataset_artifacts=[
+                artifact_reference(
+                    BASE_DIR,
+                    DATA_PATH,
+                    artifact_id='processed-durian-features-v3-all-columns',
+                )
+            ],
+            notes=args.run_note,
+        )
+        print(f" Run history     : {repo_relative(BASE_DIR, run_context.run_dir)}")
+
+    output_models_dir = MODELS_DIR
+    output_plots_dir = PLOTS_DIR
+    if args.smoke_test and run_context is not None:
+        output_models_dir = run_context.run_dir / 'artifacts' / 'models'
+        output_plots_dir = run_context.run_dir / 'artifacts' / 'figures'
+        output_models_dir.mkdir(parents=True, exist_ok=True)
+        output_plots_dir.mkdir(parents=True, exist_ok=True)
     
     print("=" * 65)
     print(" ADVANCED MODEL TRAINING - SO SANH RF vs SVM vs XGBoost")
     print("=" * 65)
     print(f" Selected models: {', '.join(args.selected_models)}")
     print(f" XGBoost device : {args.xgb_device}")
+    print(f" Run mode       : {args.run_mode}")
+    if args.smoke_test:
+        print(f" Smoke test     : {args.smoke_groups_per_label} groups/label, {N_FOLDS} CV folds")
     
     # ---- 1. Load Data ----
     if not DATA_PATH.exists():
@@ -528,6 +657,11 @@ def main():
     print(f"\n[1/5] Loading dataset: {DATA_PATH}")
     df = pd.read_csv(DATA_PATH)
     print(f"  Dataset shape: {df.shape}")
+
+    initial_groups = get_group_column(df)
+    if args.smoke_test:
+        df = build_smoke_sample(df, initial_groups, df[TARGET_COLUMN].values, args.smoke_groups_per_label)
+        print(f"  Smoke-test sampled shape: {df.shape}")
 
     feature_names = get_expected_feature_columns(df)
     X = validate_feature_matrix(df, feature_names)
@@ -603,10 +737,22 @@ def main():
     print(f"  CV Accuracy (from cross_val_predict): {cv_acc:.2f}%")
     print(f"  CV F1-Macro (from cross_val_predict): {cv_f1:.2f}%")
 
+    cv_report = classification_report(
+        y_train,
+        y_pred_cv,
+        target_names=['Xanh', 'Chin', 'Vua'],
+        zero_division=0,
+    )
+    cv_report_dict = classification_report(
+        y_train,
+        y_pred_cv,
+        target_names=['Xanh', 'Chin', 'Vua'],
+        zero_division=0,
+        output_dict=True,
+    )
+    cv_confusion = confusion_matrix(y_train, y_pred_cv, labels=[0, 1, 2])
     print(f"\n  Classification Report (Cross-Validated):")
-    print(classification_report(y_train, y_pred_cv,
-                                target_names=['Xanh', 'Chin', 'Vua'],
-                                zero_division=0))
+    print(cv_report)
 
     # ---- 6. Train final model tr n train partition v  l u ----
     print(f"\n[5/6] Training final model ({best_model_name}) on TRAIN partition only...")
@@ -618,7 +764,7 @@ def main():
     print(f"\n[6/6] Saving outputs...")
     
     # L u model
-    model_path = MODELS_DIR / "best_durian_model_advanced.pkl"
+    model_path = output_models_dir / "best_durian_model_advanced.pkl"
     joblib.dump(best_pipeline, model_path)
     print(f"  [+] Saved model: {model_path}")
     
@@ -627,6 +773,14 @@ def main():
     test_acc = accuracy_score(y_test, test_pred) * 100
     test_f1 = f1_score(y_test, test_pred, average='macro', zero_division=0) * 100
     test_report = classification_report(y_test, test_pred, target_names=['Xanh', 'Chin', 'Vua'], zero_division=0)
+    test_report_dict = classification_report(
+        y_test,
+        test_pred,
+        target_names=['Xanh', 'Chin', 'Vua'],
+        zero_division=0,
+        output_dict=True,
+    )
+    test_confusion = confusion_matrix(y_test, test_pred, labels=[0, 1, 2])
     print(f"\n  Holdout Test Accuracy: {test_acc:.2f}%")
     print(f"  Holdout Test F1-Macro: {test_f1:.2f}%")
     print(f"\n  Classification Report (Holdout Test):")
@@ -662,25 +816,78 @@ def main():
         'has_xgboost': HAS_XGBOOST,
         'selected_models': list(args.selected_models),
         'xgb_device': args.xgb_device,
+        'run_mode': args.run_mode,
         'cv_strategy': cv_name,
         'holdout_strategy': 'GroupShuffleSplit',
         'holdout_test_size': TEST_SIZE,
+        'smoke_test': args.smoke_test,
+        'smoke_groups_per_label': args.smoke_groups_per_label if args.smoke_test else None,
         'feature_whitelist_prefixes': ['Raw_', 'L1_', 'L2_', 'L3_'],
     }
     
-    metadata_path = MODELS_DIR / "training_metadata.json"
+    metadata_path = output_models_dir / "training_metadata.json"
     with open(metadata_path, 'w', encoding='utf-8') as f:
         json.dump(metadata, f, ensure_ascii=False, indent=2)
     print(f"  [+] Saved metadata: {metadata_path}")
     
     # V  bi u  
-    plot_model_comparison(results, PLOTS_DIR / "model_comparison.png")
+    plot_model_comparison(results, output_plots_dir / "model_comparison.png")
     plot_confusion_matrix(y_train, y_pred_cv, best_model_name + " (Cross-Validated Train)",
-                          PLOTS_DIR / "confusion_matrix_cv_advanced.png")
+                          output_plots_dir / "confusion_matrix_cv_advanced.png")
     plot_confusion_matrix(y_test, test_pred, best_model_name + " (Holdout Test)",
-                          PLOTS_DIR / "confusion_matrix_holdout_test.png")
+                          output_plots_dir / "confusion_matrix_holdout_test.png")
     plot_feature_importance(best_pipeline, feature_names, best_model_name,
-                            PLOTS_DIR / "feature_importance.png")
+                            output_plots_dir / "feature_importance.png")
+
+    if run_context is not None:
+        run_dir = run_context.run_dir
+        labels = [LABEL_NAMES[label] for label in sorted(LABEL_NAMES)]
+        runtime_seconds = round(perf_counter() - run_started, 2)
+        run_metrics = {
+            'best_model': best_model_name,
+            'primary_metric': 'holdout_test_f1_macro',
+            'cv_accuracy_mean': round(best_acc, 2),
+            'cv_f1_macro_mean': round(best_f1, 2),
+            'cv_predict_accuracy': round(cv_acc, 2),
+            'cv_predict_f1_macro': round(cv_f1, 2),
+            'holdout_test_accuracy': round(test_acc, 2),
+            'holdout_test_f1_macro': round(test_f1, 2),
+            'runtime_seconds': runtime_seconds,
+            'n_samples_total': len(y),
+            'n_samples_train': len(y_train),
+            'n_samples_test': len(y_test),
+            'n_groups_total': int(groups.nunique()),
+            'n_groups_train': int(groups_train.nunique()),
+            'n_groups_test': int(groups_test.nunique()),
+        }
+        write_json(run_dir / 'classification_report_cv.json', {'report': cv_report_dict})
+        write_json(run_dir / 'classification_report_holdout.json', {'report': test_report_dict})
+        pd.DataFrame(cv_report_dict).transpose().to_csv(run_dir / 'classification_report_cv.csv')
+        pd.DataFrame(test_report_dict).transpose().to_csv(run_dir / 'classification_report_holdout.csv')
+        write_matrix_csv(run_dir / 'confusion_matrix_cv.csv', cv_confusion.tolist(), labels)
+        write_matrix_csv(run_dir / 'confusion_matrix_holdout.csv', test_confusion.tolist(), labels)
+        summary_df.to_csv(run_dir / 'model_comparison.csv', index=False)
+        write_json(run_dir / 'training_metadata.json', metadata)
+
+        run_artifacts = {
+            'model_path': repo_relative(BASE_DIR, model_path),
+            'metadata_path': repo_relative(BASE_DIR, metadata_path),
+            'model_comparison_plot': repo_relative(BASE_DIR, output_plots_dir / 'model_comparison.png'),
+            'confusion_matrix_cv_plot': repo_relative(BASE_DIR, output_plots_dir / 'confusion_matrix_cv_advanced.png'),
+            'confusion_matrix_holdout_plot': repo_relative(BASE_DIR, output_plots_dir / 'confusion_matrix_holdout_test.png'),
+            'feature_importance_plot': repo_relative(BASE_DIR, output_plots_dir / 'feature_importance.png'),
+            'run_metrics': repo_relative(BASE_DIR, run_dir / 'metrics_summary.csv'),
+            'run_json': repo_relative(BASE_DIR, run_dir / 'run.json'),
+        }
+        finalized_record = finalize_run_context(
+            run_context,
+            metrics=run_metrics,
+            artifacts=run_artifacts,
+            warnings=[],
+            report_grade=args.run_mode == 'full' and not args.smoke_test,
+        )
+        print(f"  [+] Saved run history: {repo_relative(BASE_DIR, run_dir)}")
+        print(f"  [+] Saved run summary: {finalized_record.get('summary_path')}")
     
     # ---- K t lu n ----
     print("\n" + "=" * 65)

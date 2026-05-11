@@ -1,0 +1,137 @@
+{
+  "version": "v2",
+  "name": "Advanced XGBoost + SMOTE + Multi-level DWT",
+  "date": "2026-04-21",
+  "description": "Mô hình nâng cao — XGBoost với SMOTE, Multi-level DWT (3 levels), 69 features, Cross-Validation 5-Fold.",
+  "feature_engineering": {
+    "method": "Multi-level DWT (Discrete Wavelet Transform)",
+    "wavelet": "db2",
+    "dwt_levels": 3,
+    "windowing": true,
+    "window_size": 2048,
+    "coefficients_used": "Both Approximation (cA) and Detail (cD) at all levels",
+    "feature_categories": {
+      "raw_signal_features": [
+        "Raw_Energy",
+        "Raw_RMS",
+        "Raw_ZCR",
+        "Raw_Skewness",
+        "Raw_Kurtosis"
+      ],
+      "per_coefficient_features": [
+        "Entropy",
+        "Mean",
+        "Variance",
+        "StdDev",
+        "Max",
+        "Min",
+        "Median",
+        "Energy",
+        "RMS",
+        "PeakToPeak",
+        "ZCR",
+        "Skewness",
+        "Kurtosis",
+        "MAD",
+        "IQR"
+      ],
+      "energy_ratio_features": [
+        "L3_cA_EnergyRatio",
+        "L3_cD_EnergyRatio",
+        "L2_cD_EnergyRatio",
+        "L1_cD_EnergyRatio"
+      ]
+    },
+    "total_features": 69
+  },
+  "model": {
+    "best_algorithm": "XGBoost + SMOTE",
+    "all_algorithms_compared": [
+      "Random Forest + SMOTE",
+      "SVM (RBF) + SMOTE",
+      "XGBoost + SMOTE"
+    ],
+    "xgboost_params": {
+      "n_estimators": 500,
+      "max_depth": 6,
+      "learning_rate": 0.1,
+      "eval_metric": "mlogloss"
+    },
+    "data_balancing": "SMOTE (Synthetic Minority Over-sampling Technique)",
+    "class_weight": "balanced (for RF and SVM)",
+    "cross_validation": "Stratified 5-Fold",
+    "scaling": "StandardScaler (in pipeline)"
+  },
+  "dataset": {
+    "source_file": "durian_features_advanced.csv",
+    "total_samples": 672,
+    "label_distribution": {
+      "Xanh": 480,
+      "Chin": 96,
+      "Vua": 96
+    },
+    "imbalance_ratio": "5:1:1 (Xanh chiếm 71.4%)",
+    "labels": {
+      "0": "Xanh (Unripe)",
+      "1": "Chin (Ripe)",
+      "2": "Vua (Mid-ripe)"
+    }
+  },
+  "results": {
+    "evaluation_method": "Stratified 5-Fold Cross-Validation",
+    "all_models": {
+      "Random Forest + SMOTE": {
+        "accuracy_mean": 91.51,
+        "accuracy_std": 2.62,
+        "f1_macro_mean": 88.58,
+        "f1_macro_std": 3.89
+      },
+      "SVM (RBF) + SMOTE": {
+        "accuracy_mean": 67.85,
+        "accuracy_std": 6.35,
+        "f1_macro_mean": 66.0,
+        "f1_macro_std": 5.43
+      },
+      "XGBoost + SMOTE": {
+        "accuracy_mean": 93.3,
+        "accuracy_std": 2.06,
+        "f1_macro_mean": 90.46,
+        "f1_macro_std": 3.62
+      }
+    },
+    "best_model": {
+      "name": "XGBoost + SMOTE",
+      "accuracy_cv": 93.3,
+      "f1_macro_cv": 90.46,
+      "confusion_matrix_full_data": "480/480 Xanh, 96/96 Chín, 96/96 Vừa (100% trên full training data)"
+    },
+    "top_features": [
+      "Raw_RMS (0.234)",
+      "Raw_Energy (0.143)",
+      "L3_cA_RMS (0.063)",
+      "L3_cA_Max (0.043)",
+      "L3_cD_RMS (0.032)"
+    ]
+  },
+  "improvements_over_v1": [
+    "DWT Level 1 → 3 levels: khai thác thông tin đa tần số",
+    "6 features → 69 features: bổ sung Energy, RMS, ZCR, Skewness, Kurtosis, MAD, IQR, EnergyRatio",
+    "Sử dụng cả cA VÀ cD coefficients (trước chỉ dùng cA)",
+    "Áp dụng SMOTE xử lý mất cân bằng dữ liệu",
+    "Cross-Validation 5-Fold thay vì simple split → kết quả đáng tin cậy hơn",
+    "So sánh 3 thuật toán (RF, SVM, XGBoost) thay vì chỉ 1",
+    "Pipeline có StandardScaler → chuẩn hóa features cho SVM",
+    "Lưu metadata + feature importance để phân tích sau"
+  ],
+  "scripts": {
+    "feature_extraction": "extract_features_advanced.py",
+    "training": "train_model_advanced.py",
+    "prediction": "predict_live_advanced.py"
+  },
+  "artifacts": [
+    "confusion_matrix_advanced.png",
+    "model_comparison.png",
+    "feature_importance.png",
+    "training_metadata.json"
+  ]
+}

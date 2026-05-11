@@ -1,0 +1,16 @@
+metric,value
+best_model,Random Forest + SMOTE
+primary_metric,holdout_test_f1_macro
+cv_accuracy_mean,38.57
+cv_f1_macro_mean,35.09
+cv_predict_accuracy,38.89
+cv_predict_f1_macro,34.38
+holdout_test_accuracy,62.85
+holdout_test_f1_macro,53.21
+runtime_seconds,6.77
+n_samples_total,1152
+n_samples_train,864
+n_samples_test,288
+n_groups_total,12
+n_groups_train,9
+n_groups_test,3
