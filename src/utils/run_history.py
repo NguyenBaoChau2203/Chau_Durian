@@ -27,17 +27,21 @@ INDEX_COLUMNS = [
     "timestamp",
     "git_commit",
     "dataset_signature",
+    "split_protocol",
     "best_model",
     "primary_metric",
     "primary_metric_value",
     "holdout_accuracy",
     "holdout_f1_macro",
+    "runtime_seconds",
     "report_grade",
     "summary_path",
     "status",
     "warnings",
     "notes",
 ]
+
+REPORT_GRADE_WARNING = "87.67% hiện tại đến từ quick GPU runs, chưa phải report-grade"
 
 
 @dataclass
@@ -203,6 +207,7 @@ def create_run_context(
         "config": config,
         "dataset_artifacts": dataset_artifacts,
         "dataset_signature": dataset_signature,
+        "split_protocol": config.get("split_protocol", ""),
         "environment": {
             "python": platform.python_version(),
             "platform": platform.platform(),
@@ -224,8 +229,14 @@ def read_run_index(project_root: Path) -> list[dict[str, str]]:
     index_path = project_root / RUN_HISTORY_DIR / "index.csv"
     if not index_path.exists():
         return []
-    with index_path.open("r", newline="", encoding="utf-8") as handle:
+    with index_path.open("r", newline="", encoding="utf-8-sig") as handle:
         return list(csv.DictReader(handle))
+
+
+def load_run_history(project_root: Path) -> list[dict[str, str]]:
+    rows = read_run_index(project_root)
+    rows.sort(key=lambda row: row.get("timestamp", ""), reverse=True)
+    return rows
 
 
 def append_run_index(project_root: Path, record: dict[str, Any]) -> None:
@@ -235,6 +246,7 @@ def append_run_index(project_root: Path, record: dict[str, Any]) -> None:
     existing_rows = [row for row in existing_rows if row.get("run_id") != record.get("run_id")]
 
     metrics = record.get("metrics", {})
+    primary_metric = metrics.get("primary_metric", "holdout_f1_macro")
     row = {
         "run_id": record.get("run_id", ""),
         "mode": record.get("mode", ""),
@@ -242,9 +254,10 @@ def append_run_index(project_root: Path, record: dict[str, Any]) -> None:
         "timestamp": record.get("finished_at") or record.get("started_at", ""),
         "git_commit": record.get("git_commit", ""),
         "dataset_signature": record.get("dataset_signature", ""),
+        "split_protocol": record.get("split_protocol", ""),
         "best_model": metrics.get("best_model", ""),
-        "primary_metric": metrics.get("primary_metric", "holdout_f1_macro"),
-        "primary_metric_value": metrics.get(metrics.get("primary_metric", "holdout_f1_macro"), ""),
+        "primary_metric": primary_metric,
+        "primary_metric_value": metrics.get(primary_metric, ""),
         "holdout_accuracy": metrics.get("holdout_test_accuracy", ""),
         "holdout_f1_macro": metrics.get("holdout_test_f1_macro", ""),
         "report_grade": str(record.get("report_grade", False)),
@@ -253,21 +266,14 @@ def append_run_index(project_root: Path, record: dict[str, Any]) -> None:
         "warnings": " | ".join(record.get("warnings", [])),
         "notes": record.get("notes", ""),
     }
+    runtime = metrics.get("runtime_seconds")
+    if runtime is not None:
+        row["runtime_seconds"] = runtime
     existing_rows.append(row)
     with index_path.open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=INDEX_COLUMNS)
+        writer = csv.DictWriter(handle, fieldnames=INDEX_COLUMNS + ["runtime_seconds"])
         writer.writeheader()
         writer.writerows(existing_rows)
-
-
-def comparable_prior_runs(record: dict[str, Any], prior_rows: list[dict[str, str]]) -> list[dict[str, str]]:
-    return [
-        row for row in prior_rows
-        if row.get("run_id") != record.get("run_id")
-        and row.get("mode") == record.get("mode")
-        and row.get("dataset_signature") == record.get("dataset_signature")
-        and row.get("status") == "completed"
-    ]
 
 
 def _float_or_none(value: Any) -> float | None:
@@ -277,6 +283,87 @@ def _float_or_none(value: Any) -> float | None:
         return float(value)
     except (TypeError, ValueError):
         return None
+
+
+def _is_same_protocol(row: dict[str, str], record: dict[str, Any]) -> bool:
+    protocol = str(record.get("config", {}).get("split_protocol", "")).strip()
+    row_protocol = str(row.get("split_protocol", "")).strip()
+    if protocol and row_protocol and protocol != row_protocol:
+        return False
+    return True
+
+
+def _row_value(row: dict[str, str], key: str) -> float | None:
+    return _float_or_none(row.get(key))
+
+
+def comparable_prior_runs(record: dict[str, Any], prior_rows: list[dict[str, str]]) -> list[dict[str, str]]:
+    target_mode = record.get("mode")
+    target_tier = record.get("run_tier", target_mode)
+    target_dataset = record.get("dataset_signature")
+    target_protocol = str(record.get("split_protocol") or record.get("config", {}).get("split_protocol", "")).strip()
+    target_model = str(record.get("metrics", {}).get("best_model", "")).strip()
+    return [
+        row for row in prior_rows
+        if row.get("run_id") != record.get("run_id")
+        and row.get("dataset_signature") == target_dataset
+        and row.get("status") == "completed"
+        and row.get("mode") == target_mode
+        and row.get("run_tier") == target_tier
+        and (
+            not target_model
+            or not str(row.get("best_model", "")).strip()
+            or str(row.get("best_model", "")).strip() == target_model
+        )
+        and (
+            not target_protocol
+            or not str(row.get("split_protocol", "")).strip()
+            or str(row.get("split_protocol", "")).strip() == target_protocol
+        )
+    ]
+
+
+def compare_two_runs(
+    first: dict[str, str],
+    second: dict[str, str],
+) -> dict[str, Any]:
+    primary_first = _row_value(first, "primary_metric_value")
+    primary_second = _row_value(second, "primary_metric_value")
+    runtime_first = _row_value(first, "runtime_seconds")
+    runtime_second = _row_value(second, "runtime_seconds")
+    return {
+        "first": first,
+        "second": second,
+        "same_dataset": first.get("dataset_signature") == second.get("dataset_signature"),
+        "same_mode": first.get("mode") == second.get("mode"),
+        "same_tier": first.get("run_tier") == second.get("run_tier"),
+        "same_model": first.get("best_model") == second.get("best_model"),
+        "same_protocol": str(first.get("split_protocol", "")).strip() == str(second.get("split_protocol", "")).strip(),
+        "metric_first": primary_first,
+        "metric_second": primary_second,
+        "metric_delta": (primary_second - primary_first) if None not in (primary_first, primary_second) else None,
+        "runtime_first": runtime_first,
+        "runtime_second": runtime_second,
+        "runtime_delta": (runtime_second - runtime_first) if None not in (runtime_first, runtime_second) else None,
+        "second_faster": runtime_first is not None and runtime_second is not None and runtime_second < runtime_first,
+        "first_report_grade": str(first.get("report_grade", "")).lower() == "true",
+        "second_report_grade": str(second.get("report_grade", "")).lower() == "true",
+        "same_comparable_group": all([
+            first.get("dataset_signature") == second.get("dataset_signature"),
+            first.get("mode") == second.get("mode"),
+            first.get("run_tier") == second.get("run_tier"),
+            first.get("best_model") == second.get("best_model"),
+            str(first.get("split_protocol", "")).strip() == str(second.get("split_protocol", "")).strip(),
+        ]),
+    }
+
+
+def _format_run_line(row: dict[str, str]) -> str:
+    return (
+        f"`{row.get('run_id', 'unknown')}` | mode `{row.get('mode', '-')}` | tier `{row.get('run_tier', '-')}` | "
+        f"metric `{row.get('primary_metric_value', '-')}` | runtime `{row.get('runtime_seconds', '-')}`s | "
+        f"model `{row.get('best_model', '-')}` | report-grade `{row.get('report_grade', '-')}`"
+    )
 
 
 def write_comparison_summary(
@@ -292,13 +379,14 @@ def write_comparison_summary(
     primary_value = _float_or_none(metrics.get(primary_metric))
     comparable = comparable_prior_runs(record, prior_rows)
 
-    run_tier = record.get('run_tier', record.get('mode', 'unknown'))
+    run_tier = record.get("run_tier", record.get("mode", "unknown"))
+    warnings = list(record.get("warnings", []))
     lines = [
         f"# Run Summary: {record['run_id']}",
         "",
         "## Scope",
         "",
-        "This summary uses structured metrics and metadata only. It does not include raw CSV rows or raw signal samples.",
+        "This summary is generated from structured run-history data. It avoids raw CSV dumps and raw signal samples.",
         "",
         "## Current Run",
         "",
@@ -310,33 +398,36 @@ def write_comparison_summary(
         f"- Primary metric: `{primary_metric}` = `{metrics.get(primary_metric, 'unknown')}`",
         f"- Holdout accuracy: `{metrics.get('holdout_test_accuracy', 'unknown')}`",
         f"- Holdout macro F1: `{metrics.get('holdout_test_f1_macro', 'unknown')}`",
+        f"- Runtime seconds: `{metrics.get('runtime_seconds', 'unknown')}`",
+        f"- Report-grade: `{record.get('report_grade', False)}`",
+    ]
+    if warnings:
+        lines.append(f"- Warnings: {' | '.join(warnings)}")
+    lines.extend([
         "",
         "## Comparison",
         "",
-    ]
+    ])
 
     if not comparable:
         lines.extend([
-            "No directly comparable prior run was found with the same mode and dataset signature.",
-            "Treat this run as a new baseline candidate rather than a proven improvement.",
+            "No directly comparable prior run was found with the same dataset signature and protocol.",
+            "Treat this run as a baseline candidate, not as a proven improvement.",
         ])
     else:
-        prior = comparable[-1]
-        prior_value = _float_or_none(prior.get("primary_metric_value"))
-        if primary_value is not None and prior_value is not None:
-            delta = primary_value - prior_value
+        best_match = comparable[-1]
+        best_match_value = _float_or_none(best_match.get("primary_metric_value"))
+        if primary_value is not None and best_match_value is not None:
+            delta = primary_value - best_match_value
             direction = "improved" if delta > 0 else "regressed" if delta < 0 else "matched"
             lines.extend([
-                f"Compared against `{prior.get('run_id')}`, the primary metric {direction} by `{delta:.4f}` percentage points.",
-                f"Previous primary value: `{prior_value}`.",
+                f"Compared against `{best_match.get('run_id')}`, the primary metric {direction} by `{delta:.4f}` points.",
+                f"Previous primary value: `{best_match_value}`.",
             ])
-            if prior.get("best_model") and prior.get("best_model") != metrics.get("best_model"):
-                lines.append(
-                    "Comparability note: the best model differs from the prior run, "
-                    "so treat this as a model/protocol comparison rather than a same-model rerun."
-                )
         else:
-            lines.append(f"Comparable prior run found: `{prior.get('run_id')}`, but a numeric primary metric delta could not be computed.")
+            lines.append(
+                f"Comparable prior run found: `{best_match.get('run_id')}`, but a numeric metric delta could not be computed."
+            )
 
     lines.extend([
         "",
@@ -345,20 +436,22 @@ def write_comparison_summary(
     ])
     if record.get("report_grade"):
         lines.append(
-            "This run is report-grade because it is a full run with complete audit metadata, dataset checksums, and evaluation artifacts recorded."
+            "This run is report-grade because it is a full run with complete audit metadata, dataset checksums, split protocol, and evaluation artifacts recorded."
         )
     else:
         lines.append(
-            "This run is not report-grade. Use it for exploration, smoke testing, or quick review unless the missing metadata is resolved."
+            "This run is not report-grade. Use it for exploration or demo purposes unless the missing metadata is resolved."
         )
-
     lines.extend([
+        "",
+        f"Warning for reporting: {REPORT_GRADE_WARNING}.",
+        "Pipeline note: the pipeline has guardrails chống leakage in the code path, but that does not imply zero risk.",
         "",
         "## Next Steps",
         "",
         "- Check per-class recall and confusion matrix before claiming improvement.",
-        "- Confirm the dataset checksum and evaluation protocol match any prior run used for comparison.",
-        "- If this is a promising quick run, repeat it as a full run before using it in the report.",
+        "- Confirm the dataset signature, split protocol, and best model match any prior run used for comparison.",
+        "- Repeat promising quick runs as full runs before using them in the report."
     ])
 
     summary_path.write_text("\n".join(lines) + "\n", encoding="utf-8")

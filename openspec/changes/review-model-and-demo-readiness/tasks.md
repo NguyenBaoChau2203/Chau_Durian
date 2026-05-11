@@ -8,10 +8,10 @@
 
 ## 2. P1 - Nên làm nếu còn thời gian
 
-- [ ] Thêm màn hình hoặc panel so sánh 2 run gần nhất theo dataset signature, best model, holdout F1, và report-grade status.
-- [ ] Bổ sung export summary tối thiểu cho run đã chọn để dùng trong báo cáo hoặc slide.
+- [x] Thêm màn hình hoặc panel so sánh 2 run gần nhất theo dataset signature, best model, holdout F1, và report-grade status.
+- [x] Bổ sung export summary tối thiểu cho run đã chọn để dùng trong báo cáo hoặc slide.
 - [ ] Backfill các run lịch sử quan trọng để có chỉ mục thống nhất và dễ audit hơn.
-- [ ] Thêm các cảnh báo UI khi artifact thiếu, khi run là quick, hoặc khi kết quả không đủ report-grade.
+- [x] Thêm các cảnh báo UI khi artifact thiếu, khi run là quick, hoặc khi kết quả không đủ report-grade.
 - [ ] Bổ sung ghi chú tài liệu về lý do XGBoost + SMOTE tốt hơn Random Forest + SMOTE trên bộ dữ liệu hiện tại.
 
 ## 3. P2 - Đẹp hơn nhưng không bắt buộc

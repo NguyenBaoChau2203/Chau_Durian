@@ -25,6 +25,8 @@ from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
+
+from src.utils.run_history import load_run_history
 from urllib.parse import parse_qs, urlparse
 
 
@@ -498,6 +500,60 @@ HTML = r"""<!doctype html>
       margin-top: 14px;
     }
 
+    .comparison-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .comparison-card {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+      background: #fbfcff;
+    }
+
+    .comparison-card .muted {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .summary-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .summary-actions a {
+      display: inline-block;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: var(--navy);
+      color: white;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .comparison-warning {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #fff4d6;
+      border: 1px solid #f2d089;
+      color: #8a5b00;
+    }
+
+    .summary-meta {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 8px;
+    }
+
+    .mono { font-family: Consolas, "SFMono-Regular", monospace; }
+
     .chart img {
       width: 100%;
       display: block;
@@ -586,7 +642,18 @@ HTML = r"""<!doctype html>
         <h2>Tóm tắt để trình bày</h2>
         <div id="summaryEmpty" class="empty">Bấm Báo cáo hiện có để nạp kết quả và phần giải thích đang có.</div>
         <ul id="summary" class="summary-list"></ul>
+        <div class="summary-actions">
+          <a id="summaryLink" href="#" hidden>Open summary/export</a>
+        </div>
+        <div id="summaryMeta" class="summary-meta"></div>
       </article>
+    </section>
+
+    <section id="comparisonSection" class="panel" hidden>
+      <h2>Recent run comparison</h2>
+      <div id="comparisonSummary" class="muted"></div>
+      <div id="comparisonCards" class="comparison-row"></div>
+      <div id="comparisonWarning" class="comparison-warning" hidden></div>
     </section>
 
     <section id="tables" class="tables"></section>
@@ -613,6 +680,12 @@ HTML = r"""<!doctype html>
     const stopBtn = document.getElementById("stopBtn");
     const statusPill = document.getElementById("statusPill");
     const logBox = document.getElementById("logs");
+    const summaryLink = document.getElementById("summaryLink");
+    const summaryMeta = document.getElementById("summaryMeta");
+    const comparisonSection = document.getElementById("comparisonSection");
+    const comparisonSummary = document.getElementById("comparisonSummary");
+    const comparisonCards = document.getElementById("comparisonCards");
+    const comparisonWarning = document.getElementById("comparisonWarning");
 
     async function start(mode) {
       const response = await fetch("/api/run", {
@@ -667,6 +740,8 @@ HTML = r"""<!doctype html>
       renderLogs(data.logs || []);
       renderCharts(data.results || {});
       renderWarnings(data.results || {}, data);
+      renderComparison(data.results || {}, data);
+      renderSummaryMeta(data.results || {}, data);
     }
 
     function formatMode(label, tier, mode) {
@@ -737,18 +812,88 @@ HTML = r"""<!doctype html>
         li.textContent = item;
         summary.appendChild(li);
       }
+      if (results.summary_path) {
+        summaryLink.hidden = false;
+        summaryLink.href = `/artifact?path=${encodeURIComponent(results.summary_path)}`;
+      } else {
+        summaryLink.hidden = true;
+      }
+    }
+
+    function renderSummaryMeta(results, data) {
+      const lines = [];
+      if (results.dataset_signature) lines.push(`Dataset signature: ${results.dataset_signature}`);
+      if (results.best_model) lines.push(`Best model: ${results.best_model}`);
+      if (results.report_grade !== undefined) lines.push(`Report-grade: ${results.report_grade ? "yes" : "no"}`);
+      if (data.run_tier) lines.push(`Run tier: ${data.run_tier}`);
+      summaryMeta.textContent = lines.join(" • ");
+    }
+
+    function renderComparison(results, data) {
+      const section = comparisonSection;
+      const comparison = results.comparison;
+      if (!comparison || comparison.status !== "ok") {
+        section.hidden = true;
+        comparisonWarning.hidden = true;
+        return;
+      }
+      section.hidden = false;
+      const first = comparison.first || {};
+      const second = comparison.second || {};
+      const summaryBits = [];
+      if (comparison.comparable) summaryBits.push("Comparable runs found.");
+      else summaryBits.push("Runs are not fully comparable.");
+      if (comparison.metric_note) summaryBits.push(comparison.metric_note);
+      if (comparison.runtime_note) summaryBits.push(comparison.runtime_note);
+      comparisonSummary.textContent = summaryBits.join(" ");
+      comparisonCards.innerHTML = `
+        <article class="comparison-card">
+          <h3>Run 1</h3>
+          <div class="muted mono">${escapeHtml(first.run_id || "-")}</div>
+          <dl>
+            <dt>Dataset</dt><dd>${escapeHtml(first.dataset_signature || "-")}</dd>
+            <dt>Metric</dt><dd>${escapeHtml(first.primary_metric_value || "-")}</dd>
+            <dt>Runtime</dt><dd>${escapeHtml(first.runtime_seconds || "-")} s</dd>
+            <dt>Best model</dt><dd>${escapeHtml(first.best_model || "-")}</dd>
+            <dt>Report-grade</dt><dd>${escapeHtml(first.report_grade || "-")}</dd>
+          </dl>
+        </article>
+        <article class="comparison-card">
+          <h3>Run 2</h3>
+          <div class="muted mono">${escapeHtml(second.run_id || "-")}</div>
+          <dl>
+            <dt>Dataset</dt><dd>${escapeHtml(second.dataset_signature || "-")}</dd>
+            <dt>Metric</dt><dd>${escapeHtml(second.primary_metric_value || "-")}</dd>
+            <dt>Runtime</dt><dd>${escapeHtml(second.runtime_seconds || "-")} s</dd>
+            <dt>Best model</dt><dd>${escapeHtml(second.best_model || "-")}</dd>
+            <dt>Report-grade</dt><dd>${escapeHtml(second.report_grade || "-")}</dd>
+          </dl>
+        </article>
+      `;
+      if (comparison.warning) {
+        comparisonWarning.hidden = false;
+        comparisonWarning.textContent = comparison.warning;
+      } else if (!comparison.comparable) {
+        comparisonWarning.hidden = false;
+        comparisonWarning.textContent = "Comparison is blocked because the two runs differ in dataset/mode/tier/model/protocol.";
+      } else {
+        comparisonWarning.hidden = true;
+        comparisonWarning.textContent = "";
+      }
     }
 
     function renderWarnings(results, data) {
       const band = document.getElementById("warningBand");
       const tier = data.run_tier || "unknown";
       const warnings = (results.warnings || []).concat(data.error ? [data.error] : []);
+      const base = warnings.length ? `<div style="margin-top:8px;">${warnings.map(escapeHtml).join("<br>")}</div>` : "";
       if (tier === "quick") {
         band.hidden = false;
         band.innerHTML = `
           <strong>Cảnh báo báo cáo</strong>
           <div>Quick run chỉ dùng cho exploration/demo. Không được dùng số liệu này như kết luận cuối hoặc report-grade.</div>
-          ${warnings.length ? `<div style="margin-top:8px;">${warnings.map(escapeHtml).join("<br>")}</div>` : ""}
+          <div>Pipeline có guardrails chống leakage trong code path, nhưng không thể tuyên bố zero-risk.</div>
+          ${base}
         `;
         return;
       }
@@ -757,17 +902,12 @@ HTML = r"""<!doctype html>
         band.innerHTML = `<strong>Nhắc nhở demo</strong><div>Web local này phục vụ minh họa pipeline nghiên cứu, không phải production app.</div>`;
         return;
       }
-      if (warnings.length || tier === "quick") {
-        band.hidden = false;
-        band.innerHTML = `
-          <strong>Cảnh báo báo cáo</strong>
-          <div>${tier === "quick" ? "Quick run chỉ dùng để exploration/demo, không phải report-grade." : "Hãy kiểm tra trạng thái run và metadata trước khi dùng số liệu."}</div>
-          ${warnings.length ? `<div style="margin-top:8px;">${warnings.map(escapeHtml).join("<br>")}</div>` : ""}
-        `;
-      } else {
-        band.hidden = true;
-        band.innerHTML = "";
-      }
+      band.hidden = false;
+      band.innerHTML = `
+        <strong>Cảnh báo báo cáo</strong>
+        <div>Hãy kiểm tra trạng thái run và metadata trước khi dùng số liệu.</div>
+        ${base}
+      `;
     }
 
     function renderTables(results, data) {
@@ -1269,6 +1409,68 @@ def build_presentation_content(
     }
 
 
+def build_recent_run_comparison(recent_runs: list[dict[str, str]]) -> dict[str, Any]:
+    if len(recent_runs) < 2:
+        return {"status": "missing", "reason": "Chưa đủ run history để so sánh."}
+
+    candidates = [row for row in recent_runs if row.get("status") == "completed"]
+    if len(candidates) < 2:
+        return {"status": "missing", "reason": "Chưa có đủ run completed."}
+
+    quick_gpu = [row for row in candidates if row.get("mode") == "quick" and row.get("run_tier") == "quick"]
+    pair = list(reversed(quick_gpu[:2])) if len(quick_gpu) >= 2 else list(reversed(candidates[:2]))
+    if len(pair) < 2:
+        return {"status": "missing", "reason": "Không tìm được cặp run phù hợp."}
+
+    first, second = pair[0], pair[1]
+    metric_key = second.get("primary_metric", "holdout_f1_macro") or "holdout_f1_macro"
+    metric_first = to_float(first, "primary_metric_value")
+    metric_second = to_float(second, "primary_metric_value")
+    runtime_first = to_float(first, "runtime_seconds")
+    runtime_second = to_float(second, "runtime_seconds")
+
+    first_protocol = str(first.get("split_protocol", "")).strip()
+    second_protocol = str(second.get("split_protocol", "")).strip()
+    comparable_reasons = []
+    if first.get("dataset_signature") != second.get("dataset_signature"):
+        comparable_reasons.append("dataset")
+    if first.get("mode") != second.get("mode"):
+        comparable_reasons.append("mode")
+    if first.get("run_tier") != second.get("run_tier"):
+        comparable_reasons.append("tier")
+    if first.get("best_model") != second.get("best_model"):
+        comparable_reasons.append("model")
+    if first_protocol != second_protocol:
+        comparable_reasons.append("protocol")
+
+    comparable = not comparable_reasons
+    metric_note = "Metric unchanged" if metric_first is not None and metric_second is not None and abs(metric_second - metric_first) < 1e-9 else "Metric changed"
+    runtime_note = "Second run faster" if runtime_first is not None and runtime_second is not None and runtime_second < runtime_first else "Runtime unchanged or slower"
+
+    warning = ""
+    if not comparable:
+        warning = "Runs are not directly comparable; check " + ", ".join(comparable_reasons) + "."
+    elif not runtime_first or not runtime_second:
+        warning = "Runtime comparison is incomplete because one or both runs are missing runtime_seconds."
+
+    return {
+        "status": "ok",
+        "comparable": comparable,
+        "metric_key": metric_key,
+        "metric_first": metric_first,
+        "metric_second": metric_second,
+        "runtime_first": runtime_first,
+        "runtime_second": runtime_second,
+        "metric_note": metric_note,
+        "runtime_note": runtime_note,
+        "first": first,
+        "second": second,
+        "warning": warning,
+        "report_grade_first": str(first.get("report_grade", "")).lower() == "true",
+        "report_grade_second": str(second.get("report_grade", "")).lower() == "true",
+    }
+
+
 def collect_results() -> dict[str, Any]:
     quality_rows = simplify_metrics(read_rows(QUALITY_METRICS))
     normalization_rows = simplify_metrics(read_rows(NORMALIZATION_METRICS))
@@ -1411,12 +1613,17 @@ def collect_results() -> dict[str, Any]:
         hardening,
     )
 
+    recent_runs = load_run_history(PROJECT_ROOT)
+    comparison = build_recent_run_comparison(recent_runs)
+
     return {
         "inventory": inventory,
         "quality": quality_rows,
         "normalization": normalization_rows,
         "hardening": hardening,
         "insights": insights,
+        "recent_runs": recent_runs[:8],
+        "comparison": comparison,
         **presentation,
         "charts": {
             "quality": QUALITY_CHART,

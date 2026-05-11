@@ -33,11 +33,30 @@ Chế độ này nên ưu tiên:
 - Kiểm tra môi trường và file/artifact cần thiết.
 - Đọc các kết quả đã có trong `experiments/v4_signal_quality_ablation/` và `experiments/v4_signal_normalization_ablation/`.
 - Hiển thị tóm tắt metric, bảng so sánh và diễn giải: baseline, clipping ablation, normalization ablation.
+- Hiển thị khu vực `Recent run comparison` để đối chiếu 2 run gần nhất khi dữ liệu phù hợp.
+- Có link mở summary/export của run hiện tại nếu summary đã được tạo.
 - Không chạy lại các experiment dài nếu artifact đã tồn tại.
 - Gắn nhãn rõ rằng đây là chế độ exploration/demo, **không phải kết luận cuối**.
 - Hiển thị warning rõ ràng rằng quick run không phải report-grade và không dùng để chốt số liệu trước giảng viên.
 
 Dùng `Quick run` khi demo trên lớp, trong buổi họp, hoặc khi muốn tránh việc chờ máy tính chạy lâu. Thông điệp cần truyền đạt là: pipeline đã có artifact nghiên cứu, app đang đọc lại và giải thích chúng theo thứ tự logic, nhưng kết luận báo cáo vẫn cần full/report-grade run.
+
+### Cách đọc phần so sánh run
+
+Khu vực `Recent run comparison` ưu tiên lấy 2 run completed gần nhất, nhưng chỉ coi là comparable khi cùng dataset signature, mode, run tier, best model và split protocol. Nếu khác dataset, mode, split, model hoặc protocol thì UI phải báo rõ thay vì ngầm coi chúng tương đương.
+
+Trong trường hợp hiện tại, cặp minh họa là 2 quick GPU run gần nhất:
+
+- `20260511T191014_quick_be1cba0_web-quick-cuda`
+- `20260511T192113_quick_be1cba0_web-quick-cuda`
+
+Đây là ví dụ minh họa để audit và so sánh chứ không phải report-grade.
+
+### Cách export summary
+
+Khi đã có summary, bấm link `Open summary/export` trong web local để mở file summary markdown sinh từ run history. Nội dung summary dùng dữ liệu có cấu trúc từ `experiments/run_history/index.csv` và `run.json`, nên phù hợp để trích vào báo cáo hoặc slide nhanh mà không phải đọc raw CSV lớn.
+
+Summary nên được hiểu như một bản tóm tắt audit-friendly, không phải báo cáo đầy đủ. Nếu run là quick thì summary phải nói rõ metric đó đến từ quick GPU run và chưa đủ chuẩn report-grade. Câu cảnh báo trọng tâm cần trích được là: `87.67% hiện tại đến từ quick GPU runs, chưa phải report-grade`.
 
 ## Full run
 
@@ -170,6 +189,7 @@ Kết quả cần truyền đạt ngắn gọn:
 - Holdout score là kết quả cuối cần nhắc trong báo cáo; CV chỉ cho thấy độ ổn định trên train partition.
 - Kết luận nên thận trọng: clipping và scale-dependent features là rủi ro cần kiểm soát, nhưng không nên nói model "chỉ học clipping" nếu chưa có test độc lập theo trái/phiên thu.
 - Khi trình bày trước giảng viên, cần nói rõ run nào tạo ra số 87.67%, run đó có phải report-grade không, và vì sao quick run chỉ là minh họa.
+- Câu chữ nên dùng là: `pipeline có guardrails chống leakage trong code path`, không nên tuyên bố tuyệt đối zero-risk.
 
 Một cách nói để demo:
 
