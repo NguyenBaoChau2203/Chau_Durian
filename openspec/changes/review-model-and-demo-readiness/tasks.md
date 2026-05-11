@@ -1,4 +1,4 @@
-## 1. P0 - Bắt buộc trước báo cáo
+﻿## 1. P0 - Bắt buộc trước báo cáo
 
 - [x] Chốt và tài liệu hóa tiêu chí `report-grade` cho experiment, gồm seed, commit, dataset checksum/signature, split protocol, artifact completeness, và warning policy.
 - [x] Rà soát `run_history` hiện tại để đảm bảo các run mới có metadata tối thiểu và được gắn đúng trạng thái quick/full/report-grade.
@@ -14,9 +14,10 @@
 - [x] Thêm các cảnh báo UI khi artifact thiếu, khi run là quick, hoặc khi kết quả không đủ report-grade.
 - [ ] Bổ sung ghi chú tài liệu về lý do XGBoost + SMOTE tốt hơn Random Forest + SMOTE trên bộ dữ liệu hiện tại.
 
-## 3. P2 - Đẹp hơn nhưng không bắt buộc
+## 3. P2 - Dep hon nhung khong bat buoc
 
-- [ ] Làm dashboard lịch sử run có filter, sort, và xem nhiều artifact trực tiếp.
-- [ ] Thêm so sánh nhiều seed hoặc nhiều split để tăng độ thuyết phục thống kê.
-- [ ] Chuẩn hóa tự động xuất report markdown/PDF từ run history.
-- [ ] Tách versioned model artifacts theo run thay vì chỉ ghi đè mô hình tốt nhất.
+- [x] Add a lightweight run-history dashboard with a simple filter and direct summary links for recent runs.
+- [ ] Deferred: multi-seed or repeated-split comparison. Reason: useful statistically, but too expensive and risky before the current report checkpoint.
+- [x] Add a metadata-only Markdown export from run history via `tools/export_run_history_report.py`.
+- [ ] Deferred: PDF export. Reason: Markdown is lower risk and enough for slides/meeting notes.
+- [ ] Deferred: versioned model artifacts per run. Reason: valuable long term, but it changes artifact policy and should be proposed separately.

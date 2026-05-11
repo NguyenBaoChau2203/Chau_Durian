@@ -40,6 +40,7 @@ INDEX_COLUMNS = [
     "warnings",
     "notes",
 ]
+RUN_MODES_ORDER = {"report": 0, "quick": 1, "full": 2, "report-grade": 3}
 
 REPORT_GRADE_WARNING = "87.67% hiện tại đến từ quick GPU runs, chưa phải report-grade"
 
@@ -233,16 +234,103 @@ def read_run_index(project_root: Path) -> list[dict[str, str]]:
         return list(csv.DictReader(handle))
 
 
-def load_run_history(project_root: Path) -> list[dict[str, str]]:
+def _hydrate_row_from_run_json(project_root: Path, row: dict[str, str]) -> dict[str, str]:
+    """Fill missing fields in a CSV row by reading the corresponding run.json.
+
+    Old versions of index.csv may lack columns such as ``run_tier``,
+    ``split_protocol``, ``runtime_seconds``, ``summary_path``, and
+    ``primary_metric_value``.  When a value is empty or absent in the row
+    we attempt to recover it from the authoritative ``run.json`` stored
+    alongside each experiment run.
+    """
+    hydrate_fields = ("runtime_seconds", "run_tier", "split_protocol",
+                      "summary_path", "primary_metric_value")
+    # Quick check: if all fields already present and non-empty, skip I/O.
+    if all(row.get(f, "").strip() for f in hydrate_fields):
+        return row
+
+    run_id = row.get("run_id", "")
+    run_mode = row.get("mode", "").strip().lower()
+    if not run_id or not run_mode:
+        return row
+
+    run_json_path = project_root / RUN_HISTORY_DIR / run_mode / run_id / "run.json"
+    if not run_json_path.exists():
+        return row
+
+    try:
+        record = read_json(run_json_path)
+    except Exception:  # noqa: BLE001
+        return row
+
+    metrics = record.get("metrics", {})
+
+    # --- run_tier ---
+    if not row.get("run_tier", "").strip():
+        row["run_tier"] = str(record.get("run_tier") or record.get("mode") or run_mode)
+
+    # --- split_protocol ---
+    if not row.get("split_protocol", "").strip():
+        sp = record.get("split_protocol") or record.get("config", {}).get("split_protocol", "")
+        row["split_protocol"] = str(sp)
+
+    # --- runtime_seconds ---
+    if not row.get("runtime_seconds", "").strip():
+        rt = metrics.get("runtime_seconds")
+        if rt is not None:
+            row["runtime_seconds"] = str(rt)
+
+    # --- summary_path ---
+    if not row.get("summary_path", "").strip():
+        sp = record.get("summary_path", "")
+        if sp:
+            row["summary_path"] = str(sp)
+
+    # --- primary_metric_value ---
+    if not row.get("primary_metric_value", "").strip():
+        pm = row.get("primary_metric") or metrics.get("primary_metric", "holdout_f1_macro")
+        pmv = metrics.get(pm)
+        if pmv is not None:
+            row["primary_metric_value"] = str(pmv)
+
+    return row
+
+
+def load_run_history(
+    project_root: Path,
+    *,
+    limit: int | None = 50,
+    mode: str | None = None,
+    report_grade: bool | None = None,
+) -> list[dict[str, str]]:
     rows = read_run_index(project_root)
-    rows.sort(key=lambda row: row.get("timestamp", ""), reverse=True)
+    # Hydrate missing fields from per-run run.json files.
+    rows = [_hydrate_row_from_run_json(project_root, row) for row in rows]
+    if mode:
+        mode = mode.strip().lower()
+        rows = [row for row in rows if row.get("mode", "").strip().lower() == mode]
+    if report_grade is not None:
+        wanted = "true" if report_grade else "false"
+        rows = [row for row in rows if str(row.get("report_grade", "")).strip().lower() == wanted]
+    rows.sort(
+        key=lambda row: (
+            row.get("timestamp", ""),
+            RUN_MODES_ORDER.get(row.get("mode", "").strip().lower(), -1),
+        ),
+        reverse=True,
+    )
+    if limit is not None:
+        rows = rows[: max(limit, 0)]
     return rows
 
 
 def append_run_index(project_root: Path, record: dict[str, Any]) -> None:
     index_path = project_root / RUN_HISTORY_DIR / "index.csv"
     index_path.parent.mkdir(parents=True, exist_ok=True)
-    existing_rows = read_run_index(project_root)
+    existing_rows = [
+        _hydrate_row_from_run_json(project_root, row)
+        for row in read_run_index(project_root)
+    ]
     existing_rows = [row for row in existing_rows if row.get("run_id") != record.get("run_id")]
 
     metrics = record.get("metrics", {})
@@ -271,7 +359,7 @@ def append_run_index(project_root: Path, record: dict[str, Any]) -> None:
         row["runtime_seconds"] = runtime
     existing_rows.append(row)
     with index_path.open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=INDEX_COLUMNS + ["runtime_seconds"])
+        writer = csv.DictWriter(handle, fieldnames=INDEX_COLUMNS, extrasaction="ignore")
         writer.writeheader()
         writer.writerows(existing_rows)
 
@@ -482,3 +570,4 @@ def finalize_run_context(
     write_json(context.run_dir / "run.json", record)
     append_run_index(context.project_root, record)
     return record
+

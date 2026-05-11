@@ -261,3 +261,29 @@ Cách hiểu:
 - Thanh tiến trình theo các bước: dependency, feature v3, clipping, normalization, đọc kết quả.
 - Log thân thiện: mỗi dòng nên nói app đang làm gì và vì sao bước đó quan trọng.
 - Khung kết quả cuối gồm metric chính, bảng so sánh ablation và kết luận bằng ngôn ngữ dễ hiểu.
+
+## P2 run history dashboard and export
+
+The local web app now includes a lightweight run-history dashboard after the recent-run comparison panel. It is intended for demo and audit use, not production analytics.
+
+Dashboard behavior:
+
+- Shows recent run-history rows loaded from `experiments/run_history/index.csv`.
+- Allows a simple filter for all runs, quick runs, full runs, or report-grade runs.
+- Shows run id, mode, best model, primary metric, runtime, report-grade status, and a summary link when available.
+- Keeps non-report-grade runs visible so the presenter can explain why quick/demo runs are not final report evidence.
+
+A Markdown report can also be exported from run history:
+
+```powershell
+python tools/export_run_history_report.py --output reports/run_history_report.md
+```
+
+Optional filters:
+
+```powershell
+python tools/export_run_history_report.py --mode quick --output reports/run_history_quick_report.md
+python tools/export_run_history_report.py --report-grade false --output reports/run_history_non_report_grade.md
+```
+
+The export uses structured run-history metadata only. It does not read raw signal samples or raw CSV rows.

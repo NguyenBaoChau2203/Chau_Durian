@@ -117,3 +117,15 @@ Each summary should answer:
 - What should be tested next?
 
 The summary can be produced locally as a structured draft and then reviewed/enriched by Codex, GPT, Claude, Gemini, or another AI assistant.
+
+## Lightweight report export
+
+For P2 polish, run history can be exported to a small Markdown report for slides or meeting notes:
+
+```powershell
+python tools/export_run_history_report.py --output reports/run_history_report.md
+```
+
+The export includes recent runs, the latest completed run, a latest-pair comparison, report-grade status, dataset signature, runtime, and a non-report-grade warning when needed. It is intentionally metadata-only and avoids raw CSV dumps or raw signal samples.
+
+This export is convenience tooling. It does not replace the report-grade policy: quick runs remain exploration/demo evidence unless repeated as full report-grade runs with complete audit metadata.

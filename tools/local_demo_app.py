@@ -26,11 +26,14 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
 from src.utils.run_history import load_run_history
 from urllib.parse import parse_qs, urlparse
 
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_PORT = 8765
 KNOWN_PYTHON_314 = Path(r"C:\Users\chau1\AppData\Local\Python\pythoncore-3.14-64\python.exe")
 MPLCONFIG_DIR = PROJECT_ROOT / ".mplconfig"
@@ -531,7 +534,7 @@ HTML = r"""<!doctype html>
       display: inline-block;
       padding: 8px 12px;
       border-radius: 8px;
-      background: var(--navy);
+      background: var(--blue);
       color: white;
       text-decoration: none;
       font-weight: 700;
@@ -550,6 +553,55 @@ HTML = r"""<!doctype html>
       color: var(--muted);
       font-size: 13px;
       margin-top: 8px;
+    }
+
+    .history-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .history-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .history-controls select {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      min-height: 34px;
+      padding: 0 10px;
+      background: white;
+      color: var(--ink);
+      font: inherit;
+    }
+
+    .history-table-wrapper {
+      overflow-x: auto;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      padding: 0 8px;
+      border-radius: 999px;
+      background: #eef4ed;
+      color: var(--green-dark);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .status-chip.no {
+      background: #fff4d6;
+      color: #8a5b00;
     }
 
     .mono { font-family: Consolas, "SFMono-Regular", monospace; }
@@ -656,6 +708,37 @@ HTML = r"""<!doctype html>
       <div id="comparisonWarning" class="comparison-warning" hidden></div>
     </section>
 
+    <section id="runHistorySection" class="panel" hidden>
+      <div class="history-head">
+        <h2>Run history dashboard</h2>
+        <label class="history-controls">Filter
+          <select id="runHistoryFilter">
+            <option value="all">All runs</option>
+            <option value="quick">Quick</option>
+            <option value="full">Full</option>
+            <option value="report-grade">Report-grade</option>
+          </select>
+        </label>
+      </div>
+      <div id="runHistoryEmpty" class="empty" hidden>No run history rows matched the selected filter.</div>
+      <div class="history-table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Run</th>
+              <th>Mode</th>
+              <th>Best model</th>
+              <th>Metric</th>
+              <th>Runtime</th>
+              <th>Report-grade</th>
+              <th>Summary</th>
+            </tr>
+          </thead>
+          <tbody id="runHistoryBody"></tbody>
+        </table>
+      </div>
+    </section>
+
     <section id="tables" class="tables"></section>
 
     <section id="charts" class="charts" hidden>
@@ -686,6 +769,10 @@ HTML = r"""<!doctype html>
     const comparisonSummary = document.getElementById("comparisonSummary");
     const comparisonCards = document.getElementById("comparisonCards");
     const comparisonWarning = document.getElementById("comparisonWarning");
+    const runHistorySection = document.getElementById("runHistorySection");
+    const runHistoryFilter = document.getElementById("runHistoryFilter");
+    const runHistoryBody = document.getElementById("runHistoryBody");
+    const runHistoryEmpty = document.getElementById("runHistoryEmpty");
 
     async function start(mode) {
       const response = await fetch("/api/run", {
@@ -741,6 +828,7 @@ HTML = r"""<!doctype html>
       renderCharts(data.results || {});
       renderWarnings(data.results || {}, data);
       renderComparison(data.results || {}, data);
+      renderRunHistory(data.results || {});
       renderSummaryMeta(data.results || {}, data);
     }
 
@@ -880,6 +968,45 @@ HTML = r"""<!doctype html>
         comparisonWarning.hidden = true;
         comparisonWarning.textContent = "";
       }
+    }
+
+    function renderRunHistory(results) {
+      const rows = Array.isArray(results.recent_runs) ? results.recent_runs : [];
+      if (!rows.length) {
+        runHistorySection.hidden = true;
+        return;
+      }
+      runHistorySection.hidden = false;
+      const filter = runHistoryFilter.value || "all";
+      const filtered = rows.filter(row => {
+        if (filter === "all") return true;
+        if (filter === "report-grade") return String(row.report_grade).toLowerCase() === "true";
+        return String(row.mode || "").toLowerCase() === filter;
+      });
+      runHistoryEmpty.hidden = filtered.length > 0;
+      runHistoryBody.innerHTML = filtered.map(row => {
+        const isReportGrade = String(row.report_grade).toLowerCase() === "true";
+        const summary = row.summary_path
+          ? `<a href="/artifact?path=${encodeURIComponent(row.summary_path)}">open</a>`
+          : "-";
+        return `
+          <tr>
+            <td class="mono" title="${escapeHtml(row.run_id || "")}">${escapeHtml(shortValue(row.run_id, 34))}</td>
+            <td>${escapeHtml(row.mode || "-")}</td>
+            <td>${escapeHtml(row.best_model || "-")}</td>
+            <td class="metric">${escapeHtml(row.primary_metric_value || "-")}</td>
+            <td class="metric">${escapeHtml(row.runtime_seconds || "-")}</td>
+            <td><span class="status-chip ${isReportGrade ? "" : "no"}">${isReportGrade ? "yes" : "no"}</span></td>
+            <td>${summary}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function shortValue(value, maxLength) {
+      const text = value === null || value === undefined ? "" : String(value);
+      if (text.length <= maxLength) return text;
+      return `${text.slice(0, Math.max(0, maxLength - 1))}...`;
     }
 
     function renderWarnings(results, data) {
@@ -1078,6 +1205,7 @@ HTML = r"""<!doctype html>
       });
     });
     stopBtn.addEventListener("click", stopJob);
+    runHistoryFilter.addEventListener("change", refresh);
 
     refresh();
     setInterval(refresh, 1000);
@@ -1613,7 +1741,7 @@ def collect_results() -> dict[str, Any]:
         hardening,
     )
 
-    recent_runs = load_run_history(PROJECT_ROOT)
+    recent_runs = load_run_history(PROJECT_ROOT, limit=None)
     comparison = build_recent_run_comparison(recent_runs)
 
     return {
@@ -1622,7 +1750,7 @@ def collect_results() -> dict[str, Any]:
         "normalization": normalization_rows,
         "hardening": hardening,
         "insights": insights,
-        "recent_runs": recent_runs[:8],
+        "recent_runs": recent_runs,
         "comparison": comparison,
         **presentation,
         "charts": {
@@ -2007,3 +2135,5 @@ if __name__ == "__main__":
         server_log("Fatal startup error:")
         server_log(traceback.format_exc())
         raise
+
+
