@@ -1,0 +1,28 @@
+config,display_name,true_label,true_name,pred_label,pred_name,count
+01_all_windows,All windows,0,Xanh,0,Xanh,13564
+01_all_windows,All windows,0,Xanh,1,Chin,2953
+01_all_windows,All windows,0,Xanh,2,Vua,763
+01_all_windows,All windows,1,Chin,0,Xanh,2874
+01_all_windows,All windows,1,Chin,1,Chin,14177
+01_all_windows,All windows,1,Chin,2,Vua,229
+01_all_windows,All windows,2,Vua,0,Xanh,577
+01_all_windows,All windows,2,Vua,1,Chin,914
+01_all_windows,All windows,2,Vua,2,Vua,16269
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,0,Xanh,0,Xanh,13479
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,0,Xanh,1,Chin,2789
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,0,Xanh,2,Vua,760
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,1,Chin,0,Xanh,2844
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,1,Chin,1,Chin,11970
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,1,Chin,2,Vua,200
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,2,Vua,0,Xanh,569
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,2,Vua,1,Chin,899
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,2,Vua,2,Vua,14553
+03_keep_high_clip_flag,Keep + high-clip flag,0,Xanh,0,Xanh,13583
+03_keep_high_clip_flag,Keep + high-clip flag,0,Xanh,1,Chin,2926
+03_keep_high_clip_flag,Keep + high-clip flag,0,Xanh,2,Vua,771
+03_keep_high_clip_flag,Keep + high-clip flag,1,Chin,0,Xanh,2851
+03_keep_high_clip_flag,Keep + high-clip flag,1,Chin,1,Chin,14195
+03_keep_high_clip_flag,Keep + high-clip flag,1,Chin,2,Vua,234
+03_keep_high_clip_flag,Keep + high-clip flag,2,Vua,0,Xanh,588
+03_keep_high_clip_flag,Keep + high-clip flag,2,Vua,1,Chin,924
+03_keep_high_clip_flag,Keep + high-clip flag,2,Vua,2,Vua,16248

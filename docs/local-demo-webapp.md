@@ -1,0 +1,238 @@
+# Web demo local cho pipeline ML sầu riêng
+
+## Mục đích
+
+Web demo local giúp trình bày pipeline ML phân loại độ chín sầu riêng theo cách dễ bấm và dễ giải thích. Thay vì mở PowerShell rồi chạy từng lệnh riêng lẻ, người dùng chỉ cần mở trang web trên máy local, bấm `Demo nhanh` hoặc `Demo full`, rồi theo dõi tiến trình, ý nghĩa từng bước và phần diễn giải kết quả cuối.
+
+Ứng dụng này phù hợp để demo trong buổi họp, báo cáo tiến độ hoặc giải thích cho người không cần xem chi tiết lệnh terminal. Web app không thay thế pipeline nghiên cứu; nó là lớp giao diện local để chạy và diễn giải các script/artifact đã có trong repo.
+
+## Cách mở app
+
+Từ thư mục gốc repo `D:\NguyenBaoChau_DurianSoundAI`, chạy:
+
+```powershell
+python tools/local_demo_app.py --port 8765
+```
+
+App sẽ ưu tiên dùng Python 3.14 tại `C:\Users\chau1\AppData\Local\Python\pythoncore-3.14-64\python.exe` để chạy pipeline ML nếu path này tồn tại. Nếu cần chỉ định Python khác, đặt biến môi trường `DURIAN_DEMO_PYTHON` trước khi mở app.
+
+Sau đó mở trình duyệt tại:
+
+```text
+http://127.0.0.1:8765
+```
+
+Nếu muốn đổi cổng, thay `8765` bằng cổng khác, ví dụ `--port 8770`.
+
+## Demo nhanh
+
+`Demo nhanh` nên được dùng khi cần cho người xem hiểu pipeline và đọc kết quả trong thời gian ngắn.
+
+Chế độ này nên ưu tiên:
+
+- Kiểm tra môi trường và file/artifact cần thiết.
+- Đọc các kết quả đã có trong `experiments/v4_signal_quality_ablation/` và `experiments/v4_signal_normalization_ablation/`.
+- Hiển thị tóm tắt metric, bảng so sánh và diễn giải: baseline, clipping ablation, normalization ablation.
+- Không chạy lại các experiment dài nếu artifact đã tồn tại.
+
+Dùng `Demo nhanh` khi demo trên lớp, trong buổi họp, hoặc khi muốn tránh việc chờ máy tính chạy lâu. Thông điệp cần truyền đạt là: pipeline đã có artifact nghiên cứu, app đang đọc lại và giải thích chúng theo thứ tự logic.
+
+## Demo full
+
+`Demo full` nên được dùng khi cần tái tạo pipeline từ đầu hoặc muốn cho thấy artifact có thể được sinh lại.
+
+Chế độ này có thể chạy các bước:
+
+- Kiểm tra dependency.
+- Trích xuất feature v3 từ dữ liệu thô.
+- Chạy clipping ablation.
+- Chạy normalization ablation.
+- Đọc lại artifact và giải thích kết quả cuối.
+
+Cần cảnh báo rõ trên UI: `Demo full` có thể lâu, đặc biệt ở bước normalization ablation. Các file trong `data/processed/` và `experiments/v4_*` có thể được tạo lại hoặc ghi đè theo logic của script hiện có. Nếu đang giữ artifact cũ để đối chiếu, nên sao lưu riêng trước khi bấm `Demo full`.
+
+## Luồng pipeline nên giải thích trên app
+
+### 1. Kiểm tra dependency
+
+Mục tiêu của bước này là xác nhận máy local có thể chạy pipeline Python. App nên kiểm tra các gói cần thiết theo `requirements.txt` và thông báo sớm nếu thiếu dependency.
+
+Ý nghĩa khi giải thích:
+
+- Nếu dependency đầy đủ, pipeline có thể tiếp tục.
+- Nếu thiếu dependency, app nên báo tên gói thiếu và gợi ý cài đặt trước khi chạy lại.
+- Đây là lỗi môi trường, chưa phải lỗi của model hay dữ liệu.
+
+### 2. Extract feature v3
+
+Script chính:
+
+```powershell
+python src/features/extract_features_v3_all_columns.py
+```
+
+Bước này đọc dữ liệu tín hiệu, cắt thành các window và trích xuất feature v3 từ toàn bộ cột tín hiệu hợp lệ. Output chính là:
+
+```text
+data/processed/durian_features_v3_all_columns.csv
+```
+
+Ý nghĩa khi giải thích:
+
+- Đây là bước biến tín hiệu thô thành bảng feature để model có thể học.
+- Metadata như `source_file`, `source_column`, `group_id`, `clip_count`, `clip_ratio` dùng để truy vết, chia group hoặc phân tích chất lượng.
+- Khi train/evaluate, metadata không nên bị đưa nhầm vào feature matrix `X`.
+
+### 3. Clipping ablation
+
+Script chính:
+
+```powershell
+python src/utils/analyze_clipping_v3.py
+```
+
+Bước này kiểm tra tín hiệu có bị chạm biên số tại `-32768` hoặc `32767` hay không, sau đó so sánh các cấu hình:
+
+- Dùng toàn bộ window.
+- Bỏ các window có clipping cao.
+- Giữ toàn bộ window nhưng thêm cờ chẩn đoán high-clip.
+
+Artifact chính nằm trong:
+
+```text
+experiments/v4_signal_quality_ablation/
+```
+
+Ý nghĩa khi giải thích:
+
+- Clipping là rủi ro chất lượng dữ liệu vì có thể liên quan đến thiết bị, lực gõ, gain hoặc cách thu.
+- Nếu clipping phân bố không đều giữa các lớp, model có nguy cơ học dấu vết thu âm thay vì chỉ học độ chín.
+- Kết quả hiện tại cho thấy thêm cờ clipping gần như không cải thiện đáng kể, còn bỏ high-clipping window làm F1 giảm nhẹ.
+
+### 4. Normalization ablation
+
+Script chính:
+
+```powershell
+python experiments/v4_signal_normalization_ablation/run_signal_normalization_ablation.py
+```
+
+Bước này kiểm tra model có phụ thuộc vào thông tin biên độ/năng lượng/lực gõ/gain hay không bằng cách so sánh:
+
+- Feature gốc đầy đủ.
+- Remove DC.
+- RMS normalization.
+- Peak normalization.
+- Drop các feature scale-dependent.
+
+Artifact chính nằm trong:
+
+```text
+experiments/v4_signal_normalization_ablation/
+```
+
+Ý nghĩa khi giải thích:
+
+- `Remove DC` kiểm tra việc bỏ thành phần lệch nền của tín hiệu.
+- `RMS normalization` và `Peak normalization` làm giảm ảnh hưởng biên độ tuyệt đối.
+- `Drop scale-dependent features` bỏ các feature phụ thuộc mạnh vào scale/năng lượng.
+- Nếu các cấu hình chuẩn hóa hoặc bỏ feature scale-dependent làm metric giảm, đó là dấu hiệu model đang dùng một phần thông tin biên độ/lực gõ/gain.
+
+### 5. Đọc kết quả
+
+Sau khi có artifact, app nên đọc các file tổng hợp như:
+
+```text
+experiments/v4_signal_quality_ablation/metrics_summary.csv
+experiments/v4_signal_quality_ablation/notes.md
+experiments/v4_signal_normalization_ablation/metrics_summary.csv
+experiments/v4_signal_normalization_ablation/notes.md
+```
+
+App nên giải thích kết quả theo ba mức:
+
+- Metric chính là gì: F1-macro và accuracy trên group-level CV.
+- Cấu hình nào là baseline: original full/all windows.
+- Kết luận thực dụng: kết quả nào ổn định, kết quả nào cần xem là rủi ro dữ liệu.
+
+## Cách giải thích kết quả chính
+
+Kết quả cần truyền đạt ngắn gọn:
+
+- Baseline `original full` đạt F1-macro khoảng `0.841` và accuracy khoảng `0.841`.
+- `Remove DC` gần như giữ nguyên kết quả, nên thành phần DC offset không phải yếu tố quyết định trong kết quả hiện tại.
+- `RMS normalization`, `Peak normalization` và `Drop scale-dependent features` đều làm giảm metric, nên model có thể đang dựa một phần vào thông tin scale-dependent như biên độ, năng lượng, lực gõ hoặc gain.
+- Trong clipping ablation, `Keep + high-clip flag` gần như giữ nguyên hoặc nhỉnh hơn rất nhẹ so với dùng toàn bộ window.
+- `Drop high clip` làm F1 giảm nhẹ, nên việc loại window clipping cao không cải thiện kết quả trong tập hiện tại.
+- Kết luận nên thận trọng: clipping và scale-dependent features là rủi ro cần kiểm soát, nhưng không nên nói model "chỉ học clipping" nếu chưa có test độc lập theo trái/phiên thu.
+
+Một cách nói để demo:
+
+```text
+Mô hình hiện đạt F1-macro khoảng 0.841 với feature gốc đầy đủ. Khi bỏ DC thì kết quả gần như không đổi, nhưng khi chuẩn hóa RMS/peak hoặc bỏ feature phụ thuộc biên độ thì F1 giảm. Điều này cho thấy tín hiệu biên độ/lực gõ/gain có thể đang đóng góp vào kết quả. Riêng clipping là rủi ro chất lượng dữ liệu vì phân bố không đều, nhưng thêm cờ clipping không giúp nhiều và loại high-clipping window lại làm giảm nhẹ metric.
+```
+
+## Lỗi thường gặp
+
+### Thiếu dependency
+
+Dấu hiệu:
+
+- App báo lỗi import module.
+- Một bước pipeline dừng ngay khi bắt đầu.
+
+Cách hiểu:
+
+- Đây là lỗi môi trường Python.
+- Cần cài các gói trong `requirements.txt`, sau đó chạy lại app.
+
+### Port bị chiếm
+
+Dấu hiệu:
+
+- App không khởi động được trên `8765`.
+- Có thông báo cổng đã được sử dụng.
+
+Cách xử lý:
+
+```powershell
+python tools/local_demo_app.py --port 8770
+```
+
+Sau đó mở:
+
+```text
+http://127.0.0.1:8770
+```
+
+### Full demo lâu
+
+Dấu hiệu:
+
+- UI dừng ở bước extract feature, clipping ablation hoặc normalization ablation trong thời gian dài.
+
+Cách hiểu:
+
+- `Demo full` có thể đang chạy lại experiment và tạo lại artifact.
+- Normalization ablation thường lâu hơn vì phải re-extract/evaluate nhiều cấu hình.
+- Khi chỉ cần trình bày, nên dùng `Demo nhanh`.
+
+### Artifact bị ghi đè
+
+Dấu hiệu:
+
+- Timestamp file trong `data/processed/` hoặc `experiments/v4_*` thay đổi.
+- Biểu đồ, CSV hoặc `snapshot.json` được tạo lại.
+
+Cách hiểu:
+
+- Đây là hành vi có thể xảy ra khi bấm `Demo full`.
+- Các artifact có thể tái tạo được, nhưng nếu cần giữ một bản kết quả cũ để so sánh thì nên lưu bản sao riêng trước khi chạy full.
+
+## Checklist nội dung UI nên có
+
+- Nút `Demo nhanh` cho luồng đọc artifact và giải thích nhanh.
+- Nút `Demo full` cho luồng tái tạo artifact, kèm cảnh báo thời gian và ghi đè.
+- Thanh tiến trình theo các bước: dependency, feature v3, clipping, normalization, đọc kết quả.
+- Log thân thiện: mỗi dòng nên nói app đang làm gì và vì sao bước đó quan trọng.
+- Khung kết quả cuối gồm metric chính, bảng so sánh ablation và kết luận bằng ngôn ngữ dễ hiểu.

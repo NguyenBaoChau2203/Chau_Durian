@@ -1,0 +1,300 @@
+config,display_name,rank,feature,importance_mean,importance_std
+01_original_full,Original full features,1,Raw_Skewness,0.09324430229353106,0.004487460974171607
+01_original_full,Original full features,2,L3_cA_Skewness,0.08186825199371056,0.007599678189852198
+01_original_full,Original full features,3,L3_cA_Min,0.038649878913245644,0.0029056572575860955
+01_original_full,Original full features,4,L3_cA_MAD,0.03677848306029478,0.0024007393348249592
+01_original_full,Original full features,5,L3_cA_Max,0.03625465360984495,0.0012910664117015407
+01_original_full,Original full features,6,L3_cA_StdDev,0.03502723310420306,0.0030939019683471707
+01_original_full,Original full features,7,L3_cA_Variance,0.03423021164611272,0.0025547845476614206
+01_original_full,Original full features,8,L3_cA_Median,0.03253461467602135,0.004613676231288668
+01_original_full,Original full features,9,Raw_RMS,0.03214712427638239,0.0026073541453759284
+01_original_full,Original full features,10,L3_cA_RMS,0.031348937329023246,0.0037680445783764287
+01_original_full,Original full features,11,L3_cA_Energy,0.030342066631250997,0.003961105177220474
+01_original_full,Original full features,12,Raw_Energy,0.028497887808474686,0.0028716279790261495
+01_original_full,Original full features,13,L3_cA_PeakToPeak,0.02771784217396417,0.0029927190301558054
+01_original_full,Original full features,14,L3_cA_Entropy,0.0243804611265249,0.003246346344318099
+01_original_full,Original full features,15,L3_cA_IQR,0.02092934816107498,0.0025424126500199346
+01_original_full,Original full features,16,L1_cD_Mean,0.019101712020627916,0.0004813342582843542
+01_original_full,Original full features,17,L3_cD_MAD,0.015407496472698715,0.00283074795826874
+01_original_full,Original full features,18,L3_cA_Kurtosis,0.015300865965653188,0.0007643917958534562
+01_original_full,Original full features,19,L3_cD_IQR,0.014316614013906919,0.002282637211083825
+01_original_full,Original full features,20,Raw_Kurtosis,0.014177495638803217,0.0006771342489983921
+01_original_full,Original full features,21,L3_cA_Mean,0.012986248882450702,0.00027565444351917176
+01_original_full,Original full features,22,L1_cD_Median,0.011972371894256359,0.000811915290759443
+01_original_full,Original full features,23,L1_cD_ZCR,0.011223738079181731,0.00011426934794222661
+01_original_full,Original full features,24,L3_cD_ZCR,0.01092201857363941,0.0005665869267638699
+01_original_full,Original full features,25,L1_cD_IQR,0.009376372195168216,0.00039963262267022476
+01_original_full,Original full features,26,L1_cD_MAD,0.009357915778627168,0.00038063273615204963
+01_original_full,Original full features,27,L1_cD_Entropy,0.008179501458062885,0.0004757766766905767
+01_original_full,Original full features,28,L3_cD_Entropy,0.00811809126010136,0.0013229175267726366
+01_original_full,Original full features,29,L3_cD_Skewness,0.00775342232105901,0.00016194366099126498
+01_original_full,Original full features,30,L3_cD_StdDev,0.007750599285692576,0.0007296858634814834
+01_original_full,Original full features,31,L3_cD_Variance,0.007663338177317826,0.0006729573886028892
+01_original_full,Original full features,32,L3_cD_Kurtosis,0.007644152580700683,0.0005047476575311927
+01_original_full,Original full features,33,L3_cD_RMS,0.007584370606314758,0.0006110622574550966
+01_original_full,Original full features,34,L2_cD_Entropy,0.007559769430419971,0.0005138868974362131
+01_original_full,Original full features,35,L3_cD_Energy,0.00754366869375655,0.0007435895185536683
+01_original_full,Original full features,36,L2_cD_MAD,0.0075376021484216986,0.0007077936911160733
+01_original_full,Original full features,37,L2_cD_ZCR,0.007380677350449455,0.0004241083573205751
+01_original_full,Original full features,38,L2_cD_IQR,0.00737326335494895,0.0011746399611036388
+01_original_full,Original full features,39,L1_cD_Kurtosis,0.0071918440288785,0.0003576842540438746
+01_original_full,Original full features,40,L3_cD_Mean,0.006768753532249145,0.0001270898551849373
+01_original_full,Original full features,41,L1_cD_Variance,0.006744572762290216,0.0002207102478868209
+01_original_full,Original full features,42,L3_cD_Max,0.006733302902036549,0.0005633770660934124
+01_original_full,Original full features,43,L1_cD_StdDev,0.006728041361182232,0.00035077453617485016
+01_original_full,Original full features,44,L1_cD_RMS,0.006708537169079984,0.00017607849494767066
+01_original_full,Original full features,45,L3_cD_EnergyRatio,0.006618984831919733,0.00041228693149591587
+01_original_full,Original full features,46,L2_cD_Kurtosis,0.006557711307354931,0.0005056856637216154
+01_original_full,Original full features,47,L3_cA_EnergyRatio,0.006514022047121192,0.00021850630222990756
+01_original_full,Original full features,48,L1_cD_Energy,0.006511464546278846,0.00020700643509908843
+01_original_full,Original full features,49,L3_cD_PeakToPeak,0.006500282151253617,0.00017506413411199
+01_original_full,Original full features,50,L3_cD_Min,0.006458609522817379,0.00013620492782693116
+01_original_full,Original full features,51,L1_cD_Skewness,0.006404110772509719,9.713022244204295e-05
+01_original_full,Original full features,52,L2_cD_Mean,0.006396656189497818,0.00013606933407463485
+01_original_full,Original full features,53,L3_cD_Median,0.00631082043029792,0.00013514176099699044
+01_original_full,Original full features,54,L1_cD_Min,0.006168814012283209,0.0003212151691825466
+01_original_full,Original full features,55,L2_cD_Skewness,0.006077541656680787,0.00023240333719417038
+01_original_full,Original full features,56,L1_cD_PeakToPeak,0.006021803898143633,0.0002565616929562392
+01_original_full,Original full features,57,L2_cD_Max,0.00601022144673899,0.000900013680386871
+01_original_full,Original full features,58,L1_cD_Max,0.005980694147884204,0.0002196494460242412
+01_original_full,Original full features,59,L2_cD_Min,0.005681177878291766,0.00010542444863501367
+01_original_full,Original full features,60,L2_cD_Median,0.005661772296974907,0.00012416552174839018
+01_original_full,Original full features,61,L2_cD_PeakToPeak,0.005245916379214649,0.00023293397354516706
+01_original_full,Original full features,62,L2_cD_StdDev,0.005080715221094495,0.0002110863591096562
+01_original_full,Original full features,63,L2_cD_RMS,0.005078607211557395,0.00017515076717668012
+01_original_full,Original full features,64,L2_cD_Variance,0.005074562126060161,0.0003576680714427238
+01_original_full,Original full features,65,L2_cD_Energy,0.004988451930063249,9.902810786857428e-05
+01_original_full,Original full features,66,L2_cD_EnergyRatio,0.0040954238257289765,0.00017455197757067445
+01_original_full,Original full features,67,L1_cD_EnergyRatio,0.0037535305299282963,0.0002035167950412119
+01_original_full,Original full features,68,Raw_ZCR,0.0030447877275381835,0.00013250144044511998
+01_original_full,Original full features,69,L3_cA_ZCR,0.002705663171130519,0.00010416876234074622
+02_remove_dc,Remove DC before features,1,Raw_Skewness,0.0941586195140508,0.0076310078084850476
+02_remove_dc,Remove DC before features,2,L3_cA_Skewness,0.08108509245832915,0.011439929707699907
+02_remove_dc,Remove DC before features,3,L3_cA_Median,0.04627326317232253,0.005324860775840142
+02_remove_dc,Remove DC before features,4,L3_cA_MAD,0.03526086149924707,0.0012111418692016646
+02_remove_dc,Remove DC before features,5,L3_cA_Energy,0.034118388008542326,0.005239468925474374
+02_remove_dc,Remove DC before features,6,L3_cA_RMS,0.033836529747537716,0.002127059449581374
+02_remove_dc,Remove DC before features,7,L3_cA_StdDev,0.032918534692920956,0.004287844369570154
+02_remove_dc,Remove DC before features,8,Raw_Energy,0.03245835022573053,0.0014541622211637678
+02_remove_dc,Remove DC before features,9,Raw_RMS,0.032078148829961434,0.0028005886248917834
+02_remove_dc,Remove DC before features,10,L3_cA_Variance,0.03103360065884649,0.0031788806948072
+02_remove_dc,Remove DC before features,11,L3_cA_Min,0.02947917091478402,0.002615304637503211
+02_remove_dc,Remove DC before features,12,L3_cA_PeakToPeak,0.029284772803557707,0.0029701614736632365
+02_remove_dc,Remove DC before features,13,L3_cA_IQR,0.02288004426061025,0.002927148881022108
+02_remove_dc,Remove DC before features,14,L3_cA_Max,0.022101864958815116,0.0009578241043619026
+02_remove_dc,Remove DC before features,15,L3_cA_Entropy,0.02058206746905857,0.0013244372814213215
+02_remove_dc,Remove DC before features,16,L1_cD_Mean,0.019137719523335952,0.000588906808600465
+02_remove_dc,Remove DC before features,17,L3_cD_MAD,0.01611293411650192,0.0027960361485900604
+02_remove_dc,Remove DC before features,18,L3_cD_IQR,0.01486943331509922,0.0019743173696471585
+02_remove_dc,Remove DC before features,19,L3_cA_Kurtosis,0.014515860237829534,0.0008872836252574389
+02_remove_dc,Remove DC before features,20,L3_cA_Mean,0.013425817928125094,0.0006074094696554349
+02_remove_dc,Remove DC before features,21,Raw_Kurtosis,0.013411447909095413,0.0006332304208180768
+02_remove_dc,Remove DC before features,22,L1_cD_Median,0.013054741645599218,0.0009124267035119055
+02_remove_dc,Remove DC before features,23,L3_cD_ZCR,0.011099109111442145,0.0005024531471390588
+02_remove_dc,Remove DC before features,24,L1_cD_ZCR,0.011001647450877127,0.0004442723788355182
+02_remove_dc,Remove DC before features,25,L1_cD_IQR,0.009211020693220877,0.0006606125770529443
+02_remove_dc,Remove DC before features,26,L1_cD_MAD,0.00913643798652888,0.0003534287683987451
+02_remove_dc,Remove DC before features,27,L3_cD_StdDev,0.008642011013214077,0.0008978107540215961
+02_remove_dc,Remove DC before features,28,L3_cD_Entropy,0.008449409581741025,0.0007770939947793472
+02_remove_dc,Remove DC before features,29,L1_cD_Entropy,0.008357126086867023,0.00040959230686842625
+02_remove_dc,Remove DC before features,30,L3_cD_RMS,0.008241484928377929,0.0009386419643555878
+02_remove_dc,Remove DC before features,31,L3_cD_Kurtosis,0.0081193679901465,0.000626594935982002
+02_remove_dc,Remove DC before features,32,L3_cD_Skewness,0.00800672853842239,0.0002722498338952019
+02_remove_dc,Remove DC before features,33,L2_cD_MAD,0.00788105367742942,0.0010686859786627734
+02_remove_dc,Remove DC before features,34,L2_cD_Entropy,0.007852295877467785,0.0003947690029755179
+02_remove_dc,Remove DC before features,35,L3_cD_Variance,0.00761625703910475,0.000516481837208409
+02_remove_dc,Remove DC before features,36,L2_cD_ZCR,0.007609207733654669,0.00023990173075529803
+02_remove_dc,Remove DC before features,37,L3_cD_Energy,0.007408552581761779,0.0005959005645370372
+02_remove_dc,Remove DC before features,38,L1_cD_Kurtosis,0.007334127346101326,0.0003461701258883318
+02_remove_dc,Remove DC before features,39,L1_cD_Variance,0.007048534368317881,0.00029543798277955577
+02_remove_dc,Remove DC before features,40,L3_cA_EnergyRatio,0.007021406843697101,0.00046341104097416644
+02_remove_dc,Remove DC before features,41,L2_cD_IQR,0.007012899351604979,0.0003820367086573917
+02_remove_dc,Remove DC before features,42,L3_cD_EnergyRatio,0.007012420705309025,0.00041013719802136957
+02_remove_dc,Remove DC before features,43,L3_cD_Max,0.00681941505377748,0.0004241923748561162
+02_remove_dc,Remove DC before features,44,L3_cD_Mean,0.006689039280623086,0.00020676184497231466
+02_remove_dc,Remove DC before features,45,L1_cD_RMS,0.006624734997955945,0.00022930347243981048
+02_remove_dc,Remove DC before features,46,L1_cD_Energy,0.006597192646811151,0.00033469497518737456
+02_remove_dc,Remove DC before features,47,L2_cD_Kurtosis,0.006564292728416968,0.00034745241871793814
+02_remove_dc,Remove DC before features,48,L1_cD_StdDev,0.006485315800035196,0.00046978500528588665
+02_remove_dc,Remove DC before features,49,L2_cD_Mean,0.006480484510909421,0.0001622227494644586
+02_remove_dc,Remove DC before features,50,L2_cD_Max,0.00647474729726078,0.0008517757644379569
+02_remove_dc,Remove DC before features,51,L3_cD_Min,0.0064664295400996,0.00012873072062352594
+02_remove_dc,Remove DC before features,52,L1_cD_Min,0.0064275153347954335,0.00041111666879281366
+02_remove_dc,Remove DC before features,53,L1_cD_Skewness,0.006411700330171704,0.0001769075167840126
+02_remove_dc,Remove DC before features,54,L3_cD_PeakToPeak,0.006288591718826124,0.00037514817290811817
+02_remove_dc,Remove DC before features,55,L3_cD_Median,0.00628571314560063,0.0002111940038743592
+02_remove_dc,Remove DC before features,56,L2_cD_Skewness,0.006102377071701208,0.00010729014131641488
+02_remove_dc,Remove DC before features,57,L1_cD_Max,0.006063644732967019,0.00032840563429852986
+02_remove_dc,Remove DC before features,58,L1_cD_PeakToPeak,0.005816396084472646,0.00027123038937476926
+02_remove_dc,Remove DC before features,59,L2_cD_Min,0.005704279736162493,0.0002445398233022124
+02_remove_dc,Remove DC before features,60,L2_cD_Median,0.005664648416020524,0.0001462819470366939
+02_remove_dc,Remove DC before features,61,L2_cD_PeakToPeak,0.005225310894563656,0.00022377943749256546
+02_remove_dc,Remove DC before features,62,L2_cD_RMS,0.005110330630431302,0.00017325856247520958
+02_remove_dc,Remove DC before features,63,L2_cD_Energy,0.005064446718406602,0.00014489853161718142
+02_remove_dc,Remove DC before features,64,L2_cD_StdDev,0.005037654354887506,0.0002637145229953368
+02_remove_dc,Remove DC before features,65,L2_cD_Variance,0.004906795910632061,0.0002791248620816814
+02_remove_dc,Remove DC before features,66,L1_cD_EnergyRatio,0.004424527399999699,0.00033865312347031005
+02_remove_dc,Remove DC before features,67,L2_cD_EnergyRatio,0.004273351450244131,0.00022051100244153564
+02_remove_dc,Remove DC before features,68,Raw_ZCR,0.0029599776938268826,0.00016412019142990586
+02_remove_dc,Remove DC before features,69,L3_cA_ZCR,0.002892723725213029,0.00017485749736390413
+03_rms_normalized,RMS normalization,1,Raw_Skewness,0.08876123056657886,0.0034286746498134475
+03_rms_normalized,RMS normalization,2,L3_cA_Skewness,0.07688865458902211,0.009671795196220913
+03_rms_normalized,RMS normalization,3,L3_cA_MAD,0.053528526130965946,0.0021206183543056056
+03_rms_normalized,RMS normalization,4,L3_cA_Min,0.03796840355733162,0.002803975131486121
+03_rms_normalized,RMS normalization,5,L1_cD_Mean,0.03376697605124731,0.0012417333668764243
+03_rms_normalized,RMS normalization,6,L3_cA_Max,0.03255606425958017,0.004786791247822349
+03_rms_normalized,RMS normalization,7,L3_cA_Median,0.028877391568480248,0.002937420459675237
+03_rms_normalized,RMS normalization,8,L3_cA_Entropy,0.027104934627232864,0.0025258891843588068
+03_rms_normalized,RMS normalization,9,L3_cA_IQR,0.024617326296278663,0.0017562089109874573
+03_rms_normalized,RMS normalization,10,L1_cD_IQR,0.017853434842830283,0.0012938677176959903
+03_rms_normalized,RMS normalization,11,L1_cD_ZCR,0.01774903110085512,0.00045806672231711874
+03_rms_normalized,RMS normalization,12,L1_cD_MAD,0.01755140111890494,0.001473253449779283
+03_rms_normalized,RMS normalization,13,L3_cA_Kurtosis,0.01600230509331065,0.0011355909589098054
+03_rms_normalized,RMS normalization,14,L1_cD_Median,0.015497478199576479,0.0009503215417442715
+03_rms_normalized,RMS normalization,15,Raw_Kurtosis,0.015460965559122275,0.0003744415379576905
+03_rms_normalized,RMS normalization,16,L3_cA_Mean,0.01525224189211112,0.00043344382421236225
+03_rms_normalized,RMS normalization,17,L3_cD_ZCR,0.014959191371541206,0.0005126704661979858
+03_rms_normalized,RMS normalization,18,L3_cD_MAD,0.014527243601932046,0.002287977688548761
+03_rms_normalized,RMS normalization,19,L3_cA_PeakToPeak,0.014388147406048973,0.0008321265885347629
+03_rms_normalized,RMS normalization,20,L3_cD_IQR,0.014333759922627662,0.0022444401868935704
+03_rms_normalized,RMS normalization,21,L1_cD_Entropy,0.012895556901159492,0.0009365991115691945
+03_rms_normalized,RMS normalization,22,L1_cD_Energy,0.012361251718678131,0.0007720900389313383
+03_rms_normalized,RMS normalization,23,L3_cD_Energy,0.011899701375660134,0.0011521627394536279
+03_rms_normalized,RMS normalization,24,L1_cD_RMS,0.011882749353011594,0.0009953840865238178
+03_rms_normalized,RMS normalization,25,L3_cD_Entropy,0.011854559438033136,0.0013811738941175771
+03_rms_normalized,RMS normalization,26,L2_cD_MAD,0.011782471617950383,0.0016725078693606132
+03_rms_normalized,RMS normalization,27,L3_cD_RMS,0.011720355825197122,0.0011376775821359732
+03_rms_normalized,RMS normalization,28,L2_cD_ZCR,0.011655383649414411,0.00041750806047614506
+03_rms_normalized,RMS normalization,29,L1_cD_StdDev,0.011619204124151745,0.0003937079304991934
+03_rms_normalized,RMS normalization,30,L2_cD_Entropy,0.011457102722935788,0.0013231544249885264
+03_rms_normalized,RMS normalization,31,L3_cD_StdDev,0.011304132774527386,0.0009464061024718499
+03_rms_normalized,RMS normalization,32,L2_cD_IQR,0.011020380734151593,0.0005892297016980263
+03_rms_normalized,RMS normalization,33,L3_cD_Kurtosis,0.010791386614342214,0.0009564794815371207
+03_rms_normalized,RMS normalization,34,L3_cD_Skewness,0.010339419174564709,0.0005518230533809844
+03_rms_normalized,RMS normalization,35,L2_cD_Mean,0.009285686196939313,0.00023684023554846852
+03_rms_normalized,RMS normalization,36,L1_cD_Kurtosis,0.00928525163407561,0.00019357311356916256
+03_rms_normalized,RMS normalization,37,L2_cD_Kurtosis,0.00912944028509946,0.00037059387648068426
+03_rms_normalized,RMS normalization,38,L2_cD_StdDev,0.009020008463274713,0.0008440467845513788
+03_rms_normalized,RMS normalization,39,L1_cD_Min,0.008935219630883404,0.00016278598598569119
+03_rms_normalized,RMS normalization,40,L1_cD_PeakToPeak,0.008881454655271119,0.00040266727818849275
+03_rms_normalized,RMS normalization,41,L3_cD_Min,0.008853844920114423,0.00038271712126164973
+03_rms_normalized,RMS normalization,42,L3_cA_StdDev,0.008852508975437542,0.00021855544037052325
+03_rms_normalized,RMS normalization,43,L3_cA_Variance,0.00879909271376612,0.0001085816716411367
+03_rms_normalized,RMS normalization,44,L3_cD_Max,0.00877469436822466,0.0005436643130317804
+03_rms_normalized,RMS normalization,45,L2_cD_Min,0.0087432469043097,0.000387950307280898
+03_rms_normalized,RMS normalization,46,L3_cD_Mean,0.008740136184077346,0.0002131874098322467
+03_rms_normalized,RMS normalization,47,L2_cD_RMS,0.008729717682981884,0.0005904032619628945
+03_rms_normalized,RMS normalization,48,L3_cD_Variance,0.008692358766499333,0.0005415423478251261
+03_rms_normalized,RMS normalization,49,L1_cD_Max,0.008598710716818005,0.00034689730161560124
+03_rms_normalized,RMS normalization,50,L2_cD_Skewness,0.008565690335236237,0.0003856344089448161
+03_rms_normalized,RMS normalization,51,L1_cD_Skewness,0.008470340597762758,7.491551302877747e-05
+03_rms_normalized,RMS normalization,52,L3_cA_EnergyRatio,0.008357897060278136,0.00034877991125987085
+03_rms_normalized,RMS normalization,53,L3_cD_PeakToPeak,0.008257325449519643,0.0003713398326433489
+03_rms_normalized,RMS normalization,54,L2_cD_Energy,0.008210401723985527,0.0006482598720637211
+03_rms_normalized,RMS normalization,55,L2_cD_Max,0.00814268647767122,0.0002884344633792559
+03_rms_normalized,RMS normalization,56,L3_cD_Median,0.00804763258345557,0.00012961358266587122
+03_rms_normalized,RMS normalization,57,L2_cD_Median,0.007899801496539134,5.188300337174423e-05
+03_rms_normalized,RMS normalization,58,L3_cA_Energy,0.007877568471674434,0.0002464719239376009
+03_rms_normalized,RMS normalization,59,L2_cD_PeakToPeak,0.007833110098111237,0.0005331552607197528
+03_rms_normalized,RMS normalization,60,L3_cA_RMS,0.007755745099921022,0.00030784433059399683
+03_rms_normalized,RMS normalization,61,L3_cD_EnergyRatio,0.006953053984800106,0.00023782392360278026
+03_rms_normalized,RMS normalization,62,L2_cD_Variance,0.006840008822402802,0.0002762522331305609
+03_rms_normalized,RMS normalization,63,L1_cD_Variance,0.005833435818034838,0.00024918250064231653
+03_rms_normalized,RMS normalization,64,L2_cD_EnergyRatio,0.00562994407131647,9.764364159654458e-05
+03_rms_normalized,RMS normalization,65,L1_cD_EnergyRatio,0.005140947192948034,0.00035114568994072605
+03_rms_normalized,RMS normalization,66,Raw_ZCR,0.0036479525186893973,9.02856361616924e-05
+03_rms_normalized,RMS normalization,67,L3_cA_ZCR,0.002986722320524374,0.00013590628253634296
+03_rms_normalized,RMS normalization,68,Raw_RMS,0.0,0.0
+03_rms_normalized,RMS normalization,69,Raw_Energy,0.0,0.0
+04_peak_normalized,Peak normalization,1,Raw_Skewness,0.09071893214269837,0.009732341103688345
+04_peak_normalized,Peak normalization,2,L3_cA_Skewness,0.07520748850480988,0.006273231607753415
+04_peak_normalized,Peak normalization,3,L3_cA_Min,0.04205801863732942,0.00340716288462666
+04_peak_normalized,Peak normalization,4,L3_cA_PeakToPeak,0.03549592916274742,0.0033663512707674073
+04_peak_normalized,Peak normalization,5,L1_cD_Mean,0.03257700100910462,0.0009301302864805338
+04_peak_normalized,Peak normalization,6,L3_cA_Median,0.028973277451882513,0.0027049599323463345
+04_peak_normalized,Peak normalization,7,L3_cA_MAD,0.028702996709852723,0.003941050700786284
+04_peak_normalized,Peak normalization,8,L3_cA_Max,0.022859197773792396,0.0021128876672636353
+04_peak_normalized,Peak normalization,9,L3_cA_Entropy,0.022593641263791216,0.0029640581833813447
+04_peak_normalized,Peak normalization,10,L1_cD_ZCR,0.017638058765089285,0.0006837491473538597
+04_peak_normalized,Peak normalization,11,L1_cD_IQR,0.01639138115868819,0.0006494561260336249
+04_peak_normalized,Peak normalization,12,L1_cD_Median,0.016341993366811337,0.001612648569028663
+04_peak_normalized,Peak normalization,13,Raw_Energy,0.016227786909535157,0.0032578655440288905
+04_peak_normalized,Peak normalization,14,L1_cD_MAD,0.01555070309989805,0.0010891349934789437
+04_peak_normalized,Peak normalization,15,Raw_RMS,0.015378373622484348,0.0023477190598274866
+04_peak_normalized,Peak normalization,16,L3_cA_IQR,0.01521320300344739,0.0010374965661970538
+04_peak_normalized,Peak normalization,17,L3_cA_Energy,0.015043977819783432,0.0034065970542457376
+04_peak_normalized,Peak normalization,18,L3_cD_ZCR,0.014788755982594843,0.0007896808932399193
+04_peak_normalized,Peak normalization,19,L3_cA_Mean,0.014023837043852603,0.0006249949303345917
+04_peak_normalized,Peak normalization,20,L3_cA_StdDev,0.013824610987311983,0.002087308003916585
+04_peak_normalized,Peak normalization,21,L3_cA_RMS,0.0137676400942582,0.0030370614887848396
+04_peak_normalized,Peak normalization,22,L3_cA_Variance,0.013549096876769176,0.000775600652503882
+04_peak_normalized,Peak normalization,23,L3_cA_Kurtosis,0.01298049859126893,0.0002976738860961008
+04_peak_normalized,Peak normalization,24,Raw_Kurtosis,0.012861955731013763,0.00049923362274331
+04_peak_normalized,Peak normalization,25,L1_cD_Entropy,0.012851524803423307,0.0003906293569952644
+04_peak_normalized,Peak normalization,26,L1_cD_StdDev,0.0119042816906392,0.0007791442261383944
+04_peak_normalized,Peak normalization,27,L1_cD_RMS,0.011668519097466409,0.0004788065552059957
+04_peak_normalized,Peak normalization,28,L1_cD_Energy,0.011302369647031182,0.0004869359277367188
+04_peak_normalized,Peak normalization,29,L2_cD_ZCR,0.010970450995103896,0.0006316075777879428
+04_peak_normalized,Peak normalization,30,L3_cD_Entropy,0.010831041393208085,0.0009314744286116103
+04_peak_normalized,Peak normalization,31,L3_cD_MAD,0.010785054485028197,0.001112314733371884
+04_peak_normalized,Peak normalization,32,L2_cD_MAD,0.010625289239464842,0.0010038465747775924
+04_peak_normalized,Peak normalization,33,L3_cD_IQR,0.010504807681353142,0.0008613336235464667
+04_peak_normalized,Peak normalization,34,L2_cD_Entropy,0.010399156263034257,0.00037038365405006704
+04_peak_normalized,Peak normalization,35,L3_cD_Kurtosis,0.01010051285484796,0.0003141502377732508
+04_peak_normalized,Peak normalization,36,L3_cD_Skewness,0.009904915441037878,0.0008296673802977307
+04_peak_normalized,Peak normalization,37,L3_cD_Energy,0.009800826543305621,0.0009079830043336416
+04_peak_normalized,Peak normalization,38,L2_cD_IQR,0.009702904846249392,0.0006577524917000939
+04_peak_normalized,Peak normalization,39,L3_cD_StdDev,0.00965652616679375,0.0005582735289022243
+04_peak_normalized,Peak normalization,40,L3_cD_RMS,0.009586233825887743,0.0006436186590826821
+04_peak_normalized,Peak normalization,41,L2_cD_Mean,0.009506730868499135,0.00023329815159898757
+04_peak_normalized,Peak normalization,42,L3_cA_EnergyRatio,0.009319855187457876,0.0005244316518306006
+04_peak_normalized,Peak normalization,43,L1_cD_Kurtosis,0.009214631883391809,0.0002140836894624669
+04_peak_normalized,Peak normalization,44,L1_cD_PeakToPeak,0.009145088170922001,0.000321755832512399
+04_peak_normalized,Peak normalization,45,L1_cD_Min,0.008911854987380011,0.0005043963326876733
+04_peak_normalized,Peak normalization,46,L3_cD_Mean,0.008803699792628917,0.00019023732170914535
+04_peak_normalized,Peak normalization,47,L1_cD_Max,0.008712554845434465,0.0005205855669358981
+04_peak_normalized,Peak normalization,48,L3_cD_EnergyRatio,0.008496315211697577,0.0003774227174215882
+04_peak_normalized,Peak normalization,49,L2_cD_Min,0.008489386091815977,0.00020711039627611044
+04_peak_normalized,Peak normalization,50,L3_cD_Max,0.008460869329890732,0.0004290957437200426
+04_peak_normalized,Peak normalization,51,L2_cD_Energy,0.008399138549141526,0.0004928977116721662
+04_peak_normalized,Peak normalization,52,L1_cD_Skewness,0.008376853783262023,0.00010637467098303736
+04_peak_normalized,Peak normalization,53,L2_cD_Kurtosis,0.008347905376307557,0.00032376115445072336
+04_peak_normalized,Peak normalization,54,L3_cD_Min,0.008342265605603453,0.000291179461568789
+04_peak_normalized,Peak normalization,55,L3_cD_Variance,0.008265765369728034,0.0005312669348601359
+04_peak_normalized,Peak normalization,56,L3_cD_PeakToPeak,0.008258536442049508,7.782164631489234e-05
+04_peak_normalized,Peak normalization,57,L3_cD_Median,0.008190130113708945,0.00017226812894283254
+04_peak_normalized,Peak normalization,58,L2_cD_PeakToPeak,0.008079195450042266,0.00022609465041515623
+04_peak_normalized,Peak normalization,59,L2_cD_Max,0.0080764205335895,0.0001538378489885123
+04_peak_normalized,Peak normalization,60,L2_cD_Median,0.008020067445627582,0.0001377524258193349
+04_peak_normalized,Peak normalization,61,L2_cD_RMS,0.00800902904958127,0.0003832697067569306
+04_peak_normalized,Peak normalization,62,L2_cD_StdDev,0.00799355016603066,0.00038632195441948324
+04_peak_normalized,Peak normalization,63,L2_cD_Skewness,0.007946434035399099,6.900685050143064e-05
+04_peak_normalized,Peak normalization,64,L2_cD_EnergyRatio,0.00737159521452554,0.000550808380835006
+04_peak_normalized,Peak normalization,65,L1_cD_EnergyRatio,0.007226108756218226,0.0006897305945432393
+04_peak_normalized,Peak normalization,66,L2_cD_Variance,0.005822471744613775,0.0001865017861592891
+04_peak_normalized,Peak normalization,67,L1_cD_Variance,0.004399312335658835,0.00013865288471409017
+04_peak_normalized,Peak normalization,68,Raw_ZCR,0.0036061724983081065,0.00011043395908341008
+04_peak_normalized,Peak normalization,69,L3_cA_ZCR,0.0028452904787954997,8.911377602534533e-05
+05_drop_scale_dependent_features,Drop scale-dependent features,1,Raw_Skewness,0.16169420794661019,0.005952996632542693
+05_drop_scale_dependent_features,Drop scale-dependent features,2,L3_cA_Skewness,0.1362625381056332,0.007104266737586344
+05_drop_scale_dependent_features,Drop scale-dependent features,3,L3_cA_Entropy,0.061529869838014686,0.0027186356338698295
+05_drop_scale_dependent_features,Drop scale-dependent features,4,L3_cA_Kurtosis,0.049937573599254166,0.0005742797534188109
+05_drop_scale_dependent_features,Drop scale-dependent features,5,Raw_Kurtosis,0.048425160267558096,0.0025410606965826613
+05_drop_scale_dependent_features,Drop scale-dependent features,6,L1_cD_ZCR,0.043230717101181836,0.0007421359407223314
+05_drop_scale_dependent_features,Drop scale-dependent features,7,L3_cA_EnergyRatio,0.0419153875328518,0.0010079370011146368
+05_drop_scale_dependent_features,Drop scale-dependent features,8,L3_cD_EnergyRatio,0.040145021380835734,0.0002655838647768434
+05_drop_scale_dependent_features,Drop scale-dependent features,9,L3_cD_ZCR,0.03625431804748959,0.001720969054371772
+05_drop_scale_dependent_features,Drop scale-dependent features,10,L3_cD_Entropy,0.0353134979559382,0.001919039494254156
+05_drop_scale_dependent_features,Drop scale-dependent features,11,L3_cD_Kurtosis,0.03312667913886977,0.00044214499062455255
+05_drop_scale_dependent_features,Drop scale-dependent features,12,L1_cD_Entropy,0.03258476754115746,0.0009316364959334035
+05_drop_scale_dependent_features,Drop scale-dependent features,13,L2_cD_ZCR,0.032390545743790175,0.001184684595364421
+05_drop_scale_dependent_features,Drop scale-dependent features,14,L2_cD_Entropy,0.031025424241299126,0.0008698439311682973
+05_drop_scale_dependent_features,Drop scale-dependent features,15,L2_cD_EnergyRatio,0.030536437570271708,0.0009882803074460168
+05_drop_scale_dependent_features,Drop scale-dependent features,16,L3_cD_Skewness,0.029575741955990793,0.0005547926145478367
+05_drop_scale_dependent_features,Drop scale-dependent features,17,L1_cD_EnergyRatio,0.029109213967161308,0.0007191105154080519
+05_drop_scale_dependent_features,Drop scale-dependent features,18,L1_cD_Kurtosis,0.027982679731655573,0.000987133048561873
+05_drop_scale_dependent_features,Drop scale-dependent features,19,L2_cD_Kurtosis,0.0271395643375185,0.0007204041675247666
+05_drop_scale_dependent_features,Drop scale-dependent features,20,L2_cD_Skewness,0.025031561760875905,0.0004279853912514741
+05_drop_scale_dependent_features,Drop scale-dependent features,21,L1_cD_Skewness,0.024935322946268414,0.0004488999495751541
+05_drop_scale_dependent_features,Drop scale-dependent features,22,Raw_ZCR,0.012859677448963023,0.00039970084001771344
+05_drop_scale_dependent_features,Drop scale-dependent features,23,L3_cA_ZCR,0.00899409184081081,0.00021101824573834647

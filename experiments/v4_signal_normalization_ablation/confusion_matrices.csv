@@ -1,0 +1,46 @@
+config,display_name,true_label,true_name,pred_label,pred_name,count
+01_original_full,Original full features,0,Xanh,0,Xanh,13564
+01_original_full,Original full features,0,Xanh,1,Chin,2953
+01_original_full,Original full features,0,Xanh,2,Vua,763
+01_original_full,Original full features,1,Chin,0,Xanh,2874
+01_original_full,Original full features,1,Chin,1,Chin,14177
+01_original_full,Original full features,1,Chin,2,Vua,229
+01_original_full,Original full features,2,Vua,0,Xanh,577
+01_original_full,Original full features,2,Vua,1,Chin,914
+01_original_full,Original full features,2,Vua,2,Vua,16269
+02_remove_dc,Remove DC before features,0,Xanh,0,Xanh,13545
+02_remove_dc,Remove DC before features,0,Xanh,1,Chin,2937
+02_remove_dc,Remove DC before features,0,Xanh,2,Vua,798
+02_remove_dc,Remove DC before features,1,Chin,0,Xanh,2822
+02_remove_dc,Remove DC before features,1,Chin,1,Chin,14203
+02_remove_dc,Remove DC before features,1,Chin,2,Vua,255
+02_remove_dc,Remove DC before features,2,Vua,0,Xanh,594
+02_remove_dc,Remove DC before features,2,Vua,1,Chin,942
+02_remove_dc,Remove DC before features,2,Vua,2,Vua,16224
+03_rms_normalized,RMS normalization,0,Xanh,0,Xanh,13929
+03_rms_normalized,RMS normalization,0,Xanh,1,Chin,3063
+03_rms_normalized,RMS normalization,0,Xanh,2,Vua,288
+03_rms_normalized,RMS normalization,1,Chin,0,Xanh,3044
+03_rms_normalized,RMS normalization,1,Chin,1,Chin,13819
+03_rms_normalized,RMS normalization,1,Chin,2,Vua,417
+03_rms_normalized,RMS normalization,2,Vua,0,Xanh,1560
+03_rms_normalized,RMS normalization,2,Vua,1,Chin,1908
+03_rms_normalized,RMS normalization,2,Vua,2,Vua,14292
+04_peak_normalized,Peak normalization,0,Xanh,0,Xanh,13854
+04_peak_normalized,Peak normalization,0,Xanh,1,Chin,3118
+04_peak_normalized,Peak normalization,0,Xanh,2,Vua,308
+04_peak_normalized,Peak normalization,1,Chin,0,Xanh,3221
+04_peak_normalized,Peak normalization,1,Chin,1,Chin,13634
+04_peak_normalized,Peak normalization,1,Chin,2,Vua,425
+04_peak_normalized,Peak normalization,2,Vua,0,Xanh,1702
+04_peak_normalized,Peak normalization,2,Vua,1,Chin,1906
+04_peak_normalized,Peak normalization,2,Vua,2,Vua,14152
+05_drop_scale_dependent_features,Drop scale-dependent features,0,Xanh,0,Xanh,13404
+05_drop_scale_dependent_features,Drop scale-dependent features,0,Xanh,1,Chin,3385
+05_drop_scale_dependent_features,Drop scale-dependent features,0,Xanh,2,Vua,491
+05_drop_scale_dependent_features,Drop scale-dependent features,1,Chin,0,Xanh,3235
+05_drop_scale_dependent_features,Drop scale-dependent features,1,Chin,1,Chin,13723
+05_drop_scale_dependent_features,Drop scale-dependent features,1,Chin,2,Vua,322
+05_drop_scale_dependent_features,Drop scale-dependent features,2,Vua,0,Xanh,2203
+05_drop_scale_dependent_features,Drop scale-dependent features,2,Vua,1,Chin,2012
+05_drop_scale_dependent_features,Drop scale-dependent features,2,Vua,2,Vua,13545

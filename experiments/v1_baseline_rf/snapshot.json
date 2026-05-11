@@ -1,0 +1,76 @@
+{
+  "version": "v1",
+  "name": "Baseline Random Forest",
+  "date": "2026-04-20",
+  "description": "Mô hình Random Forest cơ bản ban đầu — sử dụng DWT Level-1 và 6 features đơn giản.",
+
+  "feature_engineering": {
+    "method": "DWT (Discrete Wavelet Transform)",
+    "wavelet": "db2",
+    "dwt_levels": 1,
+    "windowing": true,
+    "window_size": 2048,
+    "coefficients_used": "Approximation (cA) only",
+    "features_extracted": [
+      "Entropy (Shannon)",
+      "Mean",
+      "Variance",
+      "StdDev",
+      "Max",
+      "Min"
+    ],
+    "total_features": 6
+  },
+
+  "model": {
+    "algorithm": "Random Forest",
+    "n_estimators": 100,
+    "class_weight": "None (default)",
+    "data_balancing": "None",
+    "cross_validation": "None (simple train/test split 80/20)",
+    "scaling": "None"
+  },
+
+  "dataset": {
+    "source_file": "durian_features_windowed.csv",
+    "total_samples": "~135 (estimated from split size)",
+    "label_distribution_balanced": false,
+    "labels": {
+      "0": "Xanh (Unripe)",
+      "1": "Chin (Ripe)",
+      "2": "Vua (Mid-ripe)"
+    }
+  },
+
+  "results": {
+    "evaluation_method": "Hold-out (80/20 split)",
+    "accuracy": "~91% (estimated from confusion matrix)",
+    "f1_macro": "N/A (not computed)",
+    "confusion_matrix_note": "Xanh: 94 đúng, 6 lẫn sang Chín. Chín: 9 đúng, 4 lẫn sang Xanh. Vừa: 20 đúng, 2 lẫn sang Xanh.",
+    "misclassifications": {
+      "Chin_as_Xanh": 4,
+      "Xanh_as_Chin": 6,
+      "Vua_as_Xanh": 2
+    }
+  },
+
+  "limitations": [
+    "Chỉ dùng DWT Level-1 → bỏ lỡ thông tin tần số ở các mức phân giải khác",
+    "Chỉ 6 features → mô hình thiếu thông tin phân biệt",
+    "Chỉ trích features từ cA, bỏ qua hoàn toàn Detail coefficients (cD)",
+    "Không xử lý mất cân bằng dữ liệu (Xanh chiếm đa số)",
+    "Không dùng Cross-Validation → kết quả có thể thiên lệch theo split ngẫu nhiên",
+    "Không chuẩn hóa features (StandardScaler)",
+    "Chỉ thử 1 thuật toán (Random Forest)"
+  ],
+
+  "scripts": {
+    "feature_extraction": "extract_features_windowed.py",
+    "training": "train_model.py",
+    "prediction": "predict_live.py"
+  },
+
+  "artifacts": [
+    "confusion_matrix_results.png"
+  ]
+}

@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Data & Models (Optional: ignore large data files if using Git)
+# data/raw/
+# data/processed/
+# models/*.pkl
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDEs
+.vscode/
+.idea/
+.ai-context/journal/
+.mplconfig/
+.local_demo_app.log
+experiments/*_rerun_check/
+archive/*.zip
+archive/*.rar
+*.rar
