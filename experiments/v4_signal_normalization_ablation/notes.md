@@ -1,12 +1,12 @@
 # Notes - v4 signal normalization ablation
 
-- Run date: 2026-05-11T02:39:21
+- Run date: 2026-05-12T00:57:14
 - Main split: group-level 5-fold CV by `existing group_id from feature file`.
 - Main model: RandomForestClassifier with balanced class weights.
 - Metadata columns, including `clip_count` and `clip_ratio`, were not used as features.
 - Canonical group-CV confusion matrix: `confusion_matrix_group_cv.png` (from the primary original-full configuration).
 - Raw data files were read only; no raw CSV or v3 result was overwritten.
-- Runtime: 1373.1 seconds.
+- Runtime: 1372.7 seconds.
 
 ## Metric summary
 

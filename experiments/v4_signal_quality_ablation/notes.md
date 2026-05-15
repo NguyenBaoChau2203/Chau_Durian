@@ -1,6 +1,6 @@
 # Notes - v4 signal quality clipping ablation
 
-- Run date: 2026-05-11T02:33:41
+- Run date: 2026-05-12T00:48:50
 - Main split: group-level 5-fold CV by `existing group_id from feature file`.
 - Main model: RandomForestClassifier with balanced class weights.
 - Raw CSV files were not read or modified by this script.
@@ -8,7 +8,7 @@
 - `clip_count`, `clip_ratio`, source metadata, and group metadata were excluded from X except for the diagnostic binary flag in config 03.
 - Canonical group-CV confusion matrix: `confusion_matrix_group_cv.png` (from the all-windows primary configuration).
 - High clipping threshold: clip_ratio > 5%.
-- Runtime: 337.3 seconds.
+- Runtime: 501.3 seconds.
 
 ## Clipping by class
 

@@ -1,9 +1,9 @@
 {
   "best_model": "XGBoost + SMOTE",
-  "accuracy_mean": 87.59,
-  "f1_macro_mean": 87.57,
-  "holdout_test_accuracy": 87.61,
-  "holdout_test_f1_macro": 87.67,
+  "accuracy_mean": 87.65,
+  "f1_macro_mean": 87.63,
+  "holdout_test_accuracy": 87.5,
+  "holdout_test_f1_macro": 87.56,
   "n_features": 69,
   "feature_names": [
     "Raw_Energy",
@@ -107,20 +107,20 @@
       "f1_std": 1.84
     },
     "XGBoost + SMOTE": {
-      "accuracy_mean": 87.59,
-      "accuracy_std": 1.07,
-      "f1_mean": 87.57,
-      "f1_std": 1.06
+      "accuracy_mean": 87.65,
+      "accuracy_std": 1.03,
+      "f1_mean": 87.63,
+      "f1_std": 1.02
     }
   },
-  "timestamp": "2026-05-11T19:24:27.417029",
+  "timestamp": "2026-05-12T02:03:25.145063",
   "has_smote": true,
   "has_xgboost": true,
   "selected_models": [
     "rf",
     "xgb"
   ],
-  "xgb_device": "cuda",
+  "xgb_device": "cpu",
   "run_mode": "quick",
   "cv_strategy": "StratifiedGroupKFold",
   "holdout_strategy": "GroupShuffleSplit",

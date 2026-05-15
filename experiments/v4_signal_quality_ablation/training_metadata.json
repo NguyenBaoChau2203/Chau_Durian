@@ -1,11 +1,11 @@
 {
-  "run_started_at": "2026-05-11T02:33:41",
-  "run_elapsed_seconds": 337.2963706999999,
+  "run_started_at": "2026-05-12T00:48:50",
+  "run_elapsed_seconds": 501.2802670000001,
   "python": "3.14.4 (tags/v3.14.4:23116f9, Apr  7 2026, 14:10:54) [MSC v.1944 64 bit (AMD64)]",
   "experiment_dir": "experiments/v4_signal_quality_ablation",
   "created_by_script": "src/utils/analyze_clipping_v3.py",
   "reproducibility": {
-    "feature_file": "data/processed/durian_features_v3_all_columns.csv",
+    "feature_file": "data/Processed/durian_features_v3_all_columns.csv",
     "n_samples": 52320,
     "n_features": 69,
     "feature_counts_by_config": {
@@ -87,14 +87,14 @@
       "f1_macro_std",
       "confusion_matrix"
     ],
-    "run_date": "2026-05-11",
-    "run_started_at": "2026-05-11T02:33:41",
+    "run_date": "2026-05-12",
+    "run_started_at": "2026-05-12T00:48:50",
     "created_by_script": "src/utils/analyze_clipping_v3.py",
     "canonical_confusion_matrix": "confusion_matrix_group_cv.png",
     "canonical_confusion_matrix_source": "confusion_matrix_01_all_windows.png"
   },
-  "base_feature_path": "data/processed/durian_features_v3_all_columns.csv",
-  "feature_file": "data/processed/durian_features_v3_all_columns.csv",
+  "base_feature_path": "data/Processed/durian_features_v3_all_columns.csv",
+  "feature_file": "data/Processed/durian_features_v3_all_columns.csv",
   "n_samples": 52320,
   "n_features": 69,
   "feature_counts_by_config": {
@@ -282,9 +282,10 @@
     "recall_macro"
   ],
   "git": {
-    "commit": "24434c48b34b85424485cf6713137b054b33cfcf",
+    "commit": "3a4034e9f41013306f3205e9c8d56677b7cf78cc",
     "status_short": [
-      "M data/Processed/raw_inventory_v3.csv"
+      "M data/Processed/raw_inventory_v3.csv",
+      "?? Demo_Durian/"
     ]
   }
 }

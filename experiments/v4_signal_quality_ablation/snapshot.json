@@ -1,10 +1,10 @@
 {
   "version": "v4",
   "name": "signal_quality_clipping_ablation",
-  "date": "2026-05-11",
+  "date": "2026-05-12",
   "created_by_script": "src/utils/analyze_clipping_v3.py",
   "reproducibility": {
-    "feature_file": "data/processed/durian_features_v3_all_columns.csv",
+    "feature_file": "data/Processed/durian_features_v3_all_columns.csv",
     "n_samples": 52320,
     "n_features": 69,
     "feature_counts_by_config": {
@@ -86,15 +86,15 @@
       "f1_macro_std",
       "confusion_matrix"
     ],
-    "run_date": "2026-05-11",
-    "run_started_at": "2026-05-11T02:33:41",
+    "run_date": "2026-05-12",
+    "run_started_at": "2026-05-12T00:48:50",
     "created_by_script": "src/utils/analyze_clipping_v3.py",
     "canonical_confusion_matrix": "confusion_matrix_group_cv.png",
     "canonical_confusion_matrix_source": "confusion_matrix_01_all_windows.png"
   },
   "description": "Analyze clipping at -32768 and 32767 using v3 window metadata, then compare all windows, dropping high clipping windows, and keeping high clipping windows with a diagnostic flag.",
   "dataset": {
-    "base_feature_file": "data/processed/durian_features_v3_all_columns.csv",
+    "base_feature_file": "data/Processed/durian_features_v3_all_columns.csv",
     "n_samples": 52320,
     "n_groups": 545,
     "label_distribution": {
@@ -517,9 +517,10 @@
     "metrics_comparison.png"
   ],
   "git": {
-    "commit": "24434c48b34b85424485cf6713137b054b33cfcf",
+    "commit": "3a4034e9f41013306f3205e9c8d56677b7cf78cc",
     "status_short": [
-      "M data/Processed/raw_inventory_v3.csv"
+      "M data/Processed/raw_inventory_v3.csv",
+      "?? Demo_Durian/"
     ]
   }
 }
