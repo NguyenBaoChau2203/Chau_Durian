@@ -50,3 +50,6 @@ data/artifacts/cache/
 experiments/run_history/**/artifacts/
 experiments/run_history/**/*.pkl
 experiments/run_history/**/*.joblib
+
+# External research/reference material kept out of Git and routine agent context
+external_research/
