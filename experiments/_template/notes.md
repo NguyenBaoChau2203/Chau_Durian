@@ -1,0 +1,7 @@
+﻿# Goal
+
+# Hypothesis
+
+# Result
+
+# Conclusion

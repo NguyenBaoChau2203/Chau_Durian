@@ -1,0 +1,37 @@
+﻿dataset:
+  version: v0.1-template
+  metadata_path: data/metadata/dataset_version.md
+feature_file: data/processed/durian_features_v3_all_columns.csv
+feature_columns:
+  allowed_prefixes:
+    - Raw_
+    - L1_
+    - L2_
+    - L3_
+  forbidden_x_columns:
+    - label
+    - source_file
+    - source_column
+    - group_id
+    - fruit_id
+    - recording_id
+    - raw_label
+    - window_id
+    - start_sample
+    - end_sample
+    - clip_count
+    - clip_ratio
+model:
+  name: xgboost_baseline
+  algorithm: xgboost
+  random_state: 42
+cross_validation:
+  strategy: group_kfold
+  group_column: group_id
+  n_splits: 5
+outputs:
+  output_dir: experiments/YYYY-MM-DD_experiment_name
+  results_csv: results.csv
+  classification_report_csv: classification_report.csv
+  confusion_matrix_png: figures/confusion_matrix.png
+  notes_md: notes.md

@@ -1,0 +1,26 @@
+﻿# Template aligned with src/features/extract_features_v3_all_columns.py.
+# Existing scripts do not need to read this yet.
+window_size: 2048
+wavelet: db2
+level: 3
+feature_set:
+  expected_feature_count: 69
+  allowed_prefixes:
+    - Raw_
+    - L1_
+    - L2_
+    - L3_
+metadata_columns_kept_for_evaluation:
+  - source_file
+  - source_column
+  - raw_label
+  - label
+  - window_id
+  - start_sample
+  - end_sample
+  - group_id
+  - clip_count
+  - clip_ratio
+input_path: data/raw
+output_path: data/processed/durian_features_v3_all_columns.csv
+inventory_output_path: data/processed/raw_inventory_v3.csv

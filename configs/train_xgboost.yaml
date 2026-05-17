@@ -1,0 +1,32 @@
+﻿# Template for XGBoost-focused runs compatible with src/models/train_model_advanced.py.
+# The current advanced script can compare rf, svm, and xgb; this template records
+# the XGBoost baseline settings for future refactoring or experiment wrappers.
+model_name: xgboost_baseline
+algorithm: xgboost
+random_state: 42
+test_size: 0.2
+feature_file: data/processed/durian_features_v3_all_columns.csv
+target_column: label
+forbidden_x_columns:
+  - label
+  - source_file
+  - source_column
+  - group_id
+  - fruit_id
+  - recording_id
+  - raw_label
+  - window_id
+  - start_sample
+  - end_sample
+  - clip_count
+  - clip_ratio
+xgboost:
+  n_estimators: 300
+  max_depth: 4
+  learning_rate: 0.05
+  subsample: 0.9
+  colsample_bytree: 0.9
+  objective: multi:softprob
+  eval_metric: mlogloss
+save_model: true
+output_dir: models/checkpoints/xgboost_baseline
