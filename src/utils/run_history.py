@@ -59,7 +59,7 @@ INDEX_COLUMNS = [
 ]
 RUN_MODES_ORDER = {"report": 0, "quick": 1, "full": 2, "report-grade": 3}
 
-REPORT_GRADE_WARNING = "87.67% hiá»‡n táº¡i Ä‘áº¿n tá»« quick GPU runs, chÆ°a pháº£i report-grade"
+REPORT_GRADE_WARNING = "87.67% hiện tại đến từ quick GPU runs, chưa phải report-grade"
 
 
 @dataclass(frozen=True)
@@ -265,15 +265,15 @@ def resolve_run_dir(
 ) -> Path:
     """Decide where on disk to materialize a new run.
 
-    Pure function â€” never deletes or moves an existing directory; it only
+    Pure function - never deletes or moves an existing directory; it only
     chooses a path. The caller is responsible for ``mkdir(parents=True)``
     (R12.2: no destructive disk operations).
 
     Rules (in order):
 
-    1. If ``train_profile`` is one of the four known values â€” supplied
+    1. If ``train_profile`` is one of the four known values - supplied
        explicitly via ``--train-profile`` OR inferred per Requirement 13
-       from ``--run-mode`` and ``--xgb-device`` â€” place the run at
+       from ``--run-mode`` and ``--xgb-device`` - place the run at
        ``<root>/<train_profile>/<run_id>/`` (R6.1, R13.5).
     2. Else if ``run_mode == 'smoke'``, place the run at
        ``<root>/smoke/<run_id>/`` (R6.4).
@@ -506,9 +506,9 @@ def _candidate_run_json_paths(project_root: Path, row: dict) -> list[Path]:
 
     Iteration order (per design):
       1. New profile-folder layout: <root>/<train_profile>/<run_id>/run.json
-         (R6.1) â€” only when train_profile is one of the four known values.
+         (R6.1) - only when train_profile is one of the four known values.
       2. Legacy mode-folder layout: <root>/<mode>/<run_id>/run.json
-         (R6.3) â€” covers smoke / quick / full.
+         (R6.3) - covers smoke / quick / full.
       3. Defensive bucket: <root>/unknown/<run_id>/run.json.
     """
     hydrated_row = hydrate_legacy_run(row)
@@ -665,7 +665,7 @@ def _build_index_row(record: dict[str, Any]) -> dict[str, Any]:
     3. Calls :func:`_mirror_metrics_to_columns` to fill the metric
        mirror columns (``cv_accuracy_mean``, ``cv_f1_macro_mean``,
        ``cv_f1_macro_std``, ``holdout_accuracy``, ``holdout_f1_macro``,
-       ``runtime_seconds``) â€” also re-fills the legacy holdout/runtime
+       ``runtime_seconds``) - also re-fills the legacy holdout/runtime
        columns via ``_METRIC_KEY_REMAP``, which matches the design.
     4. Calls :func:`_mirror_profile_to_columns` to fill
        ``train_profile``, ``speed_mode``, ``device_mode``,
@@ -724,7 +724,7 @@ def append_run_index(project_root: Path, record: dict[str, Any]) -> None:
     5. Append the new row to the end and rewrite the file using the new
        :data:`INDEX_COLUMNS` as fieldnames. ``extrasaction="ignore"``
        silently drops unexpected keys, and ``DictWriter`` fills missing
-       keys with empty strings â€” so legacy rows that lack the new
+       keys with empty strings - so legacy rows that lack the new
        columns end up with empty / hydrated values without losing data
        (R5.5, Property 15).
 
@@ -972,7 +972,7 @@ def write_comparison_summary(
     lines.extend([
         "",
         f"Warning for reporting: {REPORT_GRADE_WARNING}.",
-        "Pipeline note: the pipeline has guardrails chá»‘ng leakage in the code path, but that does not imply zero risk.",
+        "Pipeline note: the pipeline has guardrails chống leakage in the code path, but that does not imply zero risk.",
         "",
         "## Next Steps",
         "",
