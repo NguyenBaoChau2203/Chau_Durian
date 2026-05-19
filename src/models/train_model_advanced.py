@@ -83,16 +83,66 @@ if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
 
 from src.utils.run_history import (
+    EvaluationProtocol,
     artifact_reference,
+    canonical_evaluation_protocol,
     create_run_context,
     finalize_run_context,
     repo_relative,
     write_json,
     write_matrix_csv,
 )
+from src.utils.train_profiles import (
+    KNOWN_TRAIN_PROFILES,
+    PROFILE_TO_CONFIG,
+    ResolvedProfile,
+    infer_train_profile_from_legacy,
+)
+
+def _profile_argparse_error(message: str, parser=None) -> None:
+    if parser is not None:
+        parser.error(message)
+    print(f"error: {message}", file=sys.stderr)
+    raise SystemExit(2)
+
+def resolve_train_profile(args, parser=None) -> ResolvedProfile:
+    profile = getattr(args, "train_profile", None)
+    run_mode = getattr(args, "run_mode", None)
+    xgb_device = getattr(args, "xgb_device", None) or "cpu"
+
+    if profile:
+        cfg = PROFILE_TO_CONFIG[profile]
+        if run_mode == "smoke":
+            _profile_argparse_error("--run-mode=smoke is not a valid mode for any --train-profile (smoke runs must omit --train-profile)", parser)
+        if run_mode is not None and run_mode != cfg["run_mode"]:
+            _profile_argparse_error(f"--train-profile={profile} requires --run-mode={cfg['run_mode']}, got --run-mode={run_mode}", parser)
+        if getattr(args, "_xgb_device_explicit", False) and xgb_device != cfg["xgb_device"]:
+            _profile_argparse_error(f"--train-profile={profile} requires --xgb-device={cfg['xgb_device']}, got --xgb-device={xgb_device}", parser)
+        resolved = ResolvedProfile(
+            train_profile=profile,
+            run_mode=cfg["run_mode"],
+            xgb_device=cfg["xgb_device"],
+            speed_mode=cfg["speed_mode"],
+            device_mode=cfg["device_mode"],
+        )
+    else:
+        run_mode = run_mode or ("full" if set(args.selected_models) == set(DEFAULT_MODELS) else "quick")
+        train_profile, speed_mode, device_mode = infer_train_profile_from_legacy(run_mode, xgb_device)
+        resolved = ResolvedProfile(
+            train_profile=train_profile,
+            run_mode=run_mode,
+            xgb_device=xgb_device,
+            speed_mode=speed_mode,
+            device_mode=device_mode,
+        )
+
+    args.run_mode = resolved.run_mode
+    args.xgb_device = resolved.xgb_device
+    args.resolved_profile = resolved
+    return resolved
 
 
-def parse_args():
+def parse_args(argv=None):
     parser = argparse.ArgumentParser(
         description="Train leakage-aware durian ripeness models.",
     )
@@ -107,11 +157,17 @@ def parse_args():
     parser.add_argument(
         "--xgb-device",
         choices=("cpu", "cuda"),
-        default="cpu",
+        default=None,
         help=(
             "Device for XGBoost only. CPU is the reproducible default; cuda uses "
             "the NVIDIA GPU when the installed XGBoost build supports it."
         ),
+    )
+    parser.add_argument(
+        "--train-profile",
+        choices=tuple(sorted(KNOWN_TRAIN_PROFILES)),
+        default=None,
+        help="Training profile: quick_cpu, quick_gpu, full_cpu, or full_gpu.",
     )
     parser.add_argument(
         "--run-mode",
@@ -151,7 +207,12 @@ def parse_args():
         default=6,
         help="Number of source groups per label to keep when --smoke-test is enabled.",
     )
-    args = parser.parse_args()
+    argv_for_detection = sys.argv[1:] if argv is None else list(argv)
+    args = parser.parse_args(argv_for_detection)
+    args._xgb_device_explicit = any(
+        item == "--xgb-device" or item.startswith("--xgb-device=")
+        for item in argv_for_detection
+    )
     selected = tuple(
         item.strip().lower()
         for item in args.models.split(",")
@@ -164,7 +225,7 @@ def parse_args():
     if not selected:
         raise ValueError("--models must include at least one model key.")
     args.selected_models = selected
-    args.run_mode = args.run_mode or ("full" if set(selected) == set(DEFAULT_MODELS) else "quick")
+    resolve_train_profile(args, parser)
     return args
 
 
@@ -601,6 +662,16 @@ def main():
     args = parse_args()
     if args.smoke_test:
         N_FOLDS = 2
+    resolved_profile = args.resolved_profile
+    evaluation_protocol = EvaluationProtocol(
+        cv_strategy="GroupKFold",
+        n_folds=N_FOLDS,
+        holdout_strategy="GroupShuffleSplit",
+        holdout_test_size=TEST_SIZE,
+        random_state=RANDOM_STATE,
+        group_column="group_id",
+    )
+    canonical_eval_protocol = canonical_evaluation_protocol(evaluation_protocol)
     run_started = perf_counter()
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
     PLOTS_DIR.mkdir(parents=True, exist_ok=True)
@@ -617,9 +688,17 @@ def main():
                 'n_folds': N_FOLDS,
                 'random_state': RANDOM_STATE,
                 'test_size': TEST_SIZE,
+                'split_protocol': 'group-aware-holdout-and-group-kfold-cv',
+                'evaluation_protocol': canonical_eval_protocol,
                 'smoke_test': args.smoke_test,
                 'smoke_groups_per_label': args.smoke_groups_per_label,
             },
+            train_profile=resolved_profile.train_profile,
+            speed_mode=resolved_profile.speed_mode,
+            device_mode=resolved_profile.device_mode,
+            selected_models=args.selected_models,
+            xgb_device=args.xgb_device,
+            evaluation_protocol=canonical_eval_protocol,
             dataset_artifacts=[
                 artifact_reference(
                     BASE_DIR,
@@ -645,6 +724,7 @@ def main():
     print(f" Selected models: {', '.join(args.selected_models)}")
     print(f" XGBoost device : {args.xgb_device}")
     print(f" Run mode       : {args.run_mode}")
+    print(f" Train profile  : {resolved_profile.train_profile}")
     if args.smoke_test:
         print(f" Smoke test     : {args.smoke_groups_per_label} groups/label, {N_FOLDS} CV folds")
     
@@ -817,6 +897,10 @@ def main():
         'selected_models': list(args.selected_models),
         'xgb_device': args.xgb_device,
         'run_mode': args.run_mode,
+        'train_profile': resolved_profile.train_profile,
+        'speed_mode': resolved_profile.speed_mode,
+        'device_mode': resolved_profile.device_mode,
+        'evaluation_protocol': canonical_eval_protocol,
         'cv_strategy': cv_name,
         'holdout_strategy': 'GroupShuffleSplit',
         'holdout_test_size': TEST_SIZE,
@@ -853,6 +937,7 @@ def main():
             'holdout_test_accuracy': round(test_acc, 2),
             'holdout_test_f1_macro': round(test_f1, 2),
             'runtime_seconds': runtime_seconds,
+            'evaluation_protocol': canonical_eval_protocol,
             'n_samples_total': len(y),
             'n_samples_train': len(y_train),
             'n_samples_test': len(y_test),

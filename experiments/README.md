@@ -57,3 +57,29 @@ Khi bạn tiến hành cải tiến mô hình lần tiếp theo:
   "artifacts": [ ... ]
 }
 ```
+
+## Training Profile Run History
+
+New training runs from `src/models/train_model_advanced.py` are grouped by
+`train_profile` under `experiments/run_history/<train_profile>/<run_id>/`.
+The four valid profiles are:
+
+| train_profile | run_mode | xgb_device | speed_mode | device_mode | Use |
+|---|---|---|---|---|---|
+| `quick_cpu` | `quick` | `cpu` | `quick` | `cpu` | Fast exploratory CPU training |
+| `quick_gpu` | `quick` | `cuda` | `quick` | `gpu` | Fast exploratory GPU/CUDA training |
+| `full_cpu` | `full` | `cpu` | `full` | `cpu` | Full/report-candidate CPU training |
+| `full_gpu` | `full` | `cuda` | `full` | `gpu` | Full/report-candidate GPU/CUDA training |
+
+Example invocations:
+
+```powershell
+python src/models/train_model_advanced.py --train-profile quick_cpu
+python src/models/train_model_advanced.py --train-profile quick_gpu
+python src/models/train_model_advanced.py --train-profile full_cpu
+python src/models/train_model_advanced.py --train-profile full_gpu
+```
+
+`smoke` remains a separate plumbing mode and is not a training profile. Smoke
+runs should omit `--train-profile` and continue to write under
+`experiments/run_history/smoke/<run_id>/`.
