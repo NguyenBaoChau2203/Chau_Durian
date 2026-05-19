@@ -12,6 +12,7 @@ from src.utils.run_history import (
     _mirror_metrics_to_columns,
     _mirror_profile_to_columns,
     append_run_index,
+    build_evaluation_protocol,
     canonical_evaluation_protocol,
     classify_comparison,
     compare_two_runs,
@@ -362,6 +363,30 @@ def test_canonical_evaluation_protocol_order_independence():
     assert canonical_evaluation_protocol({"n_folds": 5, "cv_strategy": "GroupKFold"}) == canonical_evaluation_protocol(
         {"cv_strategy": "GroupKFold", "n_folds": 5}
     )
+
+
+def test_build_evaluation_protocol_preserves_actual_cv_strategy_and_group_column():
+    evaluation_protocol = build_evaluation_protocol(
+        cv_strategy="StratifiedGroupKFold",
+        n_folds=5,
+        holdout_test_size=0.2,
+        random_state=42,
+        group_column="group_id",
+    )
+
+    assert evaluation_protocol.cv_strategy == "StratifiedGroupKFold"
+    assert evaluation_protocol.group_column == "group_id"
+
+
+def test_canonical_evaluation_protocol_distinguishes_cv_strategy():
+    group_kfold = canonical_evaluation_protocol(
+        build_evaluation_protocol("GroupKFold", 5, 0.2, 42, "source_file")
+    )
+    stratified_group_kfold = canonical_evaluation_protocol(
+        build_evaluation_protocol("StratifiedGroupKFold", 5, 0.2, 42, "group_id")
+    )
+
+    assert group_kfold != stratified_group_kfold
 
 
 def test_summary_labels_strict_contextual_entries(tmp_path):

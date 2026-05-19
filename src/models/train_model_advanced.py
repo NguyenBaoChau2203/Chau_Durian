@@ -83,8 +83,8 @@ if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
 
 from src.utils.run_history import (
-    EvaluationProtocol,
     artifact_reference,
+    build_evaluation_protocol,
     canonical_evaluation_protocol,
     create_run_context,
     finalize_run_context,
@@ -92,54 +92,7 @@ from src.utils.run_history import (
     write_json,
     write_matrix_csv,
 )
-from src.utils.train_profiles import (
-    KNOWN_TRAIN_PROFILES,
-    PROFILE_TO_CONFIG,
-    ResolvedProfile,
-    infer_train_profile_from_legacy,
-)
-
-def _profile_argparse_error(message: str, parser=None) -> None:
-    if parser is not None:
-        parser.error(message)
-    print(f"error: {message}", file=sys.stderr)
-    raise SystemExit(2)
-
-def resolve_train_profile(args, parser=None) -> ResolvedProfile:
-    profile = getattr(args, "train_profile", None)
-    run_mode = getattr(args, "run_mode", None)
-    xgb_device = getattr(args, "xgb_device", None) or "cpu"
-
-    if profile:
-        cfg = PROFILE_TO_CONFIG[profile]
-        if run_mode == "smoke":
-            _profile_argparse_error("--run-mode=smoke is not a valid mode for any --train-profile (smoke runs must omit --train-profile)", parser)
-        if run_mode is not None and run_mode != cfg["run_mode"]:
-            _profile_argparse_error(f"--train-profile={profile} requires --run-mode={cfg['run_mode']}, got --run-mode={run_mode}", parser)
-        if getattr(args, "_xgb_device_explicit", False) and xgb_device != cfg["xgb_device"]:
-            _profile_argparse_error(f"--train-profile={profile} requires --xgb-device={cfg['xgb_device']}, got --xgb-device={xgb_device}", parser)
-        resolved = ResolvedProfile(
-            train_profile=profile,
-            run_mode=cfg["run_mode"],
-            xgb_device=cfg["xgb_device"],
-            speed_mode=cfg["speed_mode"],
-            device_mode=cfg["device_mode"],
-        )
-    else:
-        run_mode = run_mode or ("full" if set(args.selected_models) == set(DEFAULT_MODELS) else "quick")
-        train_profile, speed_mode, device_mode = infer_train_profile_from_legacy(run_mode, xgb_device)
-        resolved = ResolvedProfile(
-            train_profile=train_profile,
-            run_mode=run_mode,
-            xgb_device=xgb_device,
-            speed_mode=speed_mode,
-            device_mode=device_mode,
-        )
-
-    args.run_mode = resolved.run_mode
-    args.xgb_device = resolved.xgb_device
-    args.resolved_profile = resolved
-    return resolved
+from src.utils.train_profile_cli import add_train_profile_arguments, resolve_train_profile
 
 
 def parse_args(argv=None):
@@ -154,30 +107,7 @@ def parse_args(argv=None):
             "Use rf,xgb for a faster demo run; rf,svm,xgb for full comparison."
         ),
     )
-    parser.add_argument(
-        "--xgb-device",
-        choices=("cpu", "cuda"),
-        default=None,
-        help=(
-            "Device for XGBoost only. CPU is the reproducible default; cuda uses "
-            "the NVIDIA GPU when the installed XGBoost build supports it."
-        ),
-    )
-    parser.add_argument(
-        "--train-profile",
-        choices=tuple(sorted(KNOWN_TRAIN_PROFILES)),
-        default=None,
-        help="Training profile: quick_cpu, quick_gpu, full_cpu, or full_gpu.",
-    )
-    parser.add_argument(
-        "--run-mode",
-        choices=("smoke", "quick", "full"),
-        default=None,
-        help=(
-            "Run-history mode. smoke is for plumbing checks, quick is for exploration, "
-            "and full is the candidate for report-grade if metadata is complete."
-        ),
-    )
+    add_train_profile_arguments(parser)
     parser.add_argument(
         "--experiment-slug",
         default="advanced-training",
@@ -225,6 +155,7 @@ def parse_args(argv=None):
     if not selected:
         raise ValueError("--models must include at least one model key.")
     args.selected_models = selected
+    args._default_models = DEFAULT_MODELS
     resolve_train_profile(args, parser)
     return args
 
@@ -663,15 +594,6 @@ def main():
     if args.smoke_test:
         N_FOLDS = 2
     resolved_profile = args.resolved_profile
-    evaluation_protocol = EvaluationProtocol(
-        cv_strategy="GroupKFold",
-        n_folds=N_FOLDS,
-        holdout_strategy="GroupShuffleSplit",
-        holdout_test_size=TEST_SIZE,
-        random_state=RANDOM_STATE,
-        group_column="group_id",
-    )
-    canonical_eval_protocol = canonical_evaluation_protocol(evaluation_protocol)
     run_started = perf_counter()
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
     PLOTS_DIR.mkdir(parents=True, exist_ok=True)
@@ -689,7 +611,7 @@ def main():
                 'random_state': RANDOM_STATE,
                 'test_size': TEST_SIZE,
                 'split_protocol': 'group-aware-holdout-and-group-kfold-cv',
-                'evaluation_protocol': canonical_eval_protocol,
+                'evaluation_protocol': "",
                 'smoke_test': args.smoke_test,
                 'smoke_groups_per_label': args.smoke_groups_per_label,
             },
@@ -698,7 +620,7 @@ def main():
             device_mode=resolved_profile.device_mode,
             selected_models=args.selected_models,
             xgb_device=args.xgb_device,
-            evaluation_protocol=canonical_eval_protocol,
+            evaluation_protocol="",
             dataset_artifacts=[
                 artifact_reference(
                     BASE_DIR,
@@ -775,6 +697,26 @@ def main():
 
     # ---- 3. Cross-Validation ----
     cv_name = "StratifiedGroupKFold" if 'group_id' in df.columns else "GroupKFold"
+    group_column_name = "group_id" if "group_id" in df.columns else "source_file"
+    evaluation_protocol = build_evaluation_protocol(
+        cv_strategy=cv_name,
+        n_folds=N_FOLDS,
+        holdout_test_size=TEST_SIZE,
+        random_state=RANDOM_STATE,
+        group_column=group_column_name,
+    )
+    canonical_eval_protocol = canonical_evaluation_protocol(evaluation_protocol)
+    if run_context is not None:
+        run_context.record["evaluation_protocol"] = canonical_eval_protocol
+        run_context.record["config"]["evaluation_protocol"] = canonical_eval_protocol
+        run_context.record["config"]["evaluation_protocol_details"] = {
+            "cv_strategy": evaluation_protocol.cv_strategy,
+            "n_folds": evaluation_protocol.n_folds,
+            "holdout_strategy": evaluation_protocol.holdout_strategy,
+            "holdout_test_size": evaluation_protocol.holdout_test_size,
+            "random_state": evaluation_protocol.random_state,
+            "group_column": evaluation_protocol.group_column,
+        }
     print(f"\n[3/5] Running {cv_name} {N_FOLDS}-Fold Cross-Validation on train partition...")
     print("=" * 65)
     results = evaluate_models(X_train.values, y_train, groups_train, models)
