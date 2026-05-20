@@ -287,3 +287,58 @@ python tools/export_run_history_report.py --report-grade false --output reports/
 ```
 
 The export uses structured run-history metadata only. It does not read raw signal samples or raw CSV rows.
+
+## Recommended teacher/demo workflow
+
+Use the local web dashboard as the recommended presentation workflow:
+
+```bat
+Demo_Durian\CHAY_DEMO.bat
+```
+
+Then choose option `[1] Open local web dashboard`. The browser UI is easier to
+show to teachers because it keeps the run buttons, status, run history,
+explanations, and report links visible in one place.
+
+The four main web training buttons now map explicitly to Phase 1 train profiles:
+
+| Web button | Train profile | Models |
+| --- | --- | --- |
+| Quick run CPU | `quick_cpu` | `rf,xgb` |
+| Quick run GPU | `quick_gpu` | `rf,xgb` |
+| Full run CPU | `full_cpu` | `rf,svm,xgb` |
+| Full run GPU | `full_gpu` | `rf,svm,xgb` |
+
+Each button calls `src/models/train_model_advanced.py` with `--train-profile`,
+`--models`, `--experiment-slug`, and `--run-note`. The demo no longer relies on
+legacy implicit inference from `--run-mode` plus `--xgb-device` for these four
+buttons.
+
+Quick CPU/GPU runs are fast exploration/demo runs, not final report evidence.
+Full CPU/GPU runs are stronger report-grade candidates only when metadata,
+warnings, and the run-history audit trail are complete. GPU profiles only affect
+XGBoost; Random Forest, SVM, preprocessing, file loading, and reporting still run
+on CPU.
+
+After a web training run succeeds, the dashboard runs the Phase 2 comparison
+report script:
+
+```bash
+python src/evaluation/compare_train_profiles.py
+```
+
+The generated Markdown report compares `quick_cpu`, `quick_gpu`, `full_cpu`, and
+`full_gpu`. If available, the web UI shows a link to the latest Phase 2 report;
+otherwise the path is printed in the run log.
+
+The main training buttons do not automatically rebuild feature or ablation
+artifacts. They do not run:
+
+- `src/features/extract_features_v3_all_columns.py`
+- `src/utils/analyze_clipping_v3.py`
+- `experiments/v4_signal_normalization_ablation/run_signal_normalization_ablation.py`
+
+Treat feature extraction, clipping analysis, and normalization ablation rebuilds
+as separate advanced/internal maintenance steps when needed. Do not present
+contextual Phase 2 comparisons as confirmed improvements; they are descriptive
+checks only.

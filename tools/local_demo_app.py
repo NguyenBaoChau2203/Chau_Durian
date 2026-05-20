@@ -1,4 +1,4 @@
-"""
+﻿"""
 Local one-click demo dashboard for the durian ripeness ML pipeline.
 
 Run:
@@ -98,34 +98,34 @@ RUN_MODES: dict[str, dict[str, Any]] = {
     },
     "train_fast_cpu": {
         "label": "Train nhanh CPU",
+        "train_profile": "quick_cpu",
         "models": "rf,xgb",
-        "xgb_device": "cpu",
         "include_pipeline_steps": False,
-        "description": "Train RF + XGBoost trên CPU để chạy nhanh trước buổi họp.",
+        "description": "Quick CPU = chạy khám phá/demo nhanh với RF + XGBoost, không phải bằng chứng cuối.",
         "tier": "quick",
     },
     "train_fast_gpu": {
         "label": "Train nhanh GPU",
+        "train_profile": "quick_gpu",
         "models": "rf,xgb",
-        "xgb_device": "cuda",
         "include_pipeline_steps": False,
-        "description": "Train RF trên CPU và XGBoost trên GPU CUDA.",
+        "description": "Quick GPU = chạy khám phá/demo nhanh; GPU chỉ áp dụng cho XGBoost.",
         "tier": "quick",
     },
     "train_full_cpu": {
         "label": "Train full CPU",
+        "train_profile": "full_cpu",
         "models": "rf,svm,xgb",
-        "xgb_device": "cpu",
-        "include_pipeline_steps": True,
-        "description": "Tái tạo pipeline và benchmark RF + SVM + XGBoost trên CPU.",
+        "include_pipeline_steps": False,
+        "description": "Full CPU = ứng viên report-grade mạnh hơn nếu metadata và audit trail đầy đủ.",
         "tier": "full",
     },
     "train_full_gpu": {
         "label": "Train full GPU",
+        "train_profile": "full_gpu",
         "models": "rf,svm,xgb",
-        "xgb_device": "cuda",
-        "include_pipeline_steps": True,
-        "description": "Tái tạo pipeline; RF/SVM dùng CPU, XGBoost dùng GPU CUDA.",
+        "include_pipeline_steps": False,
+        "description": "Full GPU = ứng viên report-grade; RF/SVM/preprocessing vẫn dùng CPU, GPU chỉ cho XGBoost.",
         "tier": "full",
     },
 }
@@ -654,23 +654,23 @@ HTML = r"""<!doctype html>
         </article>
         <article class="run-card">
           <button data-mode="train_fast_cpu" class="secondary" type="button">Quick run CPU</button>
-          <small>Chạy RF + XGBoost trên CPU. Chỉ dùng cho exploration/demo, không phải kết luận cuối hay report-grade.</small>
+          <small>quick_cpu: RF + XGBoost, chạy nhanh để exploration/demo; không phải bằng chứng cuối.</small>
         </article>
         <article class="run-card">
           <button data-mode="train_fast_gpu" class="secondary" type="button">Quick run GPU</button>
-          <small>RF dùng CPU, XGBoost dùng GPU CUDA nếu môi trường hỗ trợ. Vẫn chỉ là quick run cho minh họa.</small>
+          <small>quick_gpu: RF vẫn dùng CPU, chỉ XGBoost dùng GPU; vẫn chỉ là quick run minh họa.</small>
         </article>
         <article class="run-card">
-          <button data-mode="train_full_cpu" data-confirm="Train full CPU có thể lâu vì chạy lại pipeline và SVM. Tiếp tục?" class="secondary" type="button">Full run CPU</button>
-          <small>Tái tạo pipeline và benchmark đầy đủ. Đây mới là ứng viên report-grade nếu metadata đủ.</small>
+          <button data-mode="train_full_cpu" data-confirm="Train full CPU có thể lâu vì có SVM. Nút này không rebuild feature/ablation. Tiếp tục?" class="secondary" type="button">Full run CPU</button>
+          <small>full_cpu: RF + SVM + XGBoost; ứng viên report-grade nếu metadata và audit trail đầy đủ.</small>
         </article>
         <article class="run-card">
-          <button data-mode="train_full_gpu" data-confirm="Train full GPU có thể lâu. RF/SVM vẫn dùng CPU, XGBoost dùng CUDA. Tiếp tục?" class="secondary" type="button">Full run GPU</button>
-          <small>Tái tạo pipeline; XGBoost dùng GPU, các bước còn lại vẫn dùng CPU.</small>
+          <button data-mode="train_full_gpu" data-confirm="Train full GPU có thể lâu vì có SVM. RF/SVM vẫn dùng CPU, chỉ XGBoost dùng CUDA. Nút này không rebuild feature/ablation. Tiếp tục?" class="secondary" type="button">Full run GPU</button>
+          <small>full_gpu: RF/SVM/preprocessing dùng CPU, GPU chỉ cho XGBoost; ứng viên report-grade nếu audit trail đủ.</small>
         </article>
       </div>
       <button id="stopBtn" class="ghost" type="button" disabled>Dừng tác vụ</button>
-      <p class="hint">Web local này là viewer + runner + explainer cho pipeline nghiên cứu, không phải production app. Quick run chỉ để kiểm tra nhanh, smoke test chỉ kiểm tra plumbing, full run mới là ứng viên báo cáo; GPU chỉ áp dụng cho XGBoost, còn Random Forest, SVM, preprocessing và ablation vẫn chạy bằng CPU.</p>
+      <p class="hint">Web local này là workflow khuyến nghị để demo với giảng viên. Quick CPU/GPU là exploration/demo nhanh, Full CPU/GPU là ứng viên report-grade nếu metadata và audit trail đầy đủ. GPU chỉ ảnh hưởng XGBoost; RF/SVM/preprocessing vẫn dùng CPU. Sau train, Phase 2 report so sánh quick_cpu, quick_gpu, full_cpu, full_gpu; contextual comparisons chỉ mang tính mô tả, không phải confirmed improvements.</p>
     </section>
 
     <section id="briefing" class="briefing" hidden></section>
@@ -900,8 +900,13 @@ HTML = r"""<!doctype html>
         li.textContent = item;
         summary.appendChild(li);
       }
-      if (results.summary_path) {
+      if (results.phase2_report_path) {
         summaryLink.hidden = false;
+        summaryLink.textContent = "Open Phase 2 comparison report";
+        summaryLink.href = `/artifact?path=${encodeURIComponent(results.phase2_report_path)}`;
+      } else if (results.summary_path) {
+        summaryLink.hidden = false;
+        summaryLink.textContent = "Open summary/export";
         summaryLink.href = `/artifact?path=${encodeURIComponent(results.summary_path)}`;
       } else {
         summaryLink.hidden = true;
@@ -914,6 +919,7 @@ HTML = r"""<!doctype html>
       if (results.best_model) lines.push(`Best model: ${results.best_model}`);
       if (results.report_grade !== undefined) lines.push(`Report-grade: ${results.report_grade ? "yes" : "no"}`);
       if (data.run_tier) lines.push(`Run tier: ${data.run_tier}`);
+      if (results.phase2_report_path) lines.push(`Phase 2 report: ${results.phase2_report_path}`);
       summaryMeta.textContent = lines.join(" • ");
     }
 
@@ -1350,6 +1356,23 @@ def count_csv_rows(path: Path) -> int:
     with path.open("r", encoding="utf-8-sig", errors="replace") as handle:
         return max(sum(1 for _ in handle) - 1, 0)
 
+def latest_phase2_report_path() -> Path | None:
+    report_dir = PROJECT_ROOT / "reports" / "experiment_logs"
+    if not report_dir.exists():
+        return None
+    candidates = sorted(
+        report_dir.glob("*_train_profile_comparison.md"),
+        key=lambda path: path.stat().st_mtime,
+        reverse=True,
+    )
+    return candidates[0] if candidates else None
+
+def project_relative(path: Path) -> str:
+    try:
+        return path.relative_to(PROJECT_ROOT).as_posix()
+    except ValueError:
+        return path.as_posix()
+
 
 def metric_note(row: dict[str, str]) -> str:
     config = row.get("config", "")
@@ -1743,6 +1766,7 @@ def collect_results() -> dict[str, Any]:
 
     recent_runs = load_run_history(PROJECT_ROOT, limit=None)
     comparison = build_recent_run_comparison(recent_runs)
+    phase2_report = latest_phase2_report_path()
 
     return {
         "inventory": inventory,
@@ -1752,6 +1776,7 @@ def collect_results() -> dict[str, Any]:
         "insights": insights,
         "recent_runs": recent_runs,
         "comparison": comparison,
+        "phase2_report_path": project_relative(phase2_report) if phase2_report else "",
         **presentation,
         "charts": {
             "quality": QUALITY_CHART,
@@ -1799,7 +1824,7 @@ def run_quick_demo() -> None:
         append_log("explain", item)
 
 
-def run_full_demo() -> None:
+def run_advanced_full_rebuild_demo() -> None:
     append_log(
         "explain",
         "Chế độ full sẽ tái chạy pipeline chuẩn. Thời gian có thể hơn 30 phút, đặc biệt ở normalization ablation.",
@@ -1841,85 +1866,63 @@ def run_full_demo() -> None:
     for item in results.get("insights", []):
         append_log("explain", item)
 
-def run_training_demo(models: str, xgb_device: str, include_pipeline_steps: bool, label: str) -> None:
+def run_training_demo(train_profile: str, models: str, label: str) -> None:
+    is_gpu = train_profile.endswith("_gpu")
+    is_full = train_profile.startswith("full_")
     append_log(
         "explain",
-        f"{label}: --models {models}, --xgb-device {xgb_device}. "
-        "GPU chỉ áp dụng cho XGBoost; các bước còn lại vẫn dùng CPU.",
+        f"{label}: --train-profile {train_profile}, --models {models}. "
+        "GPU chỉ áp dụng cho XGBoost; RF/SVM/preprocessing vẫn dùng CPU.",
     )
-    if include_pipeline_steps:
+    if is_full:
         append_log(
             "explain",
-            "Chế độ full sẽ chạy lại extract feature, clipping ablation, normalization ablation "
-            "rồi mới train model. Chế độ này có thể mất nhiều thời gian.",
+            "Full CPU/GPU là ứng viên report-grade mạnh hơn nếu metadata, warnings và audit trail đầy đủ. "
+            "Nút web này không tự rebuild feature/clipping/normalization ablation.",
         )
     else:
         append_log(
             "explain",
-            "Chế độ nhanh chỉ train hardened model trên feature/artifact hiện có, phù hợp để cập nhật kết quả trước buổi họp.",
+            "Quick CPU/GPU chỉ là exploration/demo nhanh, không dùng như bằng chứng cuối trong báo cáo.",
         )
+    if is_gpu:
+        append_log("explain", "GPU profile chỉ chuyển XGBoost sang CUDA; các phần còn lại không chạy trên GPU.")
 
-    run_command(
-        "Kiểm tra dependency",
-        "Kiểm tra các thư viện ML cần thiết trước khi train.",
-        [str(PYTHON_EXE), "-c", DEPENDENCY_CHECK_CODE],
-    )
-
-    run_command(
-        "Update artifact catalog",
-        "Re-scan large data/model/archive files and refresh data/artifacts/artifact_catalog.csv before training.",
-        [str(PYTHON_EXE), "tools/inventory_large_artifacts.py"],
-    )
-
-    if include_pipeline_steps:
-        run_command(
-            "Extract feature v3",
-            "Đọc mọi cột tín hiệu trong data/raw, cắt window 2048 mẫu và tạo 69 feature cho mỗi window.",
-            [str(PYTHON_EXE), "src/features/extract_features_v3_all_columns.py"],
-        )
-        run_command(
-            "Clipping ablation",
-            "Kiểm tra rủi ro tín hiệu bị chạm ngưỡng -32768/32767.",
-            [str(PYTHON_EXE), "src/utils/analyze_clipping_v3.py"],
-        )
-        run_command(
-            "Normalization ablation",
-            "Tái trích feature dưới các phép chuẩn hóa để kiểm tra phụ thuộc biên độ/lực gõ/gain.",
-            [
-                str(PYTHON_EXE),
-                "experiments/v4_signal_normalization_ablation/run_signal_normalization_ablation.py",
-            ],
-        )
-
-    run_mode = "full" if include_pipeline_steps else "quick"
-    experiment_slug = f"web-{run_mode}-{xgb_device}"
+    experiment_slug = f"web-{train_profile}"
     run_command(
         f"Huấn luyện Hardened Model - {label}",
         "Train with group-aware split, feature validation, holdout test, and run-history logging.",
         [
             str(PYTHON_EXE),
             "src/models/train_model_advanced.py",
+            "--train-profile",
+            train_profile,
             "--models",
             models,
-            "--xgb-device",
-            xgb_device,
-            "--run-mode",
-            run_mode,
             "--experiment-slug",
             experiment_slug,
             "--run-note",
             f"Started from local web demo: {label}",
         ],
     )
+    run_command(
+        "Tạo Phase 2 train profile comparison report",
+        "Sau khi train thành công, tạo Markdown report so sánh quick_cpu, quick_gpu, full_cpu, full_gpu.",
+        [str(PYTHON_EXE), "src/evaluation/compare_train_profiles.py"],
+    )
+    phase2_report = latest_phase2_report_path()
+    if phase2_report:
+        append_log("output", f"Phase 2 comparison report: {project_relative(phase2_report)}")
     stage(
         "Đọc kết quả mới",
-        "Sau khi train xong, app đọc lại metadata và artifact để hiển thị kết quả báo cáo.",
+        "Sau khi train xong, app đọc lại metadata, run history và Phase 2 report để hiển thị kết quả báo cáo.",
     )
     results = collect_results()
+    if phase2_report:
+        results["phase2_report_path"] = project_relative(phase2_report)
     update_state(results=results)
     for item in results.get("insights", []):
         append_log("explain", item)
-
 def job_runner(mode: str) -> None:
     reset_for_job(mode)
     started = time.perf_counter()
@@ -1937,9 +1940,8 @@ def job_runner(mode: str) -> None:
         elif mode in RUN_MODES:
             config = RUN_MODES[mode]
             run_training_demo(
+                train_profile=str(config["train_profile"]),
                 models=str(config["models"]),
-                xgb_device=str(config["xgb_device"]),
-                include_pipeline_steps=bool(config["include_pipeline_steps"]),
                 label=str(config["label"]),
             )
         else:

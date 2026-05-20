@@ -39,12 +39,12 @@ echo Project : %PROJECT_DIR%
 echo Python  : %PYTHON_EXE%
 echo Web URL : %URL%
 echo ------------------------------------------------
-echo [1] Open local web dashboard
+echo [1] Open local web dashboard  ^(RECOMMENDED for teacher/demo presentation^)
 echo [2] Check environment, syntax, OpenSpec
-echo [3] Train QUICK on CPU       ^(--run-mode quick --models rf,xgb^)
-echo [4] Train QUICK with GPU     ^(XGBoost cuda only^)
-echo [5] Train FULL on CPU        ^(--run-mode full --models rf,svm,xgb^)
-echo [6] Train FULL with GPU      ^(RF/SVM CPU + XGBoost cuda^)
+echo [3] Train QUICK on CPU       ^(--train-profile quick_cpu --models rf,xgb^)
+echo [4] Train QUICK with GPU     ^(--train-profile quick_gpu --models rf,xgb^)
+echo [5] Train FULL on CPU        ^(--train-profile full_cpu --models rf,svm,xgb^)
+echo [6] Train FULL with GPU      ^(--train-profile full_gpu --models rf,svm,xgb^)
 echo [7] Export run history report
 echo [8] Open journal, reports, models, run history
 echo [9] Explain these options
@@ -53,6 +53,7 @@ echo ------------------------------------------------
 echo QUICK = exploration/demo only, not final report evidence.
 echo FULL  = candidate for report-grade if audit trail is complete.
 echo GPU   = only XGBoost uses GPU; RF/SVM still use CPU.
+echo TIP   = Use [1] Web dashboard for the most visual teacher/demo workflow.
 echo.
 set /p "CHOICE=Choose an option [0-9]: "
 
@@ -73,19 +74,19 @@ pause
 goto MENU
 
 :TRAIN_QUICK_CPU
-call :RUN_TRAIN "quick" "rf,xgb" "cpu" "launcher-quick-cpu" "QUICK CPU training: Random Forest + XGBoost"
+call :RUN_TRAIN "quick_cpu" "rf,xgb" "launcher-quick-cpu" "QUICK CPU training: Random Forest + XGBoost"
 goto MENU
 
 :TRAIN_QUICK_GPU
-call :RUN_TRAIN "quick" "rf,xgb" "cuda" "launcher-quick-cuda" "QUICK GPU training: Random Forest + XGBoost on CUDA"
+call :RUN_TRAIN "quick_gpu" "rf,xgb" "launcher-quick-gpu" "QUICK GPU training: Random Forest + XGBoost"
 goto MENU
 
 :TRAIN_FULL_CPU
-call :RUN_TRAIN "full" "rf,svm,xgb" "cpu" "launcher-full-cpu" "FULL CPU training: RF + SVM + XGBoost"
+call :RUN_TRAIN "full_cpu" "rf,svm,xgb" "launcher-full-cpu" "FULL CPU training: RF + SVM + XGBoost"
 goto MENU
 
 :TRAIN_FULL_GPU
-call :RUN_TRAIN "full" "rf,svm,xgb" "cuda" "launcher-full-cuda" "FULL GPU training: RF + SVM + XGBoost on CUDA"
+call :RUN_TRAIN "full_gpu" "rf,svm,xgb" "launcher-full-gpu" "FULL GPU training: RF + SVM + XGBoost"
 goto MENU
 
 :DASHBOARD
@@ -100,6 +101,7 @@ echo The dashboard is for local demo and audit trail review:
 echo - run quick/full from a browser;
 echo - inspect run history, filters, warnings, and summaries;
 echo - explain that quick runs are not final report-grade evidence.
+echo - automatically generate/open Phase 2 comparison reports after training.
 echo.
 
 netstat -ano | findstr /R /C:":%PORT% .*LISTENING" >nul 2>nul
@@ -173,35 +175,30 @@ pause
 goto MENU
 
 :RUN_TRAIN
-set "RUN_MODE=%~1"
+set "TRAIN_PROFILE=%~1"
 set "TRAIN_MODELS=%~2"
-set "XGB_DEVICE=%~3"
-set "EXPERIMENT_SLUG=%~4"
-set "TRAIN_LABEL=%~5"
+set "EXPERIMENT_SLUG=%~3"
+set "TRAIN_LABEL=%~4"
 cls
 color 0A
 echo ================================================================
 echo %TRAIN_LABEL%
 echo ================================================================
 echo Command:
-echo "%PYTHON_EXE%" "src\models\train_model_advanced.py" --run-mode %RUN_MODE% --experiment-slug %EXPERIMENT_SLUG% --run-note "%TRAIN_LABEL% started from Desktop launcher" --models %TRAIN_MODELS% --xgb-device %XGB_DEVICE%
+echo "%PYTHON_EXE%" "src\models\train_model_advanced.py" --train-profile %TRAIN_PROFILE% --models %TRAIN_MODELS% --experiment-slug %EXPERIMENT_SLUG% --run-note "%TRAIN_LABEL% started from Desktop launcher"
 echo.
 echo Notes:
 echo - QUICK is exploration/demo only and is not final report evidence.
 echo - FULL is a report-grade candidate only when the audit trail is complete.
 echo - Split is group-aware and no same group_id is allowed in both train and holdout test.
 echo - SMOTE/preprocessing stay inside the pipeline to reduce leakage risk.
-echo - RF and SVM use CPU. The --xgb-device option affects XGBoost only.
+echo - GPU profiles affect XGBoost only. RF, SVM, preprocessing, and file loading use CPU.
+echo - After successful training this launcher generates the Phase 2 comparison report.
 echo.
 choice /C YN /M "Start this training now"
 if errorlevel 2 exit /b 0
 echo.
-if exist "tools\inventory_large_artifacts.py" (
-    echo Refreshing large artifact catalog before training...
-    "%PYTHON_EXE%" "tools\inventory_large_artifacts.py" --root "%PROJECT_DIR%"
-    echo.
-)
-"%PYTHON_EXE%" "src\models\train_model_advanced.py" --run-mode %RUN_MODE% --experiment-slug %EXPERIMENT_SLUG% --run-note "%TRAIN_LABEL% started from Desktop launcher" --models %TRAIN_MODELS% --xgb-device %XGB_DEVICE%
+"%PYTHON_EXE%" "src\models\train_model_advanced.py" --train-profile %TRAIN_PROFILE% --models %TRAIN_MODELS% --experiment-slug %EXPERIMENT_SLUG% --run-note "%TRAIN_LABEL% started from Desktop launcher"
 set "TRAIN_EXIT=%ERRORLEVEL%"
 echo.
 if not "%TRAIN_EXIT%"=="0" (
@@ -210,6 +207,9 @@ if not "%TRAIN_EXIT%"=="0" (
 ) else (
     color 0A
     echo [OK] Training finished.
+    echo.
+    echo Generating Phase 2 train profile comparison report...
+    "%PYTHON_EXE%" "src\evaluation\compare_train_profiles.py"
     if exist "tools\export_run_history_report.py" (
         echo.
         echo Exporting run history report...
@@ -295,15 +295,19 @@ echo ================================================================
 echo [1] Web dashboard
 echo     Local browser UI for demo and audit review. It runs at 127.0.0.1,
 echo     so it does not require internet.
+echo     Recommended for teacher/demo presentation because it is visual and
+echo     shows run history, explanations, and Phase 2 reports.
 echo.
 echo [3] / [4] QUICK training
-echo     Runs RF and XGBoost only: --run-mode quick --models rf,xgb.
+echo     Runs RF and XGBoost only with explicit profiles:
+echo     quick_cpu or quick_gpu, --models rf,xgb.
 echo     Use it for fast checks, comparison, and live demo. Do not present
 
 echo     quick metrics as final report-grade evidence.
 echo.
 echo [5] / [6] FULL training
-echo     Runs RF, SVM, and XGBoost: --run-mode full --models rf,svm,xgb.
+echo     Runs RF, SVM, and XGBoost with explicit profiles:
+echo     full_cpu or full_gpu, --models rf,svm,xgb.
 echo     Use it when you need a report-grade candidate. It still needs
 
 echo     complete metadata, clean warnings, and audit trail review.
@@ -313,10 +317,15 @@ echo     Writes reports\run_history_report.md from metadata/run history only.
 echo     It does not read raw CSV data and includes non-report-grade warnings.
 echo.
 echo GPU notes
-echo     --xgb-device cuda lets XGBoost use the NVIDIA GPU.
+echo     GPU train profiles let XGBoost use the NVIDIA GPU.
 echo     Random Forest, SVM, preprocessing, SMOTE, plots, and file loading
 
 echo     still run on CPU. CPU and GPU work by pipeline stage, not all at once.
+echo.
+echo Phase 2 report
+echo     After successful terminal training, this launcher runs:
+echo     python src/evaluation/compare_train_profiles.py
+echo     The report compares quick_cpu, quick_gpu, full_cpu, and full_gpu.
 echo.
 echo Leakage notes
 echo     The pipeline has guardrails: feature whitelist, group-aware split,
