@@ -8,6 +8,9 @@ from pathlib import Path
 import sys
 from typing import Any, Iterable
 
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
 from src.utils.run_history import (
     EvaluationProtocol,
     canonical_evaluation_protocol,
