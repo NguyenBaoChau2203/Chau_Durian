@@ -2,6 +2,7 @@
 
 import csv
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -19,6 +20,7 @@ from src.evaluation.compare_train_profiles import (
     select_per_profile,
 )
 from src.utils.run_history import INDEX_COLUMNS, canonical_evaluation_protocol
+from tools import local_demo_app
 
 
 def row(run_id, profile="quick_cpu", ts="2026-01-01T00:00:00", f1="0.8", runtime="10", **overrides):
@@ -169,6 +171,21 @@ def test_output_path_resolver_non_overwrite(tmp_path):
     assert resolve_output_path(cli_output=None, today="2026-05-20", project_root=tmp_path).name.endswith("_2.md")
     custom = resolve_output_path(cli_output="custom/out.md", today="2026-05-20", project_root=tmp_path)
     assert custom == tmp_path / "custom" / "out.md"
+
+def test_latest_phase2_report_path_selects_newest_suffixed_report(tmp_path, monkeypatch):
+    report_dir = tmp_path / "reports" / "experiment_logs"
+    report_dir.mkdir(parents=True)
+    base = report_dir / "2026-05-20_train_profile_comparison.md"
+    suffixed = report_dir / "2026-05-20_train_profile_comparison_2.md"
+    ignored = report_dir / "2026-05-20_other.md"
+    base.write_text("base", encoding="utf-8")
+    suffixed.write_text("new", encoding="utf-8")
+    ignored.write_text("ignored", encoding="utf-8")
+    os.utime(base, (1_000_000, 1_000_000))
+    os.utime(suffixed, (1_000_100, 1_000_100))
+    os.utime(ignored, (1_000_200, 1_000_200))
+    monkeypatch.setattr(local_demo_app, "PROJECT_ROOT", tmp_path)
+    assert local_demo_app.latest_phase2_report_path() == suffixed
 
 
 def write_index(root: Path, rows: list[dict[str, str]]):

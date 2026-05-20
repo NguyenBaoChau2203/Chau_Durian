@@ -224,7 +224,7 @@ exit /b %TRAIN_EXIT%
 cls
 color 0A
 echo ================================================================
-echo EXPORT RUN HISTORY REPORT
+echo EXPORT RUN HISTORY AND PHASE 2 REPORTS
 echo ================================================================
 if not exist "tools\export_run_history_report.py" (
     color 0C
@@ -240,6 +240,17 @@ if errorlevel 1 (
     color 0A
     echo [OK] Report exported to reports\run_history_report.md
     if exist "reports\run_history_report.md" start "" "reports\run_history_report.md"
+    echo.
+    echo Generating Phase 2 train profile comparison report...
+    "%PYTHON_EXE%" "src\evaluation\compare_train_profiles.py"
+    if errorlevel 1 (
+        color 0E
+        echo [WARN] Phase 2 comparison report failed.
+    ) else (
+        color 0A
+        echo [OK] Phase 2 comparison report generated under reports\experiment_logs.
+        if exist "reports\experiment_logs" start "" "reports\experiment_logs"
+    )
 )
 echo.
 pause
@@ -251,11 +262,16 @@ color 0B
 echo ================================================================
 echo OPEN JOURNAL AND OUTPUTS
 echo ================================================================
-if exist ".ai-context\journal\2026-05-11.md" (
-    echo Opening journal: .ai-context\journal\2026-05-11.md
-    start "" ".ai-context\journal\2026-05-11.md"
+if exist ".ai-context\journal" (
+    echo Opening journal folder: .ai-context\journal
+    start "" ".ai-context\journal"
 ) else (
-    echo Journal file not found: .ai-context\journal\2026-05-11.md
+    echo Journal folder not found: .ai-context\journal
+)
+
+if exist "reports\experiment_logs" (
+    echo Opening reports\experiment_logs
+    start "" "reports\experiment_logs"
 )
 
 if exist "reports\run_history_report.md" (

@@ -1360,8 +1360,15 @@ def latest_phase2_report_path() -> Path | None:
     report_dir = PROJECT_ROOT / "reports" / "experiment_logs"
     if not report_dir.exists():
         return None
+    candidates = [
+        path
+        for path in report_dir.glob("*_train_profile_comparison*.md")
+        if path.is_file()
+        and path.suffix == ".md"
+        and "_train_profile_comparison" in path.name
+    ]
     candidates = sorted(
-        report_dir.glob("*_train_profile_comparison.md"),
+        candidates,
         key=lambda path: path.stat().st_mtime,
         reverse=True,
     )
