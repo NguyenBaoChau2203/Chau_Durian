@@ -1,0 +1,148 @@
+# Train Profile Comparison Report
+
+- Generated: 2026-05-20T23:12:58
+- Output: D:/NguyenBaoChau_DurianSoundAI/reports/experiment_logs/2026-05-20_train_profile_comparison_2.md
+- Profiles in scope: quick_cpu, quick_gpu, full_cpu, full_gpu
+- Source/read-only: Reads Phase 1 run history via load_run_history; writes only this Markdown report.
+
+## Summary
+- Runs in scope: 8
+- Profiles with data: full_cpu, full_gpu, quick_cpu, quick_gpu
+- Anomaly warnings: 9
+
+## Latest Run Per Profile
+| run_id | timestamp | train_profile | speed_mode | device_mode | selected_models | xgb_device | git_commit | dataset_signature | split_protocol | best_model | holdout_accuracy | holdout_f1_macro | cv_f1_macro_mean | runtime_seconds | report_grade | warnings | notes | summary_path |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 20260520T230903_quick_2903bab_web-quick_cpu | 2026-05-20T23:12:58 | quick_cpu | quick | cpu | rf,xgb | cpu | 2903bab | processed-durian-features-v3-all-columns:50dd2ce06137 | group-aware-holdout-and-group-kfold-cv | XGBoost + SMOTE | 87.5 | 87.56 | 87.63 | 234.95 | False | - | Started from local web demo: Train nhanh CPU | experiments/run_history/summaries/20260520T230903_quick_2903bab_web-quick_cpu-summary.md |
+| 20260512T015622_quick_3a4034e_web-quick-cuda | 2026-05-12T01:59:16 | quick_gpu | quick | gpu | - | cuda | 3a4034e | processed-durian-features-v3-all-columns:50dd2ce06137 | - | XGBoost + SMOTE | 87.61 | 87.67 | - | 173.84 | False | - | Started from local web demo: Train nhanh GPU | experiments/run_history/summaries/20260512T015622_quick_3a4034e_web-quick-cuda-summary.md |
+| 20260511T183723_full_c730511_smoke-full | 2026-05-11T18:37:31 | full_cpu | full | cpu | - | cpu | c730511 | processed-durian-features-v3-all-columns:50dd2ce06137 | - | Random Forest + SMOTE | 62.85 | 53.21 | - | 8.06 | False | - | Smoke test full run-history validation | experiments/run_history/summaries/20260511T183723_full_c730511_smoke-full-summary.md |
+| 20260512T012012_full_3a4034e_web-full-cuda | 2026-05-12T01:45:08 | full_gpu | full | gpu | - | cuda | 3a4034e | processed-durian-features-v3-all-columns:50dd2ce06137 | - | XGBoost + SMOTE | 87.61 | 87.67 | - | 1496.51 | True | - | Started from local web demo: Train full GPU | experiments/run_history/summaries/20260512T012012_full_3a4034e_web-full-cuda-summary.md |
+
+## Best Run Per Profile
+| run_id | timestamp | train_profile | speed_mode | device_mode | selected_models | xgb_device | git_commit | dataset_signature | split_protocol | best_model | holdout_accuracy | holdout_f1_macro | cv_f1_macro_mean | runtime_seconds | report_grade | warnings | notes | summary_path |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 20260520T230903_quick_2903bab_web-quick_cpu | 2026-05-20T23:12:58 | quick_cpu | quick | cpu | rf,xgb | cpu | 2903bab | processed-durian-features-v3-all-columns:50dd2ce06137 | group-aware-holdout-and-group-kfold-cv | XGBoost + SMOTE | 87.5 | 87.56 | 87.63 | 234.95 | False | - | Started from local web demo: Train nhanh CPU | experiments/run_history/summaries/20260520T230903_quick_2903bab_web-quick_cpu-summary.md |
+| 20260512T015622_quick_3a4034e_web-quick-cuda | 2026-05-12T01:59:16 | quick_gpu | quick | gpu | - | cuda | 3a4034e | processed-durian-features-v3-all-columns:50dd2ce06137 | - | XGBoost + SMOTE | 87.61 | 87.67 | - | 173.84 | False | - | Started from local web demo: Train nhanh GPU | experiments/run_history/summaries/20260512T015622_quick_3a4034e_web-quick-cuda-summary.md |
+| 20260511T183723_full_c730511_smoke-full | 2026-05-11T18:37:31 | full_cpu | full | cpu | - | cpu | c730511 | processed-durian-features-v3-all-columns:50dd2ce06137 | - | Random Forest + SMOTE | 62.85 | 53.21 | - | 8.06 | False | - | Smoke test full run-history validation | experiments/run_history/summaries/20260511T183723_full_c730511_smoke-full-summary.md |
+| 20260512T012012_full_3a4034e_web-full-cuda | 2026-05-12T01:45:08 | full_gpu | full | gpu | - | cuda | 3a4034e | processed-durian-features-v3-all-columns:50dd2ce06137 | - | XGBoost + SMOTE | 87.61 | 87.67 | - | 1496.51 | True | - | Started from local web demo: Train full GPU | experiments/run_history/summaries/20260512T012012_full_3a4034e_web-full-cuda-summary.md |
+
+## Fastest Run Per Profile
+| run_id | timestamp | train_profile | speed_mode | device_mode | selected_models | xgb_device | git_commit | dataset_signature | split_protocol | best_model | holdout_accuracy | holdout_f1_macro | cv_f1_macro_mean | runtime_seconds | report_grade | warnings | notes | summary_path |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 20260511T183701_quick_c730511_smoke-quick | 2026-05-11T18:37:08 | quick_cpu | quick | cpu | - | cpu | c730511 | processed-durian-features-v3-all-columns:50dd2ce06137 | - | Random Forest + SMOTE | 62.85 | 53.21 | - | 6.77 | False | - | Smoke test quick run-history validation | experiments/run_history/summaries/20260511T183701_quick_c730511_smoke-quick-summary.md |
+| 20260512T015622_quick_3a4034e_web-quick-cuda | 2026-05-12T01:59:16 | quick_gpu | quick | gpu | - | cuda | 3a4034e | processed-durian-features-v3-all-columns:50dd2ce06137 | - | XGBoost + SMOTE | 87.61 | 87.67 | - | 173.84 | False | - | Started from local web demo: Train nhanh GPU | experiments/run_history/summaries/20260512T015622_quick_3a4034e_web-quick-cuda-summary.md |
+| 20260511T183723_full_c730511_smoke-full | 2026-05-11T18:37:31 | full_cpu | full | cpu | - | cpu | c730511 | processed-durian-features-v3-all-columns:50dd2ce06137 | - | Random Forest + SMOTE | 62.85 | 53.21 | - | 8.06 | False | - | Smoke test full run-history validation | experiments/run_history/summaries/20260511T183723_full_c730511_smoke-full-summary.md |
+| 20260512T012012_full_3a4034e_web-full-cuda | 2026-05-12T01:45:08 | full_gpu | full | gpu | - | cuda | 3a4034e | processed-durian-features-v3-all-columns:50dd2ce06137 | - | XGBoost + SMOTE | 87.61 | 87.67 | - | 1496.51 | True | - | Started from local web demo: Train full GPU | experiments/run_history/summaries/20260512T012012_full_3a4034e_web-full-cuda-summary.md |
+
+## Runtime Comparison
+### Pair A: quick_cpu vs quick_gpu
+- [incomparable] Compare fast CPU vs fast GPU. Reason: different split_protocol. Not a confirmed improvement.
+| run_id | timestamp | train_profile | speed_mode | device_mode | selected_models | xgb_device | git_commit | dataset_signature | split_protocol | best_model | holdout_accuracy | holdout_f1_macro | cv_f1_macro_mean | runtime_seconds | report_grade | warnings | notes | summary_path |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 20260520T230903_quick_2903bab_web-quick_cpu | 2026-05-20T23:12:58 | quick_cpu | quick | cpu | rf,xgb | cpu | 2903bab | processed-durian-features-v3-all-columns:50dd2ce06137 | group-aware-holdout-and-group-kfold-cv | XGBoost + SMOTE | 87.5 | 87.56 | 87.63 | 234.95 | False | - | Started from local web demo: Train nhanh CPU | experiments/run_history/summaries/20260520T230903_quick_2903bab_web-quick_cpu-summary.md |
+| 20260512T015622_quick_3a4034e_web-quick-cuda | 2026-05-12T01:59:16 | quick_gpu | quick | gpu | - | cuda | 3a4034e | processed-durian-features-v3-all-columns:50dd2ce06137 | - | XGBoost + SMOTE | 87.61 | 87.67 | - | 173.84 | False | - | Started from local web demo: Train nhanh GPU | experiments/run_history/summaries/20260512T015622_quick_3a4034e_web-quick-cuda-summary.md |
+### Pair B: full_cpu vs full_gpu
+- [contextual] Compare full CPU vs full GPU. runtime_seconds delta +1488.45s. Not a confirmed improvement.
+| run_id | timestamp | train_profile | speed_mode | device_mode | selected_models | xgb_device | git_commit | dataset_signature | split_protocol | best_model | holdout_accuracy | holdout_f1_macro | cv_f1_macro_mean | runtime_seconds | report_grade | warnings | notes | summary_path |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 20260511T183723_full_c730511_smoke-full | 2026-05-11T18:37:31 | full_cpu | full | cpu | - | cpu | c730511 | processed-durian-features-v3-all-columns:50dd2ce06137 | - | Random Forest + SMOTE | 62.85 | 53.21 | - | 8.06 | False | - | Smoke test full run-history validation | experiments/run_history/summaries/20260511T183723_full_c730511_smoke-full-summary.md |
+| 20260512T012012_full_3a4034e_web-full-cuda | 2026-05-12T01:45:08 | full_gpu | full | gpu | - | cuda | 3a4034e | processed-durian-features-v3-all-columns:50dd2ce06137 | - | XGBoost + SMOTE | 87.61 | 87.67 | - | 1496.51 | True | - | Started from local web demo: Train full GPU | experiments/run_history/summaries/20260512T012012_full_3a4034e_web-full-cuda-summary.md |
+### Pair C: quick_gpu vs full_gpu
+- [contextual] Check whether quick GPU is consistent with full GPU. runtime_seconds delta +1322.67s. Not a confirmed improvement.
+| run_id | timestamp | train_profile | speed_mode | device_mode | selected_models | xgb_device | git_commit | dataset_signature | split_protocol | best_model | holdout_accuracy | holdout_f1_macro | cv_f1_macro_mean | runtime_seconds | report_grade | warnings | notes | summary_path |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 20260512T015622_quick_3a4034e_web-quick-cuda | 2026-05-12T01:59:16 | quick_gpu | quick | gpu | - | cuda | 3a4034e | processed-durian-features-v3-all-columns:50dd2ce06137 | - | XGBoost + SMOTE | 87.61 | 87.67 | - | 173.84 | False | - | Started from local web demo: Train nhanh GPU | experiments/run_history/summaries/20260512T015622_quick_3a4034e_web-quick-cuda-summary.md |
+| 20260512T012012_full_3a4034e_web-full-cuda | 2026-05-12T01:45:08 | full_gpu | full | gpu | - | cuda | 3a4034e | processed-durian-features-v3-all-columns:50dd2ce06137 | - | XGBoost + SMOTE | 87.61 | 87.67 | - | 1496.51 | True | - | Started from local web demo: Train full GPU | experiments/run_history/summaries/20260512T012012_full_3a4034e_web-full-cuda-summary.md |
+### Pair D: quick_cpu vs full_cpu
+- [incomparable] Check whether quick CPU is consistent with full CPU. Reason: different split_protocol. Not a confirmed improvement.
+| run_id | timestamp | train_profile | speed_mode | device_mode | selected_models | xgb_device | git_commit | dataset_signature | split_protocol | best_model | holdout_accuracy | holdout_f1_macro | cv_f1_macro_mean | runtime_seconds | report_grade | warnings | notes | summary_path |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 20260520T230903_quick_2903bab_web-quick_cpu | 2026-05-20T23:12:58 | quick_cpu | quick | cpu | rf,xgb | cpu | 2903bab | processed-durian-features-v3-all-columns:50dd2ce06137 | group-aware-holdout-and-group-kfold-cv | XGBoost + SMOTE | 87.5 | 87.56 | 87.63 | 234.95 | False | - | Started from local web demo: Train nhanh CPU | experiments/run_history/summaries/20260520T230903_quick_2903bab_web-quick_cpu-summary.md |
+| 20260511T183723_full_c730511_smoke-full | 2026-05-11T18:37:31 | full_cpu | full | cpu | - | cpu | c730511 | processed-durian-features-v3-all-columns:50dd2ce06137 | - | Random Forest + SMOTE | 62.85 | 53.21 | - | 8.06 | False | - | Smoke test full run-history validation | experiments/run_history/summaries/20260511T183723_full_c730511_smoke-full-summary.md |
+
+## Metric Comparison
+### Pair A: quick_cpu vs quick_gpu
+- [incomparable] Compare fast CPU vs fast GPU. Reason: different split_protocol. Not a confirmed improvement.
+| run_id | timestamp | train_profile | speed_mode | device_mode | selected_models | xgb_device | git_commit | dataset_signature | split_protocol | best_model | holdout_accuracy | holdout_f1_macro | cv_f1_macro_mean | runtime_seconds | report_grade | warnings | notes | summary_path |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 20260520T230903_quick_2903bab_web-quick_cpu | 2026-05-20T23:12:58 | quick_cpu | quick | cpu | rf,xgb | cpu | 2903bab | processed-durian-features-v3-all-columns:50dd2ce06137 | group-aware-holdout-and-group-kfold-cv | XGBoost + SMOTE | 87.5 | 87.56 | 87.63 | 234.95 | False | - | Started from local web demo: Train nhanh CPU | experiments/run_history/summaries/20260520T230903_quick_2903bab_web-quick_cpu-summary.md |
+| 20260512T015622_quick_3a4034e_web-quick-cuda | 2026-05-12T01:59:16 | quick_gpu | quick | gpu | - | cuda | 3a4034e | processed-durian-features-v3-all-columns:50dd2ce06137 | - | XGBoost + SMOTE | 87.61 | 87.67 | - | 173.84 | False | - | Started from local web demo: Train nhanh GPU | experiments/run_history/summaries/20260512T015622_quick_3a4034e_web-quick-cuda-summary.md |
+### Pair B: full_cpu vs full_gpu
+- [contextual] Compare full CPU vs full GPU. holdout_f1_macro delta +34.46. Not a confirmed improvement.
+| run_id | timestamp | train_profile | speed_mode | device_mode | selected_models | xgb_device | git_commit | dataset_signature | split_protocol | best_model | holdout_accuracy | holdout_f1_macro | cv_f1_macro_mean | runtime_seconds | report_grade | warnings | notes | summary_path |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 20260511T183723_full_c730511_smoke-full | 2026-05-11T18:37:31 | full_cpu | full | cpu | - | cpu | c730511 | processed-durian-features-v3-all-columns:50dd2ce06137 | - | Random Forest + SMOTE | 62.85 | 53.21 | - | 8.06 | False | - | Smoke test full run-history validation | experiments/run_history/summaries/20260511T183723_full_c730511_smoke-full-summary.md |
+| 20260512T012012_full_3a4034e_web-full-cuda | 2026-05-12T01:45:08 | full_gpu | full | gpu | - | cuda | 3a4034e | processed-durian-features-v3-all-columns:50dd2ce06137 | - | XGBoost + SMOTE | 87.61 | 87.67 | - | 1496.51 | True | - | Started from local web demo: Train full GPU | experiments/run_history/summaries/20260512T012012_full_3a4034e_web-full-cuda-summary.md |
+### Pair C: quick_gpu vs full_gpu
+- [contextual] Check whether quick GPU is consistent with full GPU. holdout_f1_macro delta +0. Not a confirmed improvement.
+| run_id | timestamp | train_profile | speed_mode | device_mode | selected_models | xgb_device | git_commit | dataset_signature | split_protocol | best_model | holdout_accuracy | holdout_f1_macro | cv_f1_macro_mean | runtime_seconds | report_grade | warnings | notes | summary_path |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 20260512T015622_quick_3a4034e_web-quick-cuda | 2026-05-12T01:59:16 | quick_gpu | quick | gpu | - | cuda | 3a4034e | processed-durian-features-v3-all-columns:50dd2ce06137 | - | XGBoost + SMOTE | 87.61 | 87.67 | - | 173.84 | False | - | Started from local web demo: Train nhanh GPU | experiments/run_history/summaries/20260512T015622_quick_3a4034e_web-quick-cuda-summary.md |
+| 20260512T012012_full_3a4034e_web-full-cuda | 2026-05-12T01:45:08 | full_gpu | full | gpu | - | cuda | 3a4034e | processed-durian-features-v3-all-columns:50dd2ce06137 | - | XGBoost + SMOTE | 87.61 | 87.67 | - | 1496.51 | True | - | Started from local web demo: Train full GPU | experiments/run_history/summaries/20260512T012012_full_3a4034e_web-full-cuda-summary.md |
+### Pair D: quick_cpu vs full_cpu
+- [incomparable] Check whether quick CPU is consistent with full CPU. Reason: different split_protocol. Not a confirmed improvement.
+| run_id | timestamp | train_profile | speed_mode | device_mode | selected_models | xgb_device | git_commit | dataset_signature | split_protocol | best_model | holdout_accuracy | holdout_f1_macro | cv_f1_macro_mean | runtime_seconds | report_grade | warnings | notes | summary_path |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 20260520T230903_quick_2903bab_web-quick_cpu | 2026-05-20T23:12:58 | quick_cpu | quick | cpu | rf,xgb | cpu | 2903bab | processed-durian-features-v3-all-columns:50dd2ce06137 | group-aware-holdout-and-group-kfold-cv | XGBoost + SMOTE | 87.5 | 87.56 | 87.63 | 234.95 | False | - | Started from local web demo: Train nhanh CPU | experiments/run_history/summaries/20260520T230903_quick_2903bab_web-quick_cpu-summary.md |
+| 20260511T183723_full_c730511_smoke-full | 2026-05-11T18:37:31 | full_cpu | full | cpu | - | cpu | c730511 | processed-durian-features-v3-all-columns:50dd2ce06137 | - | Random Forest + SMOTE | 62.85 | 53.21 | - | 8.06 | False | - | Smoke test full run-history validation | experiments/run_history/summaries/20260511T183723_full_c730511_smoke-full-summary.md |
+
+## Strict Comparisons
+### quick_cpu
+-
+### quick_gpu
+-
+### full_cpu
+-
+### full_gpu
+-
+No data available.
+
+## Contextual Cross-Profile Comparisons
+### Pair A: quick_cpu vs quick_gpu
+- [incomparable] Compare fast CPU vs fast GPU. Reason: different split_protocol. Not a confirmed improvement.
+| run_id | timestamp | train_profile | speed_mode | device_mode | selected_models | xgb_device | git_commit | dataset_signature | split_protocol | best_model | holdout_accuracy | holdout_f1_macro | cv_f1_macro_mean | runtime_seconds | report_grade | warnings | notes | summary_path |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 20260520T230903_quick_2903bab_web-quick_cpu | 2026-05-20T23:12:58 | quick_cpu | quick | cpu | rf,xgb | cpu | 2903bab | processed-durian-features-v3-all-columns:50dd2ce06137 | group-aware-holdout-and-group-kfold-cv | XGBoost + SMOTE | 87.5 | 87.56 | 87.63 | 234.95 | False | - | Started from local web demo: Train nhanh CPU | experiments/run_history/summaries/20260520T230903_quick_2903bab_web-quick_cpu-summary.md |
+| 20260512T015622_quick_3a4034e_web-quick-cuda | 2026-05-12T01:59:16 | quick_gpu | quick | gpu | - | cuda | 3a4034e | processed-durian-features-v3-all-columns:50dd2ce06137 | - | XGBoost + SMOTE | 87.61 | 87.67 | - | 173.84 | False | - | Started from local web demo: Train nhanh GPU | experiments/run_history/summaries/20260512T015622_quick_3a4034e_web-quick-cuda-summary.md |
+### Pair B: full_cpu vs full_gpu
+- [contextual] Compare full CPU vs full GPU. holdout_f1_macro delta +34.46; runtime_seconds delta +1488.45s. Not a confirmed improvement.
+| run_id | timestamp | train_profile | speed_mode | device_mode | selected_models | xgb_device | git_commit | dataset_signature | split_protocol | best_model | holdout_accuracy | holdout_f1_macro | cv_f1_macro_mean | runtime_seconds | report_grade | warnings | notes | summary_path |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 20260511T183723_full_c730511_smoke-full | 2026-05-11T18:37:31 | full_cpu | full | cpu | - | cpu | c730511 | processed-durian-features-v3-all-columns:50dd2ce06137 | - | Random Forest + SMOTE | 62.85 | 53.21 | - | 8.06 | False | - | Smoke test full run-history validation | experiments/run_history/summaries/20260511T183723_full_c730511_smoke-full-summary.md |
+| 20260512T012012_full_3a4034e_web-full-cuda | 2026-05-12T01:45:08 | full_gpu | full | gpu | - | cuda | 3a4034e | processed-durian-features-v3-all-columns:50dd2ce06137 | - | XGBoost + SMOTE | 87.61 | 87.67 | - | 1496.51 | True | - | Started from local web demo: Train full GPU | experiments/run_history/summaries/20260512T012012_full_3a4034e_web-full-cuda-summary.md |
+### Pair C: quick_gpu vs full_gpu
+- [contextual] Check whether quick GPU is consistent with full GPU. holdout_f1_macro delta +0; runtime_seconds delta +1322.67s. Not a confirmed improvement.
+| run_id | timestamp | train_profile | speed_mode | device_mode | selected_models | xgb_device | git_commit | dataset_signature | split_protocol | best_model | holdout_accuracy | holdout_f1_macro | cv_f1_macro_mean | runtime_seconds | report_grade | warnings | notes | summary_path |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 20260512T015622_quick_3a4034e_web-quick-cuda | 2026-05-12T01:59:16 | quick_gpu | quick | gpu | - | cuda | 3a4034e | processed-durian-features-v3-all-columns:50dd2ce06137 | - | XGBoost + SMOTE | 87.61 | 87.67 | - | 173.84 | False | - | Started from local web demo: Train nhanh GPU | experiments/run_history/summaries/20260512T015622_quick_3a4034e_web-quick-cuda-summary.md |
+| 20260512T012012_full_3a4034e_web-full-cuda | 2026-05-12T01:45:08 | full_gpu | full | gpu | - | cuda | 3a4034e | processed-durian-features-v3-all-columns:50dd2ce06137 | - | XGBoost + SMOTE | 87.61 | 87.67 | - | 1496.51 | True | - | Started from local web demo: Train full GPU | experiments/run_history/summaries/20260512T012012_full_3a4034e_web-full-cuda-summary.md |
+### Pair D: quick_cpu vs full_cpu
+- [incomparable] Check whether quick CPU is consistent with full CPU. Reason: different split_protocol. Not a confirmed improvement.
+| run_id | timestamp | train_profile | speed_mode | device_mode | selected_models | xgb_device | git_commit | dataset_signature | split_protocol | best_model | holdout_accuracy | holdout_f1_macro | cv_f1_macro_mean | runtime_seconds | report_grade | warnings | notes | summary_path |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 20260520T230903_quick_2903bab_web-quick_cpu | 2026-05-20T23:12:58 | quick_cpu | quick | cpu | rf,xgb | cpu | 2903bab | processed-durian-features-v3-all-columns:50dd2ce06137 | group-aware-holdout-and-group-kfold-cv | XGBoost + SMOTE | 87.5 | 87.56 | 87.63 | 234.95 | False | - | Started from local web demo: Train nhanh CPU | experiments/run_history/summaries/20260520T230903_quick_2903bab_web-quick_cpu-summary.md |
+| 20260511T183723_full_c730511_smoke-full | 2026-05-11T18:37:31 | full_cpu | full | cpu | - | cpu | c730511 | processed-durian-features-v3-all-columns:50dd2ce06137 | - | Random Forest + SMOTE | 62.85 | 53.21 | - | 8.06 | False | - | Smoke test full run-history validation | experiments/run_history/summaries/20260511T183723_full_c730511_smoke-full-summary.md |
+
+## Anomaly Warnings
+- `missing_split_protocol`: 20260512T020016_quick_3a4034e_web-quick-cpu: missing split_protocol.
+- `missing_split_protocol`: 20260512T015622_quick_3a4034e_web-quick-cuda: missing split_protocol.
+- `missing_split_protocol`: 20260512T012012_full_3a4034e_web-full-cuda: missing split_protocol.
+- `missing_split_protocol`: 20260511T192113_quick_be1cba0_web-quick-cuda: missing split_protocol.
+- `missing_split_protocol`: 20260511T191014_quick_be1cba0_web-quick-cuda: missing split_protocol.
+- `missing_split_protocol`: 20260511T183723_full_c730511_smoke-full: missing split_protocol.
+- `missing_split_protocol`: 20260511T183701_quick_c730511_smoke-quick: missing split_protocol.
+- `gpu_slower_than_cpu`: CPU profile full_cpu run_id 20260511T183723_full_c730511_smoke-full runtime 8.06s; GPU profile full_gpu run_id 20260512T012012_full_3a4034e_web-full-cuda runtime 1496.51s; runtime delta +1488.45s.
+- `quick_beats_full_f1`: Quick profile quick_cpu run_id 20260520T230903_quick_2903bab_web-quick_cpu holdout_f1_macro 87.56; full profile full_cpu run_id 20260511T183723_full_c730511_smoke-full holdout_f1_macro 53.21; macro-F1 delta +34.35; quick split may be overfitting.
+
+## Report-Grade Candidates
+| run_id | timestamp | train_profile | speed_mode | device_mode | selected_models | xgb_device | git_commit | dataset_signature | split_protocol | best_model | holdout_accuracy | holdout_f1_macro | cv_f1_macro_mean | runtime_seconds | report_grade | warnings | notes | summary_path |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 20260512T012012_full_3a4034e_web-full-cuda | 2026-05-12T01:45:08 | full_gpu | full | gpu | - | cuda | 3a4034e | processed-durian-features-v3-all-columns:50dd2ce06137 | - | XGBoost + SMOTE | 87.61 | 87.67 | - | 1496.51 | True | - | Started from local web demo: Train full GPU | experiments/run_history/summaries/20260512T012012_full_3a4034e_web-full-cuda-summary.md |
+
+## Notes for Academic Report
+- Treat strict comparisons as the only confirmed like-for-like evidence.
+- Treat contextual comparisons as descriptive checks only, not confirmed claims.
+- Investigate anomalies before quoting metrics in the academic report.
+
+## Next Recommended Experiments
+- Repeat report-grade candidates to confirm stability.
