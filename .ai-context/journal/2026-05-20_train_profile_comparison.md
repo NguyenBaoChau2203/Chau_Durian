@@ -66,3 +66,31 @@ Run targeted Phase 2 tests, then run Phase 1 + Phase 2 targeted tests together.
 ## Test results final rerun
 - After restoring existing `src/evaluation/__init__.py` exports, Phase 2 targeted tests passed again: 17 passed in 4.92s.
 - Final Phase 1 + Phase 2 targeted command with `-s` and workspace basetemp passed: 64 passed in 2.49s.
+
+## 2026-05-20 Phase 2 polish review
+
+## Review findings
+- Phase 2 review found Runtime/Metric comparison section mismatch: both sections were rendering selected fastest/best runs instead of Pair A/B/C/D comparison entries.
+- Phase 2 review found anomaly message detail gaps: several warnings did not include required run identifiers and deltas.
+
+## Files changed
+- src/evaluation/compare_train_profiles.py
+- tests/test_compare_train_profiles.py
+- tests/test_profile_anomaly_detection.py
+- .ai-context/journal/2026-05-20_train_profile_comparison.md
+
+## Tests run
+Pending verification after polish changes.
+
+## Final result
+Pending verification.
+
+## 2026-05-20 Phase 2 polish verification
+
+## Tests run
+- `C:\Users\chau1\AppData\Local\Python\bin\python.exe -m pytest tests/test_compare_train_profiles.py tests/test_profile_anomaly_detection.py -q --basetemp D:\NguyenBaoChau_DurianSoundAI\.pytest-tmp` -> 19 passed in 2.30s.
+- `C:\Users\chau1\AppData\Local\Python\bin\python.exe -m pytest tests/test_train_profiles.py tests/test_run_history_profiles.py tests/test_compare_train_profiles.py tests/test_profile_anomaly_detection.py -q -s --basetemp D:\NguyenBaoChau_DurianSoundAI\.pytest-tmp` -> 66 passed in 2.69s.
+
+## Final result
+- Runtime Comparison and Metric Comparison now render Pair A/B/C/D entries using full 19-column run rows when both sides exist.
+- Anomaly warnings now include required run IDs and deltas for metric, accuracy/F1, runtime, GPU-vs-CPU, and quick-vs-full checks.

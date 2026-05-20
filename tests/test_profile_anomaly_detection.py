@@ -47,25 +47,49 @@ def row(run_id, profile="quick_cpu", ts="2026-01-01T00:00:00", f1="0.8", acc="0.
     return base
 
 
-def codes(records, include_unknown=False):
+def warnings_for(records, include_unknown=False):
     grouped = group_by_profile(records)
     profiles = ["quick_cpu", "quick_gpu", "full_cpu", "full_gpu"] + (["unknown"] if include_unknown else [])
     selections = {p: select_per_profile(p, grouped.get(p, []), latest_only=False) for p in profiles}
-    return [warning.code for warning in detect_anomalies(records, grouped, selections, include_unknown=include_unknown)]
+    return detect_anomalies(records, grouped, selections, include_unknown=include_unknown)
+
+
+def codes(records, include_unknown=False):
+    return [warning.code for warning in warnings_for(records, include_unknown=include_unknown)]
+
+
+def message_for(records, code, include_unknown=False):
+    for warning in warnings_for(records, include_unknown=include_unknown):
+        if warning.code == code:
+            return warning.message
+    raise AssertionError(f"Missing warning code: {code}")
 
 
 def test_metric_drop_positive_and_negative():
-    assert METRIC_DROP in codes([row("old", f1="0.9"), row("new", ts="2026-01-02T00:00:00", f1="0.87")])
+    records = [row("old", f1="0.9"), row("new", ts="2026-01-02T00:00:00", f1="0.87")]
+    message = message_for(records, METRIC_DROP)
+    assert "old" in message
+    assert "new" in message
+    assert "delta -0.03" in message
     assert METRIC_DROP not in codes([row("old", f1="0.9"), row("new", ts="2026-01-02T00:00:00", f1="0.89")])
 
 
 def test_accuracy_up_f1_down_positive_and_negative():
-    assert ACCURACY_UP_F1_DOWN in codes([row("old", acc="0.8", f1="0.9"), row("new", ts="2026-01-02T00:00:00", acc="0.82", f1="0.89")])
+    records = [row("old", acc="0.8", f1="0.9"), row("new", ts="2026-01-02T00:00:00", acc="0.82", f1="0.89")]
+    message = message_for(records, ACCURACY_UP_F1_DOWN)
+    assert "old" in message
+    assert "new" in message
+    assert "accuracy delta +0.02" in message
+    assert "f1 delta -0.01" in message
     assert ACCURACY_UP_F1_DOWN not in codes([row("old", acc="0.8", f1="0.9"), row("new", ts="2026-01-02T00:00:00", acc="0.79", f1="0.89")])
 
 
 def test_runtime_change_positive_and_negative():
-    assert RUNTIME_CHANGE in codes([row("old", runtime="10"), row("new", ts="2026-01-02T00:00:00", runtime="16")])
+    records = [row("old", runtime="10"), row("new", ts="2026-01-02T00:00:00", runtime="16")]
+    message = message_for(records, RUNTIME_CHANGE)
+    assert "old" in message
+    assert "new" in message
+    assert "percent delta +60%" in message
     assert RUNTIME_CHANGE not in codes([row("old", runtime="10"), row("new", ts="2026-01-02T00:00:00", runtime="14")])
 
 
@@ -92,12 +116,25 @@ def test_report_grade_missing_f1_positive_and_negative():
 
 
 def test_gpu_slower_than_cpu_positive_and_negative():
-    assert GPU_SLOWER_THAN_CPU in codes([row("cpu", "quick_cpu", runtime="10"), row("gpu", "quick_gpu", runtime="12")])
+    records = [row("cpu", "quick_cpu", runtime="10"), row("gpu", "quick_gpu", runtime="12")]
+    message = message_for(records, GPU_SLOWER_THAN_CPU)
+    assert "cpu" in message
+    assert "gpu" in message
+    assert "quick_cpu" in message
+    assert "quick_gpu" in message
+    assert "runtime delta +2s" in message
     assert GPU_SLOWER_THAN_CPU not in codes([row("cpu", "quick_cpu", runtime="10"), row("gpu", "quick_gpu", runtime="8")])
 
 
 def test_quick_beats_full_f1_positive_and_negative():
-    assert QUICK_BEATS_FULL_F1 in codes([row("q", "quick_gpu", f1="0.86"), row("f", "full_gpu", f1="0.82")])
+    records = [row("q", "quick_gpu", f1="0.86"), row("f", "full_gpu", f1="0.82")]
+    message = message_for(records, QUICK_BEATS_FULL_F1)
+    assert "q" in message
+    assert "f" in message
+    assert "quick_gpu" in message
+    assert "full_gpu" in message
+    assert "macro-F1 delta +0.04" in message
+    assert "quick split may be overfitting" in message
     assert QUICK_BEATS_FULL_F1 not in codes([row("q", "quick_gpu", f1="0.84"), row("f", "full_gpu", f1="0.82")])
 
 
@@ -118,4 +155,3 @@ def test_no_short_circuit_rule():
 def test_no_anomalies_detected_rendering(tmp_path):
     report = render_report(records=[], grouped={}, selections={}, pairs=[], anomalies=[], output_path=tmp_path / "r.md", generated="now", profiles=[])
     assert "## Anomaly Warnings\nNo anomalies detected." in report
-

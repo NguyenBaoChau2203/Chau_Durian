@@ -203,15 +203,31 @@ def detect_anomalies(
         prev_f1 = _finite_float(previous.get("holdout_f1_macro"))
         latest_f1 = _finite_float(latest.get("holdout_f1_macro"))
         if prev_f1 is not None and latest_f1 is not None and prev_f1 - latest_f1 > 0.02:
-            warnings.append(AnomalyWarning(METRIC_DROP, f"{profile}: holdout_f1_macro dropped from {prev_f1:g} to {latest_f1:g}."))
+            delta = latest_f1 - prev_f1
+            warnings.append(AnomalyWarning(
+                METRIC_DROP,
+                f"{profile}: run_id {previous.get('run_id', '-')} -> {latest.get('run_id', '-')} "
+                f"holdout_f1_macro {prev_f1:g} -> {latest_f1:g}; delta {delta:+.6g}.",
+            ))
         prev_acc = _finite_float(previous.get("holdout_accuracy"))
         latest_acc = _finite_float(latest.get("holdout_accuracy"))
         if prev_acc is not None and latest_acc is not None and latest_acc > prev_acc and prev_f1 is not None and latest_f1 is not None and latest_f1 < prev_f1:
-            warnings.append(AnomalyWarning(ACCURACY_UP_F1_DOWN, f"{profile}: holdout_accuracy increased while holdout_f1_macro decreased."))
+            accuracy_delta = latest_acc - prev_acc
+            f1_delta = latest_f1 - prev_f1
+            warnings.append(AnomalyWarning(
+                ACCURACY_UP_F1_DOWN,
+                f"{profile}: run_id {previous.get('run_id', '-')} -> {latest.get('run_id', '-')} "
+                f"accuracy delta {accuracy_delta:+.6g}; f1 delta {f1_delta:+.6g}.",
+            ))
         prev_runtime = _finite_float(previous.get("runtime_seconds"))
         latest_runtime = _finite_float(latest.get("runtime_seconds"))
         if prev_runtime is not None and latest_runtime is not None and prev_runtime > 0 and abs(latest_runtime - prev_runtime) / prev_runtime > 0.5:
-            warnings.append(AnomalyWarning(RUNTIME_CHANGE, f"{profile}: runtime_seconds changed from {prev_runtime:g} to {latest_runtime:g}."))
+            percent_delta = ((latest_runtime - prev_runtime) / prev_runtime) * 100.0
+            warnings.append(AnomalyWarning(
+                RUNTIME_CHANGE,
+                f"{profile}: run_id {previous.get('run_id', '-')} -> {latest.get('run_id', '-')} "
+                f"runtime_seconds {prev_runtime:g} -> {latest_runtime:g}; percent delta {percent_delta:+.6g}%.",
+            ))
 
     for record in records:
         run_id = record.get("run_id", "-")
@@ -232,7 +248,13 @@ def detect_anomalies(
         cpu_runtime = _finite_float(cpu.get("runtime_seconds")) if cpu else None
         gpu_runtime = _finite_float(gpu.get("runtime_seconds")) if gpu else None
         if cpu_runtime is not None and gpu_runtime is not None and gpu_runtime > cpu_runtime:
-            warnings.append(AnomalyWarning(GPU_SLOWER_THAN_CPU, f"{speed}: GPU latest runtime {gpu_runtime:g}s is slower than CPU latest runtime {cpu_runtime:g}s."))
+            runtime_delta = gpu_runtime - cpu_runtime
+            warnings.append(AnomalyWarning(
+                GPU_SLOWER_THAN_CPU,
+                f"CPU profile {cpu.get('train_profile', '-')} run_id {cpu.get('run_id', '-')} runtime {cpu_runtime:g}s; "
+                f"GPU profile {gpu.get('train_profile', '-')} run_id {gpu.get('run_id', '-')} runtime {gpu_runtime:g}s; "
+                f"runtime delta {runtime_delta:+.6g}s.",
+            ))
 
     for device in ("cpu", "gpu"):
         quick = _latest(selections, f"quick_{device}")
@@ -240,7 +262,14 @@ def detect_anomalies(
         quick_f1 = _finite_float(quick.get("holdout_f1_macro")) if quick else None
         full_f1 = _finite_float(full.get("holdout_f1_macro")) if full else None
         if quick_f1 is not None and full_f1 is not None and quick_f1 - full_f1 > 0.03:
-            warnings.append(AnomalyWarning(QUICK_BEATS_FULL_F1, f"{device}: quick latest macro-F1 exceeds full by more than 0.03; quick split may be overfitting."))
+            f1_delta = quick_f1 - full_f1
+            warnings.append(AnomalyWarning(
+                QUICK_BEATS_FULL_F1,
+                f"Quick profile {quick.get('train_profile', '-')} run_id {quick.get('run_id', '-')} "
+                f"holdout_f1_macro {quick_f1:g}; full profile {full.get('train_profile', '-')} "
+                f"run_id {full.get('run_id', '-')} holdout_f1_macro {full_f1:g}; "
+                f"macro-F1 delta {f1_delta:+.6g}; quick split may be overfitting.",
+            ))
     return warnings
 
 
@@ -289,17 +318,55 @@ def _format_delta(value: Any, suffix: str = "") -> str:
     return "-" if number is None else f"{number:+.6g}{suffix}"
 
 
-def _render_comparison_entry(pair: ComparisonPair) -> str:
+def _pair_holdout_f1_delta(pair: ComparisonPair) -> float | None:
+    if pair.left is None or pair.right is None:
+        return None
+    left_f1 = _finite_float(pair.left.get("holdout_f1_macro"))
+    right_f1 = _finite_float(pair.right.get("holdout_f1_macro"))
+    if left_f1 is None or right_f1 is None:
+        return None
+    return right_f1 - left_f1
+
+def _pair_runtime_delta(pair: ComparisonPair) -> float | None:
+    if pair.left is None or pair.right is None:
+        return None
+    left_runtime = _finite_float(pair.left.get("runtime_seconds"))
+    right_runtime = _finite_float(pair.right.get("runtime_seconds"))
+    if left_runtime is None or right_runtime is None:
+        return None
+    return right_runtime - left_runtime
+
+def _render_comparison_entry(pair: ComparisonPair, *, focus: str = "both") -> str:
     title = f"### Pair {pair.label}: {pair.left_profile} vs {pair.right_profile}"
     if pair.classification == "no_comparison":
-        return f"{title}\n- [{pair.classification}] {pair.description} No data available.\n{_render_table_header()}\n{_render_run_row(pair.left)}\n{_render_run_row(pair.right)}"
+        return f"{title}\n- [{pair.classification}] {pair.description} No comparison available."
     if pair.classification == "incomparable":
         summary = f"- [incomparable] {pair.description} {pair.incomparable_reason}. Not a confirmed improvement."
     elif pair.classification == "contextual":
-        summary = f"- [contextual] {pair.description} Metric delta {_format_delta(pair.comparison.get('metric_delta') if pair.comparison else None)}; runtime delta {_format_delta(pair.comparison.get('runtime_delta') if pair.comparison else None, 's')}. Not a confirmed improvement."
+        if focus == "runtime":
+            detail = f"runtime_seconds delta {_format_delta(_pair_runtime_delta(pair), 's')}"
+        elif focus == "metric":
+            detail = f"holdout_f1_macro delta {_format_delta(_pair_holdout_f1_delta(pair))}"
+        else:
+            detail = f"holdout_f1_macro delta {_format_delta(_pair_holdout_f1_delta(pair))}; runtime_seconds delta {_format_delta(_pair_runtime_delta(pair), 's')}"
+        summary = f"- [contextual] {pair.description} {detail}. Not a confirmed improvement."
     else:
-        summary = f"- [strict] {pair.description} Metric delta {_format_delta(pair.comparison.get('metric_delta') if pair.comparison else None)}; runtime delta {_format_delta(pair.comparison.get('runtime_delta') if pair.comparison else None, 's')}."
+        if focus == "runtime":
+            detail = f"runtime_seconds delta {_format_delta(_pair_runtime_delta(pair), 's')}"
+        elif focus == "metric":
+            detail = f"holdout_f1_macro delta {_format_delta(_pair_holdout_f1_delta(pair))}"
+        else:
+            detail = f"holdout_f1_macro delta {_format_delta(_pair_holdout_f1_delta(pair))}; runtime_seconds delta {_format_delta(_pair_runtime_delta(pair), 's')}"
+        summary = f"- [strict] {pair.description} {detail}."
     return f"{title}\n{summary}\n{_render_table_header()}\n{_render_run_row(pair.left)}\n{_render_run_row(pair.right)}"
+
+def _render_pair_comparison_section(title: str, pairs: list[ComparisonPair], *, focus: str) -> str:
+    lines = [f"## {title}"]
+    if not pairs:
+        lines.append("No data available.")
+    else:
+        lines.extend(_render_comparison_entry(pair, focus=focus) for pair in pairs)
+    return "\n".join(lines)
 
 
 def _render_strict_section(profiles: list[str], grouped: dict[str, list[dict[str, Any]]]) -> str:
@@ -369,18 +436,9 @@ def render_report(
         "",
         _render_per_profile_table("Fastest Run Per Profile", profiles, selections, "fastest"),
         "",
-        "## Runtime Comparison",
-        _render_table_header(),
+        _render_pair_comparison_section("Runtime Comparison", pairs, focus="runtime"),
     ]
-    runtime_rows = [selection.fastest for selection in selections.values() if selection.fastest]
-    lines.extend(_render_run_row(row) for row in runtime_rows)
-    if not runtime_rows:
-        lines.append("No data available.")
-    lines.extend(["", "## Metric Comparison", _render_table_header()])
-    metric_rows = [selection.best for selection in selections.values() if selection.best]
-    lines.extend(_render_run_row(row) for row in metric_rows)
-    if not metric_rows:
-        lines.append("No data available.")
+    lines.extend(["", _render_pair_comparison_section("Metric Comparison", pairs, focus="metric")])
     lines.extend(["", _render_strict_section(profiles, grouped), "", "## Contextual Cross-Profile Comparisons"])
     lines.extend(_render_comparison_entry(pair) for pair in pairs)
     lines.extend(["", _render_anomaly_section(anomalies), "", "## Report-Grade Candidates"])

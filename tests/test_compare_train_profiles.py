@@ -96,7 +96,12 @@ def test_pair_classification_reuse_and_pair_order():
 
 
 def test_report_layout_rendering_rules_and_schema(tmp_path):
-    records = [row("qc", "quick_cpu", report_grade="True"), row("qg", "quick_gpu")]
+    records = [
+        row("qc", "quick_cpu", report_grade="True"),
+        row("qg", "quick_gpu"),
+        row("fc", "full_cpu"),
+        row("fg", "full_gpu"),
+    ]
     grouped = group_by_profile(records)
     profiles = list(KNOWN_PROFILES)
     selections = {p: select_per_profile(p, grouped.get(p, []), latest_only=False) for p in profiles}
@@ -114,6 +119,48 @@ def test_report_layout_rendering_rules_and_schema(tmp_path):
     assert "No data available." in report or "\n-\n" in report
 
 
+def _section(report: str, title: str) -> str:
+    start = report.index(f"## {title}")
+    next_start = report.find("\n## ", start + 1)
+    return report[start:] if next_start == -1 else report[start:next_start]
+
+def _entry(section: str, label: str) -> str:
+    start = section.index(f"### Pair {label}:")
+    next_start = section.find("\n### Pair ", start + 1)
+    return section[start:] if next_start == -1 else section[start:next_start]
+
+def test_runtime_and_metric_sections_render_pair_entries_with_full_rows(tmp_path):
+    records = [
+        row("qc", "quick_cpu", f1="0.80", runtime="10"),
+        row("qg", "quick_gpu", f1="0.81", runtime="8"),
+        row("fc", "full_cpu", f1="0.82", runtime="30"),
+        row("fg", "full_gpu", f1="0.83", runtime="20"),
+    ]
+    grouped = group_by_profile(records)
+    profiles = list(KNOWN_PROFILES)
+    selections = {p: select_per_profile(p, grouped.get(p, []), latest_only=False) for p in profiles}
+    report = render_report(records=records, grouped=grouped, selections=selections, pairs=build_required_pairs(selections), anomalies=[], output_path=tmp_path / "r.md", generated="now", profiles=profiles)
+    runtime = _section(report, "Runtime Comparison")
+    metric = _section(report, "Metric Comparison")
+    expected = {"A": ("qc", "qg"), "B": ("fc", "fg"), "C": ("qg", "fg"), "D": ("qc", "fc")}
+    for section in (runtime, metric):
+        for label, (left_id, right_id) in expected.items():
+            entry = _entry(section, label)
+            assert "| " + " | ".join(RUN_ROW_COLUMNS) + " |" in entry
+            assert f"| {left_id} |" in entry
+            assert f"| {right_id} |" in entry
+    assert "runtime_seconds delta" in runtime
+    assert "holdout_f1_macro delta" in metric
+
+def test_missing_side_pair_renders_no_comparison_available(tmp_path):
+    records = [row("qc", "quick_cpu")]
+    grouped = group_by_profile(records)
+    profiles = list(KNOWN_PROFILES)
+    selections = {p: select_per_profile(p, grouped.get(p, []), latest_only=False) for p in profiles}
+    report = render_report(records=records, grouped=grouped, selections=selections, pairs=build_required_pairs(selections), anomalies=[], output_path=tmp_path / "r.md", generated="now", profiles=profiles)
+    assert "### Pair A: quick_cpu vs quick_gpu" in _section(report, "Runtime Comparison")
+    assert "No comparison available." in _entry(_section(report, "Runtime Comparison"), "A")
+    assert "No comparison available." in _entry(_section(report, "Metric Comparison"), "A")
 def test_output_path_resolver_non_overwrite(tmp_path):
     first = resolve_output_path(cli_output=None, today="2026-05-20", project_root=tmp_path)
     assert first == tmp_path / "reports" / "experiment_logs" / "2026-05-20_train_profile_comparison.md"
@@ -156,3 +203,4 @@ def test_main_read_only_filesystem_invariant_and_legacy_hydration(tmp_path, caps
     assert "quick_cpu" in report
     assert (tmp_path / "experiments" / "run_history" / "index.csv").read_text(encoding="utf-8") == before_index
     assert run_json.read_text(encoding="utf-8") == before_json
+
