@@ -91,3 +91,10 @@ For academic reporting, this report centralizes latest, best, fastest,
 report-grade, strict comparison, contextual comparison, and anomaly notes so the
 final write-up can cite stable experiment evidence without manually inspecting
 run-history folders.
+
+Fastest-run selection excludes smoke or legacy runs with incomplete audit
+metadata. Eligible fastest candidates must have a finite positive runtime, one
+of the four known train profiles, and populated dataset signature, split
+protocol, selected models, and best model fields. This does not require
+`report_grade=True`, because quick CPU/GPU runs are intentionally non-report
+grade.

@@ -121,6 +121,21 @@ def _truthy_report_grade(record: dict[str, Any]) -> bool:
     return str(record.get("report_grade", "")).strip().lower() == "true"
 
 
+def _present_audit_value(record: dict[str, Any], key: str) -> bool:
+    value = str(record.get(key, "")).strip()
+    return bool(value) and value != "-"
+
+def is_audit_eligible_fastest_run(record: dict[str, Any]) -> bool:
+    runtime_seconds = _finite_float(record.get("runtime_seconds"))
+    if runtime_seconds is None or runtime_seconds <= 0:
+        return False
+    if str(record.get("train_profile", "")).strip() not in KNOWN_PROFILES:
+        return False
+    return all(
+        _present_audit_value(record, key)
+        for key in ("dataset_signature", "split_protocol", "selected_models", "best_model")
+    )
+
 def filter_records(
     records: Iterable[dict[str, Any]],
     *,
@@ -152,8 +167,8 @@ def select_per_profile(profile: str, runs: list[dict[str, Any]], *, latest_only:
     latest = scoped[0] if scoped else None
     scored = [(run, _finite_float(run.get("holdout_f1_macro"))) for run in scoped]
     best = max(((run, score) for run, score in scored if score is not None), key=lambda item: item[1], default=(None, None))[0]
-    timed = [(run, _finite_float(run.get("runtime_seconds"))) for run in scoped]
-    fastest = min(((run, seconds) for run, seconds in timed if seconds is not None and seconds > 0), key=lambda item: item[1], default=(None, None))[0]
+    timed = [(run, _finite_float(run.get("runtime_seconds"))) for run in scoped if is_audit_eligible_fastest_run(run)]
+    fastest = min(timed, key=lambda item: item[1], default=(None, None))[0]
     report_runs = [run for run in scoped if _truthy_report_grade(run)]
     latest_report_grade = max(report_runs, key=_timestamp, default=None)
     return ProfileSelections(profile, sorted_runs, latest, best, fastest, latest_report_grade)
@@ -294,7 +309,10 @@ def _render_run_row(record: dict[str, Any] | None) -> str:
 
 
 def _render_per_profile_table(title: str, profiles: list[str], selections: dict[str, ProfileSelections], attr: str) -> str:
-    lines = [f"## {title}", _render_table_header()]
+    lines = [f"## {title}"]
+    if attr == "fastest":
+        lines.append("Fastest selection excludes smoke/legacy runs with incomplete audit metadata.")
+    lines.append(_render_table_header())
     any_row = False
     for profile in profiles:
         selection = selections.get(profile)
@@ -455,6 +473,7 @@ def render_report(
         "## Notes for Academic Report",
         "- Treat strict comparisons as the only confirmed like-for-like evidence.",
         "- Treat contextual comparisons as descriptive checks only, not confirmed claims.",
+        "- Old smoke/legacy anomaly warnings with incomplete audit metadata should not be interpreted as failures of the new 2903bab web training runs.",
         "- Investigate anomalies before quoting metrics in the academic report." if anomalies else "- No anomalies detected in the current scope.",
         "",
         "## Next Recommended Experiments",

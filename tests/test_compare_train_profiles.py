@@ -84,6 +84,63 @@ def test_latest_only_latest_best_fastest_and_report_grade():
     assert collapsed.latest_report_grade is None
 
 
+def test_fastest_excludes_smoke_legacy_runs_with_incomplete_audit_metadata():
+    runs = [
+        row(
+            "smoke_legacy",
+            ts="2026-05-11T00:00:00",
+            f1="0.99",
+            runtime="6.77",
+            split_protocol="-",
+            selected_models="-",
+        ),
+        row(
+            "real_audit",
+            ts="2026-05-20T00:00:00",
+            f1="0.80",
+            runtime="183.99",
+            split_protocol="group-aware-holdout-and-group-kfold-cv",
+            selected_models="rf,xgb",
+            dataset_signature="durian-ds-v2",
+            best_model="rf",
+        ),
+    ]
+
+    selection = select_per_profile("quick_cpu", runs, latest_only=False)
+
+    assert selection.fastest["run_id"] == "real_audit"
+
+def test_fastest_is_none_and_report_renders_empty_row_when_all_runs_incomplete(tmp_path):
+    records = [
+        row(
+            "smoke_legacy",
+            "quick_cpu",
+            runtime="6.77",
+            split_protocol="-",
+            selected_models="-",
+        ),
+    ]
+    grouped = group_by_profile(records)
+    profiles = ["quick_cpu"]
+    selections = {profile: select_per_profile(profile, grouped.get(profile, []), latest_only=False) for profile in profiles}
+
+    assert selections["quick_cpu"].fastest is None
+
+    report = render_report(
+        records=records,
+        grouped=grouped,
+        selections=selections,
+        pairs=[],
+        anomalies=[],
+        output_path=tmp_path / "r.md",
+        generated="now",
+        profiles=profiles,
+    )
+    fastest_section = _section(report, "Fastest Run Per Profile")
+    assert "Fastest selection excludes smoke/legacy runs with incomplete audit metadata." in fastest_section
+    assert "| " + " | ".join(["-"] * len(RUN_ROW_COLUMNS)) + " |" in fastest_section
+    assert "No data available." in fastest_section
+
 def test_pair_classification_reuse_and_pair_order():
     records = [
         row("qc", "quick_cpu"), row("qg", "quick_gpu"), row("fc", "full_cpu"), row("fg", "full_gpu"),

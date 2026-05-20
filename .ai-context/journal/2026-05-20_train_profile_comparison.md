@@ -94,3 +94,26 @@ Pending verification.
 ## Final result
 - Runtime Comparison and Metric Comparison now render Pair A/B/C/D entries using full 19-column run rows when both sides exist.
 - Anomaly warnings now include required run IDs and deltas for metric, accuracy/F1, runtime, GPU-vs-CPU, and quick-vs-full checks.
+
+## 2026-05-21 Phase 2 fastest selection audit
+
+## Problem found
+- Fastest Run Per Profile could select old smoke/legacy runs with very short runtime and incomplete audit metadata such as missing `split_protocol` or `selected_models`.
+
+## Fix
+- Fastest selection now requires audit-eligible metadata: finite positive runtime, known train profile, and populated dataset signature, split protocol, selected models, and best model.
+- The rule does not require `report_grade=True`, so intentional quick CPU/GPU runs remain eligible when their audit metadata is complete.
+- The report now states that fastest selection excludes smoke/legacy runs with incomplete audit metadata.
+- Academic notes now clarify that old smoke/legacy warnings should not be interpreted as failures of the new 2903bab web training runs.
+
+## Tests added
+- Regression coverage confirms a short incomplete smoke/legacy run is not selected over a slower real audit run.
+- Negative coverage confirms fastest is `None` and the rendered report shows an empty/no-data fastest table when all runs are incomplete.
+
+## Test results
+- `python -m pytest tests/test_compare_train_profiles.py tests/test_profile_anomaly_detection.py -q` could not run with the default MSYS Python because pytest is not installed there.
+- `C:\Users\chau1\AppData\Local\Python\bin\python.exe -m pytest tests/test_compare_train_profiles.py tests/test_profile_anomaly_detection.py -q --basetemp D:\NguyenBaoChau_DurianSoundAI\.pytest-tmp` -> 22 passed in 2.31s.
+- `C:\Users\chau1\AppData\Local\Python\bin\python.exe -m pytest tests/test_train_profiles.py tests/test_run_history_profiles.py tests/test_compare_train_profiles.py tests/test_profile_anomaly_detection.py -q -s --basetemp D:\NguyenBaoChau_DurianSoundAI\.pytest-tmp` -> 69 passed in 2.56s.
+
+## Report regenerated
+- `python src/evaluation/compare_train_profiles.py` -> `reports/experiment_logs/2026-05-21_train_profile_comparison_5.md`.
