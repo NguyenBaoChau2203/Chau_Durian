@@ -1,0 +1,68 @@
+﻿
+# 2026-05-20 Train Profile Comparison
+
+## Date
+2026-05-20
+
+## Spec name
+train-profile-comparison-report
+
+## Goal
+Implement Phase 2 Train Profile Comparison and Daily Report as a read-only adapter over Phase 1 run history.
+
+## Files inspected
+- .kiro/specs/train-profile-comparison-report/requirements.md
+- .kiro/specs/train-profile-comparison-report/design.md
+- .kiro/specs/train-profile-comparison-report/tasks.md
+- src/utils/run_history.py
+- reports/experiment_logs/README.md
+
+## Files changed
+- src/evaluation/__init__.py
+- src/evaluation/compare_train_profiles.py
+- tests/test_compare_train_profiles.py
+- tests/test_profile_anomaly_detection.py
+- reports/experiment_logs/README.md
+- .ai-context/journal/2026-05-20_train_profile_comparison.md
+
+## Important design decisions
+- Reused Phase 1 `load_run_history`, `classify_comparison`, `compare_two_runs`, and canonical evaluation protocol helpers.
+- Kept Phase 2 implementation standard-library only.
+- Implemented report output as non-overwriting Markdown generation.
+- Kept anomaly detection separate from report rendering.
+
+## Commands added
+- python src/evaluation/compare_train_profiles.py
+- python src/evaluation/compare_train_profiles.py --latest-only
+- python src/evaluation/compare_train_profiles.py --profile quick_gpu --profile full_gpu
+- python src/evaluation/compare_train_profiles.py --include-unknown
+- python src/evaluation/compare_train_profiles.py --output reports/experiment_logs/manual_train_profile_comparison.md
+
+## Tests added
+- tests/test_compare_train_profiles.py
+- tests/test_profile_anomaly_detection.py
+
+## Test results
+Pending initial pytest verification.
+
+## Known limitations
+- The report depends on Phase 1 run-history metadata quality.
+- Contextual comparisons are descriptive only and are not confirmed improvements.
+- Missing or legacy metadata can reduce strict-comparison availability.
+
+## Next steps
+Run targeted Phase 2 tests, then run Phase 1 + Phase 2 targeted tests together.
+
+## Test results update
+- Initial Phase 2 pytest command with MSYS `python` failed because pytest was not installed for that interpreter.
+- Retried with `C:\Users\chau1\AppData\Local\Python\bin\python.exe`; tests ran but Windows temp permissions blocked default pytest temp setup, and one no-short-circuit fixture made latest run incomparable before strict anomaly checks.
+- Fixed the no-short-circuit fixture so strict anomaly rules and missing-metadata rules are exercised by separate applicable records.
+
+## Test results final
+- Phase 2 targeted: `C:\Users\chau1\AppData\Local\Python\bin\python.exe -m pytest tests/test_compare_train_profiles.py tests/test_profile_anomaly_detection.py -q --basetemp D:\NguyenBaoChau_DurianSoundAI\.pytest-tmp` -> 17 passed in 0.15s.
+- Phase 1 + Phase 2 targeted first run without `-s` hit Windows Python 3.14 subprocess/capture handle errors in Phase 1 `git_commit` tests.
+- Retried the exact targeted set with `-s` and workspace basetemp: 64 passed in 0.56s.
+
+## Test results final rerun
+- After restoring existing `src/evaluation/__init__.py` exports, Phase 2 targeted tests passed again: 17 passed in 4.92s.
+- Final Phase 1 + Phase 2 targeted command with `-s` and workspace basetemp passed: 64 passed in 2.49s.

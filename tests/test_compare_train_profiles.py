@@ -1,0 +1,158 @@
+﻿from __future__ import annotations
+
+import csv
+import json
+from pathlib import Path
+
+import pytest
+
+from src.evaluation.compare_train_profiles import (
+    KNOWN_PROFILES,
+    RUN_ROW_COLUMNS,
+    build_required_pairs,
+    filter_records,
+    group_by_profile,
+    main,
+    parse_args,
+    render_report,
+    resolve_output_path,
+    select_per_profile,
+)
+from src.utils.run_history import INDEX_COLUMNS, canonical_evaluation_protocol
+
+
+def row(run_id, profile="quick_cpu", ts="2026-01-01T00:00:00", f1="0.8", runtime="10", **overrides):
+    base = {
+        "run_id": run_id,
+        "timestamp": ts,
+        "train_profile": profile,
+        "speed_mode": profile.split("_")[0] if "_" in profile else "unknown",
+        "device_mode": profile.split("_")[1] if "_" in profile else "unknown",
+        "selected_models": "rf,xgb",
+        "xgb_device": "cuda" if profile.endswith("gpu") else "cpu",
+        "git_commit": "abc",
+        "dataset_signature": "ds1",
+        "split_protocol": "group-v1",
+        "best_model": "rf",
+        "holdout_accuracy": "0.8",
+        "holdout_f1_macro": f1,
+        "cv_f1_macro_mean": f1,
+        "runtime_seconds": runtime,
+        "report_grade": "False",
+        "warnings": "",
+        "notes": "",
+        "summary_path": "",
+        "primary_metric_value": f1,
+        "evaluation_protocol": canonical_evaluation_protocol({"cv_strategy":"K","n_folds":5,"holdout_strategy":"H","holdout_test_size":0.2,"random_state":42,"group_column":"g"}),
+    }
+    base.update(overrides)
+    return base
+
+
+def test_cli_flag_parsing_and_validation():
+    args = parse_args(["--profile", "quick_cpu", "--profile", "full_gpu", "--latest-only", "--include-unknown", "--output", "x.md"])
+    assert args.profile == ["quick_cpu", "full_gpu"]
+    assert args.latest_only is True
+    with pytest.raises(SystemExit):
+        parse_args(["--profile", "bad"])
+    with pytest.raises(SystemExit):
+        parse_args(["--output", "bad.txt"])
+
+
+def test_filter_scope_membership():
+    records = [row("a", "quick_cpu"), row("b", "full_gpu"), row("c", "unknown")]
+    assert [r["run_id"] for r in filter_records(records, selected_profiles=["quick_cpu"], include_unknown=False)] == ["a"]
+    assert [r["run_id"] for r in filter_records(records, selected_profiles=["quick_cpu"], include_unknown=True)] == ["a", "c"]
+
+
+def test_latest_only_latest_best_fastest_and_report_grade():
+    runs = [
+        row("old", ts="2026-01-01T00:00:00", f1="0.9", runtime="5", report_grade="True"),
+        row("new", ts="2026-01-02T00:00:00", f1="0.7", runtime="20", report_grade="False"),
+    ]
+    selection = select_per_profile("quick_cpu", runs, latest_only=False)
+    assert selection.latest["run_id"] == "new"
+    assert selection.best["run_id"] == "old"
+    assert selection.fastest["run_id"] == "old"
+    assert selection.latest_report_grade["run_id"] == "old"
+    collapsed = select_per_profile("quick_cpu", runs, latest_only=True)
+    assert collapsed.latest["run_id"] == "new"
+    assert collapsed.best["run_id"] == "new"
+    assert collapsed.fastest["run_id"] == "new"
+    assert collapsed.latest_report_grade is None
+
+
+def test_pair_classification_reuse_and_pair_order():
+    records = [
+        row("qc", "quick_cpu"), row("qg", "quick_gpu"), row("fc", "full_cpu"), row("fg", "full_gpu"),
+    ]
+    grouped = group_by_profile(records)
+    selections = {p: select_per_profile(p, grouped[p], latest_only=False) for p in KNOWN_PROFILES}
+    pairs = build_required_pairs(selections)
+    assert [(p.label, p.left_profile, p.right_profile) for p in pairs] == [
+        ("A", "quick_cpu", "quick_gpu"), ("B", "full_cpu", "full_gpu"), ("C", "quick_gpu", "full_gpu"), ("D", "quick_cpu", "full_cpu")
+    ]
+    assert {p.classification for p in pairs} == {"contextual"}
+
+
+def test_report_layout_rendering_rules_and_schema(tmp_path):
+    records = [row("qc", "quick_cpu", report_grade="True"), row("qg", "quick_gpu")]
+    grouped = group_by_profile(records)
+    profiles = list(KNOWN_PROFILES)
+    selections = {p: select_per_profile(p, grouped.get(p, []), latest_only=False) for p in profiles}
+    report = render_report(records=records, grouped=grouped, selections=selections, pairs=build_required_pairs(selections), anomalies=[], output_path=tmp_path / "r.md", generated="now", profiles=profiles)
+    sections = [line for line in report.splitlines() if line.startswith("## ")]
+    assert sections == [
+        "## Summary", "## Latest Run Per Profile", "## Best Run Per Profile", "## Fastest Run Per Profile", "## Runtime Comparison", "## Metric Comparison", "## Strict Comparisons", "## Contextual Cross-Profile Comparisons", "## Anomaly Warnings", "## Report-Grade Candidates", "## Notes for Academic Report", "## Next Recommended Experiments",
+    ]
+    assert "### Pair A: quick_cpu vs quick_gpu" in report
+    assert "### Pair D: quick_cpu vs full_cpu" in report
+    assert "Not a confirmed improvement." in report
+    assert "No anomalies detected." in report
+    assert "| " + " | ".join(RUN_ROW_COLUMNS) + " |" in report
+    assert "| qc |" in report
+    assert "No data available." in report or "\n-\n" in report
+
+
+def test_output_path_resolver_non_overwrite(tmp_path):
+    first = resolve_output_path(cli_output=None, today="2026-05-20", project_root=tmp_path)
+    assert first == tmp_path / "reports" / "experiment_logs" / "2026-05-20_train_profile_comparison.md"
+    first.parent.mkdir(parents=True)
+    first.write_text("x", encoding="utf-8")
+    assert resolve_output_path(cli_output=None, today="2026-05-20", project_root=tmp_path).name.endswith("_2.md")
+    custom = resolve_output_path(cli_output="custom/out.md", today="2026-05-20", project_root=tmp_path)
+    assert custom == tmp_path / "custom" / "out.md"
+
+
+def write_index(root: Path, rows: list[dict[str, str]]):
+    path = root / "experiments" / "run_history"
+    path.mkdir(parents=True, exist_ok=True)
+    with (path / "index.csv").open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=INDEX_COLUMNS)
+        writer.writeheader()
+        for source in rows:
+            full = {column: "" for column in INDEX_COLUMNS}
+            full.update(source)
+            writer.writerow(full)
+
+
+def test_main_read_only_filesystem_invariant_and_legacy_hydration(tmp_path, capsys):
+    legacy_run_dir = tmp_path / "experiments" / "run_history" / "quick" / "legacy1"
+    legacy_run_dir.mkdir(parents=True)
+    run_json = legacy_run_dir / "run.json"
+    run_json.write_text(json.dumps({
+        "run_id": "legacy1", "mode": "quick", "started_at": "2026-01-01T00:00:00", "dataset_signature": "ds1", "split_protocol": "group-v1", "xgb_device": "cpu",
+        "evaluation_protocol": json.loads(canonical_evaluation_protocol({"cv_strategy":"K","n_folds":5,"holdout_strategy":"H","holdout_test_size":0.2,"random_state":42,"group_column":"g"})),
+        "metrics": {"best_model": "rf", "holdout_test_accuracy": 0.8, "holdout_test_f1_macro": 0.81, "runtime_seconds": 12, "primary_metric": "holdout_f1_macro"},
+    }), encoding="utf-8")
+    write_index(tmp_path, [{"run_id": "legacy1", "mode": "quick", "timestamp": "2026-01-01T00:00:00", "summary_path": str(legacy_run_dir / "summary.md")}])
+    before_index = (tmp_path / "experiments" / "run_history" / "index.csv").read_text(encoding="utf-8")
+    before_json = run_json.read_text(encoding="utf-8")
+    assert main(["--output", "reports/experiment_logs/report.md"], project_root=tmp_path, today="2026-05-20") == 0
+    out = capsys.readouterr().out.strip()
+    assert out.endswith("reports/experiment_logs/report.md")
+    report = (tmp_path / "reports" / "experiment_logs" / "report.md").read_text(encoding="utf-8")
+    assert "legacy1" in report
+    assert "quick_cpu" in report
+    assert (tmp_path / "experiments" / "run_history" / "index.csv").read_text(encoding="utf-8") == before_index
+    assert run_json.read_text(encoding="utf-8") == before_json
