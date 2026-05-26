@@ -1,0 +1,91 @@
+{
+  "run_id": "20260526T225544_full_52bce1c_web-full_gpu",
+  "mode": "full",
+  "run_tier": "full",
+  "status": "completed",
+  "started_at": "2026-05-26T22:55:44",
+  "finished_at": "2026-05-26T23:22:02",
+  "git_commit": "52bce1c",
+  "command": "python.exe src/models/train_model_advanced.py --train-profile full_gpu --models rf,svm,xgb --experiment-slug web-full_gpu --run-note Started from local web demo: Train full GPU",
+  "config": {
+    "selected_models": [
+      "rf",
+      "svm",
+      "xgb"
+    ],
+    "xgb_device": "cuda",
+    "n_folds": 5,
+    "random_state": 42,
+    "test_size": 0.2,
+    "split_protocol": "group-aware-holdout-and-group-kfold-cv",
+    "evaluation_protocol": "{\"cv_strategy\": \"StratifiedGroupKFold\", \"group_column\": \"group_id\", \"holdout_strategy\": \"GroupShuffleSplit\", \"holdout_test_size\": 0.2, \"n_folds\": 5, \"random_state\": 42}",
+    "smoke_test": false,
+    "smoke_groups_per_label": 6,
+    "evaluation_protocol_details": {
+      "cv_strategy": "StratifiedGroupKFold",
+      "n_folds": 5,
+      "holdout_strategy": "GroupShuffleSplit",
+      "holdout_test_size": 0.2,
+      "random_state": 42,
+      "group_column": "group_id"
+    }
+  },
+  "dataset_artifacts": [
+    {
+      "artifact_id": "processed-durian-features-v3-all-columns",
+      "local_path": "data/processed/durian_features_v3_all_columns.csv",
+      "exists": true,
+      "size_bytes": 72907622,
+      "sha256": "50dd2ce061374aa58936dfece26e2a2a26b3581b5a863da27093b19d50f52c58"
+    }
+  ],
+  "dataset_signature": "processed-durian-features-v3-all-columns:50dd2ce06137",
+  "split_protocol": "group-aware-holdout-and-group-kfold-cv",
+  "environment": {
+    "python": "3.14.4",
+    "platform": "Windows-11-10.0.26200-SP0"
+  },
+  "metrics": {
+    "best_model": "XGBoost + SMOTE",
+    "primary_metric": "holdout_test_f1_macro",
+    "cv_accuracy_mean": 87.59,
+    "cv_f1_macro_mean": 87.57,
+    "cv_predict_accuracy": 87.59,
+    "cv_predict_f1_macro": 87.57,
+    "holdout_test_accuracy": 87.61,
+    "holdout_test_f1_macro": 87.67,
+    "runtime_seconds": 1577.12,
+    "evaluation_protocol": "{\"cv_strategy\": \"StratifiedGroupKFold\", \"group_column\": \"group_id\", \"holdout_strategy\": \"GroupShuffleSplit\", \"holdout_test_size\": 0.2, \"n_folds\": 5, \"random_state\": 42}",
+    "n_samples_total": 52320,
+    "n_samples_train": 41856,
+    "n_samples_test": 10464,
+    "n_groups_total": 545,
+    "n_groups_train": 436,
+    "n_groups_test": 109
+  },
+  "artifacts": {
+    "model_path": "models/best_durian_model_advanced.pkl",
+    "metadata_path": "models/training_metadata.json",
+    "model_comparison_plot": "reports/figures/model_comparison.png",
+    "confusion_matrix_cv_plot": "reports/figures/confusion_matrix_cv_advanced.png",
+    "confusion_matrix_holdout_plot": "reports/figures/confusion_matrix_holdout_test.png",
+    "feature_importance_plot": "reports/figures/feature_importance.png",
+    "run_metrics": "experiments/run_history/full_gpu/20260526T225544_full_52bce1c_web-full_gpu/metrics_summary.csv",
+    "run_json": "experiments/run_history/full_gpu/20260526T225544_full_52bce1c_web-full_gpu/run.json"
+  },
+  "warnings": [],
+  "missing_metadata_fields": [],
+  "summary_path": "experiments/run_history/summaries/20260526T225544_full_52bce1c_web-full_gpu-summary.md",
+  "notes": "Started from local web demo: Train full GPU",
+  "train_profile": "full_gpu",
+  "speed_mode": "full",
+  "device_mode": "gpu",
+  "selected_models": [
+    "rf",
+    "svm",
+    "xgb"
+  ],
+  "xgb_device": "cuda",
+  "evaluation_protocol": "{\"cv_strategy\": \"StratifiedGroupKFold\", \"group_column\": \"group_id\", \"holdout_strategy\": \"GroupShuffleSplit\", \"holdout_test_size\": 0.2, \"n_folds\": 5, \"random_state\": 42}",
+  "report_grade": true
+}
