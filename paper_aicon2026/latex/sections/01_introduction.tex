@@ -1,0 +1,20 @@
+\section{Introduction}
+\label{sec:introduction}
+
+Durian ripeness assessment is commonly performed using human experience, including visual inspection, smell, and tapping. These practices can be effective in familiar settings, but they remain subjective and may vary across handlers, cultivars, devices, and collection conditions. Non-destructive sensing methods provide a complementary direction for assessing fruit quality without cutting or damaging the fruit \citep{TODO-nondestructive-fruit-assessment}. Among such methods, acoustic tapping is attractive because the recorded response may reflect mechanical and structural properties of the fruit while requiring relatively simple instrumentation \citep{TODO-acoustic-tapping-fruit-quality}.
+
+This work frames durian ripeness classification as an acoustic signal-processing and machine-learning problem. Instead of relying on raw recordings directly, the proposed pipeline segments tapping signals into windows and extracts handcrafted features from both the raw signal and a multi-resolution wavelet representation. The use of discrete wavelet transform (DWT) coefficients is intended to capture frequency-localized and transient properties of the tapping response \citep{TODO-wavelet-audio-vibration-features}.
+
+A central challenge in windowed acoustic classification is evaluation leakage. When multiple windows are produced from the same source signal or signal column, randomly splitting individual windows can place highly related samples in both training and test sets. This may produce overly optimistic results that reflect source overlap rather than generalization to unseen signals \citep{TODO-windowed-signal-leakage}. For this reason, the evaluation in this paper uses group-aware splitting so that all windows associated with the same group remain in the same partition.
+
+The paper makes the following contributions:
+
+\begin{enumerate}
+    \item A DWT-based acoustic feature-engineering pipeline for durian tapping signals, using 2048-sample windows and 69 handcrafted raw-domain and wavelet-domain features.
+    \item A leakage-aware evaluation protocol based on group-aware holdout testing and StratifiedGroupKFold cross-validation.
+    \item A comparative evaluation of Random Forest, SVM-RBF, and XGBoost under the same preprocessing and model-selection protocol.
+    \item A report-grade multi-seed analysis showing consistent selection of XGBoost with SMOTE, with holdout \MacroFone{} of $87.96 \pm 1.06\%$ across five random states.
+    \item A robustness discussion covering normalization ablation and class-dependent clipping, with conservative interpretation of amplitude dependence and signal-quality limitations.
+\end{enumerate}
+
+The scope of the claim is intentionally bounded. The results indicate promising feasibility under the current dataset and group-aware protocol. They should be interpreted as evidence of performance on unseen groups or signals under the available group definition, not as confirmed generalization to unseen physical fruits.

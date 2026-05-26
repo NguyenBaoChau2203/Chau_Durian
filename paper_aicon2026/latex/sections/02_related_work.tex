@@ -1,0 +1,22 @@
+\section{Related Work}
+\label{sec:related-work}
+
+\subsection{Non-Destructive Fruit Ripeness Assessment}
+
+Non-destructive fruit assessment has been studied using modalities such as imaging, spectroscopy, electronic noses, vibration sensing, and acoustic response analysis \citep{TODO-nondestructive-fruit-assessment,TODO-fruit-ripeness-sensing-survey}. These methods aim to estimate maturity, firmness, internal quality, or ripeness without cutting the fruit. Acoustic tapping differs from optical and chemical sensing in that it directly records a mechanical response, which may be useful when ripeness affects stiffness, damping, or internal structure. TODO: add verified citations for fruit ripeness and non-destructive sensing studies.
+
+\subsection{Acoustic Signal Processing for Agricultural Products}
+
+Prior acoustic studies in agricultural products commonly examine tapping, impact response, resonance, vibration, or impulse signals for quality assessment \citep{TODO-acoustic-tapping-agricultural-products}. Such approaches typically require signal conditioning, feature extraction, and careful control of collection conditions. This paper follows the same broad acoustic-sensing direction, but focuses on durian tapping signals and emphasizes leakage-aware evaluation for windowed signals. TODO: add verified citations for acoustic tapping, vibration, and resonance studies in fruit or agricultural quality assessment.
+
+\subsection{Wavelet-Based Feature Extraction and Machine Learning}
+
+Wavelet transforms provide multi-resolution signal representations and have been used in audio, vibration, and biomedical signal-classification tasks \citep{TODO-discrete-wavelet-transform,TODO-wavelet-machine-learning-signal-classification}. In this study, DWT is used as a feature-engineering step. The transform decomposes each acoustic window into coefficient bands; the final model input consists of handcrafted statistics computed from raw-domain samples and wavelet coefficients. TODO: add verified citations for DWT or wavelet packet feature extraction in acoustic and vibration classification.
+
+\subsection{Evaluation Leakage and Grouped Validation}
+
+Windowed signal datasets can contain many samples derived from the same original recording. If windows from the same recording are split across train and test partitions, model performance may be inflated by shared recording-specific information \citep{TODO-windowed-signal-leakage,TODO-grouped-validation-signal-classification}. Group-aware validation reduces this risk by keeping related windows together during splitting. In this paper, group-aware validation is used to reduce window-level leakage risk, while recognizing that it does not eliminate every possible source of leakage.
+
+\subsection{Imbalanced Classification and SMOTE}
+
+Imbalanced class distributions can make accuracy alone insufficient, motivating macro-averaged metrics and training-set resampling methods \citep{TODO-imbalanced-classification-metrics,TODO-smote-original}. SMOTE is considered only as a training-fold operation in this work. It is never fitted on validation or holdout test data, because applying resampling before splitting would introduce information leakage.

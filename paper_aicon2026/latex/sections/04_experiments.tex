@@ -1,0 +1,55 @@
+\section{Experiments}
+\label{sec:experiments}
+
+\subsection{Dataset and Classes}
+\label{subsec:dataset}
+
+The dataset contains 52,320 acoustic windows generated from 545 groups. The group-aware 80/20 holdout split produces 41,856 training windows from 436 groups and 10,464 holdout test windows from 109 groups. The classification task contains three ripeness classes: \ClassXanh{}, \ClassChin{}, and \ClassVuaChin{}.
+
+\begin{table}[t]
+    \centering
+    \caption{Dataset summary under the group-aware holdout split.}
+    \label{tab:dataset-summary}
+    \begin{tabular}{lr}
+        \toprule
+        Item & Value \\
+        \midrule
+        Total windows & 52,320 \\
+        Total groups & 545 \\
+        Training windows & 41,856 \\
+        Training groups & 436 \\
+        Holdout test windows & 10,464 \\
+        Holdout test groups & 109 \\
+        Number of classes & 3 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The current group definition is based on available signal-source information. Unless physical fruit identifiers are verified, the holdout test set should be described as containing unseen groups or unseen signals under the current group definition, rather than unseen physical fruits.
+
+\subsection{Compared Methods}
+\label{subsec:compared-methods}
+
+The experiments compare Random Forest, SVM with an RBF kernel, and XGBoost. Each model is evaluated under the same group-aware splitting protocol. For model variants that use SMOTE, synthetic oversampling is applied only inside training folds and never before train/test splitting.
+
+For the full runs reported in this paper, the label \texttt{full\_gpu} indicates that GPU acceleration is used for XGBoost. Random Forest, SVM, scaling, and resampling may still be CPU-based.
+
+\subsection{Evaluation Metrics}
+\label{subsec:evaluation-metrics}
+
+The main model-selection metric is \MacroFone{}. For three classes, it is computed as:
+
+\begin{equation}
+    F_{1,\mathrm{macro}} = \frac{1}{3}\sum_{c=1}^{3} F_{1,c}.
+\end{equation}
+
+\MacroFone{} is emphasized because it averages class-level F1 scores equally and is therefore suitable when class imbalance may affect accuracy. Accuracy, per-class precision, per-class recall, per-class F1, confusion matrices, and feature-importance artifacts are also recorded for analysis.
+
+Only report-grade runs are used for final paper claims. A report-grade run must complete the full evaluation pipeline, save expected artifacts and metadata, and contain no warnings that invalidate the evaluation.
+
+\subsection{Reproducibility and Multi-Seed Protocol}
+\label{subsec:reproducibility}
+
+The study distinguishes fixed-seed reproducibility from multi-seed reporting. Repeating a full run with the same random state verifies deterministic reproducibility under the same configuration. In contrast, multi-seed reporting evaluates whether the conclusion remains stable across different random states and group-aware splits.
+
+The report-grade multi-seed analysis uses five random states: 42, 2026, 2203, 1512, and 999. The same model comparison and group-aware evaluation protocol are applied for each random state.

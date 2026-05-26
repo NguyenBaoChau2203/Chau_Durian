@@ -1,0 +1,14 @@
+\section{Limitations}
+\label{sec:limitations}
+
+The present study has several important limitations.
+
+First, the current groups may correspond to source file and source column identifiers rather than verified physical fruit identifiers. Therefore, the correct interpretation of the holdout evaluation is performance on unseen groups or unseen signals under the current group definition, not confirmed performance on unseen physical fruits.
+
+Second, the dataset is closer to a controlled or provided dataset than a broad field-deployment dataset. Cross-device, cross-session, cross-location, and field validation are still needed before deployment-oriented claims can be made.
+
+Third, the normalization ablation suggests that amplitude- and energy-related information contributes to classification performance. This may be meaningful under the current dataset, but it also creates possible sensitivity to tapping force, microphone position, device characteristics, and recording conditions.
+
+Fourth, clipping is class-dependent in the current data. Because clipping rates differ across classes, signal quality should be controlled more carefully in future collection and validation.
+
+Finally, the group-aware protocol reduces window-level leakage risk by keeping windows from the same group together during splitting. It does not eliminate all possible leakage risk, especially if unverified acquisition factors or repeated physical fruits are shared across groups.

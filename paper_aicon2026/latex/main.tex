@@ -1,0 +1,47 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+\usepackage[numbers,sort&compress]{natbib}
+
+% Class-label macros use ASCII transliterations so this starter compiles with
+% common pdfLaTeX setups. Replace with the official Vietnamese labels if the
+% final venue template supports them.
+\newcommand{\ClassXanh}{\texttt{Xanh}}
+\newcommand{\ClassChin}{\texttt{Chin}}
+\newcommand{\ClassVuaChin}{\texttt{Vua chin}}
+\newcommand{\MacroFone}{macro-F1}
+
+\title{Leakage-Aware Acoustic Signal Processing for Non-Destructive Durian Ripeness Classification Using Machine Learning}
+\author{TODO: Author names and affiliations}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+This paper studies non-destructive durian ripeness classification from tapping-acoustic signals using an acoustic signal-processing and machine-learning pipeline. Each signal is segmented into fixed-length windows and represented using handcrafted raw-domain and discrete-wavelet-transform-derived statistical features. To reduce window-level leakage risk, model evaluation uses a group-aware holdout split and group-aware cross-validation, with scaling and SMOTE applied only within training folds. Random Forest, SVM with an RBF kernel, and XGBoost are compared under the same protocol. Across five report-grade full runs with GPU-accelerated XGBoost, XGBoost with SMOTE was consistently selected as the best-performing model, reaching a holdout \MacroFone{} of $87.96 \pm 1.06\%$ under the current dataset and group-aware evaluation protocol. The results indicate promising feasibility, while further fruit-level grouping, cross-session validation, and signal-quality control remain necessary before deployment-oriented claims can be made.
+\end{abstract}
+
+\noindent\textbf{Keywords:} acoustic signal processing; durian ripeness classification; non-destructive testing; discrete wavelet transform; group-aware validation; leakage-aware machine learning
+
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_methodology}
+\input{sections/04_experiments}
+\input{sections/05_results}
+\input{sections/06_limitations}
+\input{sections/07_conclusion}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

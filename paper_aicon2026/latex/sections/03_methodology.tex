@@ -1,0 +1,68 @@
+\section{Methodology}
+\label{sec:methodology}
+
+\subsection{Pipeline Overview}
+\label{subsec:pipeline-overview}
+
+This study proposes a leakage-aware acoustic signal-processing pipeline for non-destructive durian ripeness classification from tapping-acoustic signals. The pipeline converts raw CSV-based acoustic recordings into fixed-length windows, extracts handcrafted raw-domain and wavelet-domain features, and evaluates machine-learning models under a group-aware protocol designed to reduce window-level data leakage.
+
+The processing flow is:
+
+\begin{enumerate}
+    \item load all valid acoustic signal columns from raw CSV files;
+    \item segment each signal column into 2048-sample windows;
+    \item apply a three-level DWT using the Daubechies-2 (\texttt{db2}) wavelet;
+    \item compute a 69-dimensional handcrafted feature vector;
+    \item apply a feature whitelist so that metadata-like columns are excluded from the model input;
+    \item perform group-aware holdout splitting and group-aware cross-validation;
+    \item compare Random Forest, SVM-RBF, and XGBoost using fold-local preprocessing and model selection by \MacroFone{}.
+\end{enumerate}
+
+\subsection{Acoustic Windowing}
+\label{subsec:windowing}
+
+The raw input data consist of tapping-acoustic signals stored as numerical samples in CSV columns. The current pipeline loads all valid signal columns rather than a small manual subset. Each signal column is segmented into fixed-length windows of 2048 samples. This produces a consistent input length for feature extraction and increases the number of training examples available to the machine-learning models.
+
+Because multiple windows may originate from the same source signal or source column, a random window-level split can cause related samples to appear in both training and testing partitions. Each generated window is therefore associated with a group identifier. Subsequent holdout splitting and cross-validation use this group identifier so that windows from the same group are not divided across evaluation partitions.
+
+\subsection{DWT-Based Feature Engineering}
+\label{subsec:dwt-features}
+
+For each 2048-sample acoustic window, the pipeline applies a three-level DWT using the \texttt{db2} wavelet. The decomposition produces one approximation coefficient band and three detail coefficient bands, denoted as \texttt{cA3}, \texttt{cD3}, \texttt{cD2}, and \texttt{cD1}. These bands provide a multi-resolution representation of the tapping signal, allowing the feature extractor to summarize lower-frequency structure and higher-frequency transient components.
+
+The DWT itself does not directly produce the final 69 features. Instead, it decomposes each acoustic window into coefficient bands, after which handcrafted statistics are computed from both the raw signal and the DWT coefficient bands. The feature vector contains:
+
+\begin{itemize}
+    \item 5 raw-domain features: energy, root mean square (RMS), zero-crossing rate, skewness, and kurtosis;
+    \item 60 DWT coefficient statistics: 15 statistical descriptors computed for each of the four coefficient bands;
+    \item 4 energy-ratio features describing relative energy distribution across the DWT bands.
+\end{itemize}
+
+Thus, the feature dimensionality is $5 + (4 \times 15) + 4 = 69$.
+
+\subsection{Leakage-Aware Feature Construction}
+\label{subsec:feature-whitelist}
+
+To reduce metadata leakage, the model input matrix is built using a feature whitelist. Only acoustic features derived from the raw-domain signal and DWT coefficients are included. Columns that encode labels, source identifiers, group identifiers, file names, or other metadata-like information are excluded from model input.
+
+This design is important because metadata-like fields may correlate with class labels or collection conditions without representing acoustic evidence. The whitelist therefore separates acoustic feature construction from run bookkeeping and dataset identifiers.
+
+\subsection{Group-Aware Evaluation Protocol}
+\label{subsec:group-aware-evaluation}
+
+The evaluation protocol is designed to reduce window-level leakage risk. First, an 80/20 group-aware holdout split is used, ensuring that windows from the same group do not appear in both the training and holdout test partitions. The training partition is then evaluated using five-fold StratifiedGroupKFold cross-validation. This strategy attempts to preserve class balance while maintaining group separation between folds.
+
+Preprocessing is performed in a fold-local manner. StandardScaler is fitted only on the training portion of each fold and then applied to the corresponding validation fold. SMOTE is also applied only to the training portion of each fold and is never fitted on validation or holdout test data. The same principle is applied before final holdout testing: preprocessing and resampling are learned from the training partition only, and the holdout set remains untouched until final evaluation.
+
+\subsection{Model Training and Selection}
+\label{subsec:model-training}
+
+Three machine-learning model families are compared under the same evaluation protocol:
+
+\begin{itemize}
+    \item Random Forest, used as an ensemble baseline for handcrafted tabular features;
+    \item SVM with an RBF kernel, used as a classical nonlinear comparator;
+    \item XGBoost, used as a gradient-boosted tree model for nonlinear feature interactions.
+\end{itemize}
+
+The best model is selected according to \MacroFone{}, which gives equal weight to all classes and is more informative than accuracy when class imbalance is present. After cross-validation-based model selection, the selected model is trained on the full training partition and evaluated once on the group-aware holdout test set.
