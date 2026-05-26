@@ -1,0 +1,4 @@
+Model,Accuracy (%),F1-Macro (%),Precision (%),Recall (%)
+Random Forest + SMOTE,83.86 +/- 2.30,83.82 +/- 2.34,84.03,83.78
+SVM (RBF) + SMOTE,79.21 +/- 2.49,79.37 +/- 2.49,79.97,79.16
+XGBoost + SMOTE,87.79 +/- 1.68,87.79 +/- 1.70,87.95,87.74
