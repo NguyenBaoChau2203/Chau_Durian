@@ -63,7 +63,7 @@ Table~\ref{tab:multi-seed-runs} reports five complete experimental runs with dif
     \label{tab:multi-seed-runs}
     \begin{tabular}{rlrrr}
         \toprule
-        Seed & Best model & Holdout acc. & Holdout \MacroFone{} & CV \MacroFone{} \\
+        Seed & Best model & Holdout accuracy & Holdout \MacroFone{} & CV \MacroFone{} \\
         \midrule
         42 & XGBoost + SMOTE & 87.61 & 87.67 & 87.57 \\
         2026 & XGBoost + SMOTE & 86.70 & 86.71 & 87.39 \\
@@ -95,7 +95,7 @@ The aggregate results in Table~\ref{tab:multi-seed-aggregate} show a holdout \Ma
 \subsection{Normalization Ablation}
 \label{subsec:ablation}
 
-Table~\ref{tab:normalization-ablation} summarizes an auxiliary v4 signal-normalization ablation. This experiment used RandomForestClassifier with 100 trees and did not use SMOTE. The reported 84.09\% value for the original feature configuration is pooled five-fold \MacroFone{} from this RF-based ablation, not a holdout \MacroFone{}. It is therefore not directly comparable to the main XGBoost + SMOTE holdout \MacroFone{} of 87.67\%.
+Table~\ref{tab:normalization-ablation} summarizes an auxiliary signal-normalization ablation. This experiment used RandomForestClassifier with 100 trees and did not use SMOTE. The reported 84.09\% value for the original feature configuration is pooled five-fold \MacroFone{} from this RF-based ablation, not a holdout \MacroFone{}. It is therefore not directly comparable to the main XGBoost + SMOTE holdout \MacroFone{} of 87.67\%.
 
 \begin{table}[H]
     \centering
@@ -119,15 +119,15 @@ These results suggest that amplitude- and energy-related information contributes
 \subsection{Signal Quality and Clipping}
 \label{subsec:signal-quality}
 
-Signal clipping was not uniformly distributed across classes. As shown in Table~\ref{tab:clipping-analysis}, the observed clipping rate was much lower for \ClassXanh{} than for \ClassChin{} and \ClassVuaChin{}. This pattern should be treated as signal-quality evidence and a limitation, not as an already controlled source of variation.
+Signal clipping was not uniformly distributed across classes. As shown in Table~\ref{tab:clipping-analysis}, the observed high-clipping window rate, defined as the percentage of windows with \texttt{clip\_ratio} greater than 5\%, was much lower for \ClassXanh{} than for \ClassChin{} and \ClassVuaChin{}. This pattern should be treated as signal-quality evidence and a limitation, not as an already controlled source of variation.
 
 \begin{table}[H]
     \centering
-    \caption{Observed clipping rate by class.}
+    \caption{Observed high-clipping window rate by class, where high clipping denotes windows with \texttt{clip\_ratio} greater than 5\%.}
     \label{tab:clipping-analysis}
     \begin{tabular}{lr}
         \toprule
-        Class & Clipping rate (\%) \\
+        Class & High-clipping windows (\%) \\
         \midrule
         \ClassXanh{} & 1.46 \\
         \ClassChin{} & 13.11 \\

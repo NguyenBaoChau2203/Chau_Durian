@@ -68,7 +68,7 @@ The processing flow is:
 
 The raw input data consist of tapping-acoustic signals stored as numerical samples in CSV columns. The current pipeline loads all valid signal columns rather than a small manual subset. Each signal column is segmented into fixed-length windows of 2048 samples. This produces a consistent input length for feature extraction and increases the number of training examples available to the machine-learning models.
 
-Each signal column contains 198,000 samples. Based on the dataset provider's information that each signal corresponds to an 8-second acquisition, the sampling frequency of the current repository data is derived as 198,000 / 8 = 24,750 Hz. The 8-second duration was communicated by the dataset provider but is not independently verifiable from the preserved repository metadata. Because the original acquisition metadata were not fully preserved in the current repository, this value is reported as a derived sampling frequency for the present data representation.
+Each signal column contains 198,000 samples. Based on the dataset provider's information that each signal corresponds to an 8-second acquisition, the implied sampling frequency is approximately 24,750 Hz (derived as 198,000 samples divided by 8 s), though this value depends on unverified duration information communicated by the dataset provider that is not independently verifiable from the preserved repository metadata. Because the original acquisition metadata were not fully preserved in the current repository, this value is reported as a derived sampling frequency for the present data representation.
 
 Because multiple windows may originate from the same source signal or source column, a random window-level split can cause related samples to appear in both training and testing partitions. Each generated window is therefore associated with a group identifier. Subsequent holdout splitting and cross-validation use this group identifier so that windows from the same group are not divided across evaluation partitions.
 
@@ -93,7 +93,7 @@ Thus, the feature dimensionality is $5 + (4 \times 15) + 4 = 69$.
 
 Figure~\ref{fig:dwt_feature_construction} summarizes how the raw-domain, DWT-domain, and energy-ratio features form the final 69-dimensional feature vector.
 
-\begin{figure}[!htbp]
+\begin{figure}[H]
     \centering
     \resizebox{\linewidth}{!}{%
     \begin{tikzpicture}[

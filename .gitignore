@@ -31,6 +31,7 @@ wheels/
 Thumbs.db
 
 # IDEs
+.cursor/
 .vscode/
 .idea/
 .ai-context/journal/
@@ -53,3 +54,7 @@ experiments/run_history/**/*.joblib
 
 # External research/reference material kept out of Git and routine agent context
 external_research/
+
+# Pytest caches
+.pytest_cache/
+.pytest-tmp/

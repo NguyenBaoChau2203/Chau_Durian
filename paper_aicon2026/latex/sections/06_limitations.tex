@@ -9,6 +9,6 @@ The dataset also does not establish cross-device, cross-session, cross-location,
 
 The normalization ablation further suggests that amplitude- and energy-related information is useful for the present classification task. At the same time, such features may introduce sensitivity to tapping force, microphone position, recording device, and session-specific recording conditions. Future data collection should therefore include more controlled tapping procedures, calibrated or documented recording setups, and validation protocols that separate acquisition sessions and devices when such metadata are available.
 
-Finally, signal quality remains an important limitation. Clipping was class-dependent in the current data, with observed rates of 1.46\% for \ClassXanh{}, 13.11\% for \ClassChin{}, and 9.79\% for \ClassVuaChin{}. This pattern should be treated as evidence that recording-level quality control, clipping checks, and cross-session validation are necessary future work, rather than as an already controlled source of variation.
+Finally, signal quality remains an important limitation. High-clipping window rates were class-dependent in the current data, with observed rates of 1.46\% for \ClassXanh{}, 13.11\% for \ClassChin{}, and 9.79\% for \ClassVuaChin{}, using the \texttt{clip\_ratio} greater than 5\% window-level threshold. This pattern should be treated as evidence that recording-level quality control, clipping checks, and cross-session validation are necessary future work, rather than as an already controlled source of variation.
 
 \FloatBarrier
