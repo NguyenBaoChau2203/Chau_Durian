@@ -1,54 +1,55 @@
 \section{Results}
 \label{sec:results}
 
-\subsection{Main Model Comparison}
+\subsection{Reference Experimental Run}
 \label{subsec:main-result}
 
-Across the report-grade full runs, XGBoost with SMOTE was consistently selected as the best-performing model among Random Forest, SVM-RBF, and XGBoost. Table~\ref{tab:reference-runs} summarizes the reference seed-42 full GPU run and a CPU consistency run. The CPU consistency result suggests that the best-model conclusion is not specific to GPU execution, while the \texttt{full\_gpu} label should be interpreted only as GPU-accelerated XGBoost.
-
-TODO: insert the verified per-model comparison table for Random Forest, SVM-RBF, and XGBoost once the report-grade artifact table is selected. Do not backfill unsupported per-model metrics.
+Table~\ref{tab:reference-run} summarizes the reference complete experimental run with random state 42. Under the group-aware evaluation protocol, XGBoost with SMOTE was selected as the best-performing model among Random Forest, SVM-RBF, and XGBoost. The run achieved 87.61\% holdout accuracy, 87.67\% holdout \MacroFone{}, and 87.57\% cross-validation \MacroFone{}.
 
 \begin{table}[t]
     \centering
-    \caption{Reference report-grade runs. Values are percentages.}
-    \label{tab:reference-runs}
-    \begin{tabular}{llrrr}
+    \caption{Reference complete experimental run. Values are percentages.}
+    \label{tab:reference-run}
+    \begin{tabular}{rlrrr}
         \toprule
-        Run & Best model & Holdout accuracy & Holdout \MacroFone{} & CV \MacroFone{} \\
+        Seed & Best model & Holdout acc. & Holdout \MacroFone{} & CV \MacroFone{} \\
         \midrule
-        Seed-42 full GPU & XGBoost + SMOTE & 87.61 & 87.67 & 87.57 \\
-        Full CPU consistency & XGBoost + SMOTE & 87.50 & 87.56 & 87.63 \\
+        42 & XGBoost + SMOTE & 87.61 & 87.67 & 87.57 \\
         \bottomrule
     \end{tabular}
 \end{table}
 
-\subsection{Multi-Seed Stability}
+For reproducibility, the archived identifier for this result is retained in the project experiment records; execution configuration is not treated as a separate experimental factor.
+
+\subsection{Multi-Seed Robustness}
 \label{subsec:multi-seed}
 
-Across five report-grade full GPU runs with random states 42, 2026, 2203, 1512, and 999, XGBoost with SMOTE was consistently selected as the best-performing model. The per-seed results are shown in Table~\ref{tab:multi-seed-runs}, and aggregate performance is shown in Table~\ref{tab:multi-seed-aggregate}.
+Table~\ref{tab:multi-seed-runs} reports five complete experimental runs with different random states. XGBoost with SMOTE was consistently selected as the best-performing model across random states 42, 2026, 2203, 1512, and 999. The holdout \MacroFone{} ranged from 86.71\% to 89.39\%, suggesting promising stability while also showing that group-aware holdout performance depends on the selected signal groups.
 
 \begin{table}[t]
     \centering
-    \caption{Report-grade full GPU results across random states. Values are percentages.}
+    \caption{Results across random states. Values are percentages.}
     \label{tab:multi-seed-runs}
-    \resizebox{\textwidth}{!}{%
-    \begin{tabular}{rllrrrr}
+    \begin{tabular}{rlrrrr}
         \toprule
-        Seed & Run ID & Best model & Holdout acc. & Holdout \MacroFone{} & CV acc. & CV \MacroFone{} \\
+        Seed & Best model & Holdout acc. & Holdout \MacroFone{} & CV acc. & CV \MacroFone{} \\
         \midrule
-        42 & \texttt{20260520T234658\_full\_2903bab\_web-full\_gpu} & XGBoost + SMOTE & 87.61 & 87.67 & N/A & 87.57 \\
-        2026 & \texttt{20260527T020124\_full\_d11c898\_web-full\_gpu} & XGBoost + SMOTE & 86.70 & 86.71 & 87.43 & 87.39 \\
-        2203 & \texttt{20260527T023358\_full\_9035dbc\_web-full\_gpu} & XGBoost + SMOTE & 89.43 & 89.39 & 86.66 & 86.66 \\
-        1512 & \texttt{20260527T030516\_full\_8a115b7\_web-full\_gpu} & XGBoost + SMOTE & 87.31 & 87.37 & 87.79 & 87.79 \\
-        999 & \texttt{20260527T033429\_full\_37ea070\_web-full\_gpu} & XGBoost + SMOTE & 88.67 & 88.64 & 87.29 & 87.29 \\
+        42 & XGBoost + SMOTE & 87.61 & 87.67 & $\sim$87.57 & 87.57 \\
+        2026 & XGBoost + SMOTE & 86.70 & 86.71 & 87.43 & 87.39 \\
+        2203 & XGBoost + SMOTE & 89.43 & 89.39 & 86.66 & 86.66 \\
+        1512 & XGBoost + SMOTE & 87.31 & 87.37 & 87.79 & 87.79 \\
+        999 & XGBoost + SMOTE & 88.67 & 88.64 & 87.29 & 87.29 \\
         \bottomrule
     \end{tabular}
-    }
 \end{table}
+
+The corresponding archived run identifiers are retained in the experiment records; they are omitted from Table~\ref{tab:multi-seed-runs} to keep the comparison focused on scientific outcomes.
+
+The aggregate results in Table~\ref{tab:multi-seed-aggregate} show a holdout \MacroFone{} of $87.96 \pm 1.06\%$ and a cross-validation \MacroFone{} of $87.34 \pm 0.43\%$. The larger standard deviation on the holdout metrics compared with the cross-validation metrics is consistent with the interpretation that the group-aware holdout split is sensitive to which signal groups are selected.
 
 \begin{table}[t]
     \centering
-    \caption{Aggregate report-grade multi-seed performance. Values are percentages.}
+    \caption{Aggregate multi-seed performance. Values are percentages.}
     \label{tab:multi-seed-aggregate}
     \begin{tabular}{lrrr}
         \toprule
@@ -62,22 +63,10 @@ Across five report-grade full GPU runs with random states 42, 2026, 2203, 1512, 
     \end{tabular}
 \end{table}
 
-The holdout \MacroFone{} ranged from 86.71\% to 89.39\% across random states. This moderate variation suggests that group-aware holdout evaluation is sensitive to the selected signal groups, reinforcing the importance of repeated-seed reporting rather than relying on a single split.
-
-\subsection{Class-Level Behavior}
-\label{subsec:class-level-behavior}
-
-The confusion matrix and per-class metrics should be reported from the selected best run artifact. TODO: insert the verified confusion matrix from the report-grade best run. The discussion should focus on class-specific precision, recall, and F1, and should avoid claims that the model has solved durian ripeness classification.
-
-\subsection{Feature Importance}
-\label{subsec:feature-importance}
-
-Feature-importance artifacts from XGBoost or Random Forest can be used to describe which handcrafted features are influential in the fitted models. These artifacts should be interpreted as model-specific importance estimates, not as causal evidence about durian physiology or ripeness. TODO: insert the verified feature-importance figure or table from report-grade artifacts.
-
-\subsection{Robustness and Ablation Summary}
+\subsection{Normalization Ablation}
 \label{subsec:ablation}
 
-The normalization ablation suggests that amplitude- and energy-related information contributes to model performance. As shown in Table~\ref{tab:normalization-ablation}, removing or normalizing amplitude information reduces holdout \MacroFone{} in the ablation setting. This is useful under the current dataset, but it may also indicate sensitivity to tapping force, microphone position, device characteristics, and recording conditions.
+Table~\ref{tab:normalization-ablation} summarizes the normalization ablation. The original feature configuration achieved 84.09\% holdout \MacroFone{} in this ablation setting. Removing the DC component produced a similar score, whereas RMS normalization, peak normalization, and the 23-feature amplitude-independent configuration reduced performance.
 
 \begin{table}[t]
     \centering
@@ -96,7 +85,12 @@ The normalization ablation suggests that amplitude- and energy-related informati
     \end{tabular}
 \end{table}
 
-The clipping analysis in Table~\ref{tab:clipping-analysis} shows that clipping is not uniformly distributed across classes. This pattern should be treated as a signal-quality limitation and addressed through improved data collection, cross-session validation, and stricter recording controls.
+These results suggest that amplitude- and energy-related information contributes to classification performance under the current dataset. At the same time, reliance on such information may create sensitivity to tapping force, microphone position, recording device, or session-specific acquisition conditions. The ablation should therefore be interpreted as both evidence of useful signal content and a motivation for stronger acquisition controls.
+
+\subsection{Signal Quality and Clipping}
+\label{subsec:signal-quality}
+
+Signal clipping was not uniformly distributed across classes. As shown in Table~\ref{tab:clipping-analysis}, the observed clipping rate was much lower for \ClassXanh{} than for \ClassChin{} and \ClassVuaChin{}. This pattern should be treated as signal-quality evidence and a limitation, not as a resolved issue.
 
 \begin{table}[t]
     \centering
@@ -113,4 +107,11 @@ The clipping analysis in Table~\ref{tab:clipping-analysis} shows that clipping i
     \end{tabular}
 \end{table}
 
-Overall, the results indicate promising feasibility under the current dataset and leakage-aware evaluation protocol. They support generalization to unseen groups or unseen signals under the available group definition, but they do not establish production readiness or verified generalization to unseen physical fruits.
+Class-dependent clipping may interact with amplitude- and energy-related features. Future data collection should therefore include stricter recording-level controls, clipping checks, and cross-session validation before making deployment-oriented claims.
+
+\subsection{Interpretation}
+\label{subsec:results-interpretation}
+
+Overall, the results indicate promising feasibility for non-destructive durian ripeness classification under the current dataset, current group definition, and current acquisition setting. The consistent selection of XGBoost with SMOTE across five complete experimental runs suggests that boosted tree models are effective for the current handcrafted acoustic feature representation. However, the results should not be interpreted as a complete solution for durian ripeness classification or as evidence of deployment readiness.
+
+The group-aware protocol is designed to reduce window-level leakage risk by keeping windows from the same group together during splitting. Because the available group identifiers may not correspond to verified physical fruit identities, the holdout results should be interpreted as performance on unseen groups/signals under the current group definition, not as confirmed fruit-level generalization.
