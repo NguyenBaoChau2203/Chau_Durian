@@ -55,7 +55,7 @@ Table~\ref{tab:reference-run} summarizes the reference complete experimental run
 \subsection{Multi-Seed Robustness}
 \label{subsec:multi-seed}
 
-Table~\ref{tab:multi-seed-runs} reports five complete experimental runs with different random states. XGBoost with SMOTE was consistently selected as the best-performing model across random states 42, 2026, 2203, 1512, and 999. The holdout \MacroFone{} ranged from 86.71\% to 89.39\%, suggesting promising stability while also showing that group-aware holdout performance depends on the selected signal groups.
+Table~\ref{tab:multi-seed-runs} reports five complete experimental runs with different random states. XGBoost with SMOTE was consistently selected as the best-performing model across random states 42, 2026, 2203, 1512, and 999. The holdout \MacroFone{} ranged from 86.71\% to 89.39\%. The range across seeds reflects sensitivity to group assignment under the current protocol rather than confirming stability across broader conditions.
 
 \begin{table}[H]
     \centering
@@ -95,7 +95,7 @@ The aggregate results in Table~\ref{tab:multi-seed-aggregate} show a holdout \Ma
 \subsection{Normalization Ablation}
 \label{subsec:ablation}
 
-Table~\ref{tab:normalization-ablation} summarizes an auxiliary signal-normalization ablation. This experiment used RandomForestClassifier with 100 trees and did not use SMOTE. The reported 84.09\% value for the original feature configuration is pooled five-fold \MacroFone{} from this RF-based ablation, not a holdout \MacroFone{}. It is therefore not directly comparable to the main XGBoost + SMOTE holdout \MacroFone{} of 87.67\%.
+Table~\ref{tab:normalization-ablation} summarizes an auxiliary signal-normalization ablation. This experiment used RandomForestClassifier with 100 trees and did not use SMOTE. The reported 84.09\% value for the original feature configuration is pooled five-fold \MacroFone{} from this RF-based ablation, not a holdout \MacroFone{}. It is therefore not directly comparable to the main XGBoost + SMOTE holdout \MacroFone{} of 87.67\%. This ablation is retained as an auxiliary exploratory diagnostic because it was run under a lighter RF-based configuration, and it is not intended as a direct ablation of the final XGBoost + SMOTE model.
 
 \begin{table}[H]
     \centering
@@ -114,12 +114,12 @@ Table~\ref{tab:normalization-ablation} summarizes an auxiliary signal-normalizat
     \end{tabular}
 \end{table}
 
-These results suggest that amplitude- and energy-related information contributes to classification performance under the current dataset. At the same time, reliance on such information may create sensitivity to tapping force, microphone position, recording device, or session-specific acquisition conditions. The ablation should therefore be interpreted as both evidence of useful signal content and a motivation for stronger acquisition controls.
+These results suggest that amplitude- and energy-related information contributes to classification performance under the current dataset. At the same time, reliance on such information may create sensitivity to tapping force, microphone position, recording device, or session-specific acquisition conditions. The ablation is consistent with amplitude- and energy-related features contributing under this RF-based configuration, and it motivates stronger acquisition controls in future work; it should not be interpreted as causal evidence about the main XGBoost model's feature reliance.
 
 \subsection{Signal Quality and Clipping}
 \label{subsec:signal-quality}
 
-Signal clipping was not uniformly distributed across classes. As shown in Table~\ref{tab:clipping-analysis}, the observed high-clipping window rate, defined as the percentage of windows with \texttt{clip\_ratio} greater than 5\%, was much lower for \ClassXanh{} than for \ClassChin{} and \ClassVuaChin{}. This pattern should be treated as signal-quality evidence and a limitation, not as an already controlled source of variation.
+Signal clipping was not uniformly distributed across classes. As shown in Table~\ref{tab:clipping-analysis}, the observed high-clipping window rate, defined as the percentage of windows with \texttt{clip\_ratio} greater than 5\%, was much lower for \ClassXanh{} than for \ClassChin{} and \ClassVuaChin{}. This class-dependent high-clipping pattern should be treated as an uncontrolled acquisition confound and a limitation, not as a controlled or interpretable source of variation.
 
 \begin{table}[H]
     \centering
@@ -141,7 +141,7 @@ Class-dependent clipping may interact with amplitude- and energy-related feature
 \subsection{Interpretation}
 \label{subsec:results-interpretation}
 
-Overall, the results indicate promising feasibility for non-destructive durian ripeness classification under the current dataset, current group definition, and current acquisition setting. The consistent selection of XGBoost with SMOTE across five complete experimental runs suggests that boosted tree models are effective for the current handcrafted acoustic feature representation. However, the results should not be interpreted as a complete solution for durian ripeness classification or as evidence of readiness for broader use.
+Overall, the results indicate that the proposed pipeline achieves non-trivial classification performance for non-destructive durian ripeness classification under the current dataset, current group definition, and current acquisition setting. The consistent selection of XGBoost with SMOTE across five complete experimental runs suggests that boosted-tree models performed best among the compared model families for the current handcrafted acoustic feature representation. However, the results should not be interpreted as a complete solution for durian ripeness classification or as evidence of readiness for broader use.
 
 The group-aware protocol is designed to reduce window-level leakage risk by keeping windows from the same group together during splitting. Because the available group identifiers may not correspond to verified physical fruit identities, the holdout results should be interpreted as performance on unseen groups/signals under the current group definition, not as confirmed fruit-level generalization.
 
