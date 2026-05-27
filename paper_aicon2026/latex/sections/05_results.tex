@@ -37,6 +37,15 @@ Table~\ref{tab:reference-run} summarizes the reference complete experimental run
     \end{tabular}
 \end{table}
 
+The same holdout confusion matrix is visualized in Figure~\ref{fig:holdout_confusion_matrix}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.62\linewidth]{figures/confusion_matrix_holdout_seed42.png}
+  \caption{Holdout confusion matrix for the reference run using XGBoost + SMOTE under the group-aware holdout split.}
+  \label{fig:holdout_confusion_matrix}
+\end{figure}
+
 \begin{table}[H]
     \centering
     \caption{Cross-validation model comparison for the reference run. Values are percentages.}
