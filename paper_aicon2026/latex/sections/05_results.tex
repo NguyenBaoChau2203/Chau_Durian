@@ -1,3 +1,4 @@
+\FloatBarrier
 \section{Results}
 \label{sec:results}
 
@@ -19,8 +20,6 @@ Table~\ref{tab:reference-run} summarizes the reference complete experimental run
     \end{tabular}
 \end{table}
 
-For reproducibility, the archived identifier for this result is retained in the project experiment records; execution configuration is not treated as a separate experimental factor.
-
 \subsection{Multi-Seed Robustness}
 \label{subsec:multi-seed}
 
@@ -30,20 +29,18 @@ Table~\ref{tab:multi-seed-runs} reports five complete experimental runs with dif
     \centering
     \caption{Results across random states. Values are percentages.}
     \label{tab:multi-seed-runs}
-    \begin{tabular}{rlrrrr}
+    \begin{tabular}{rlrrr}
         \toprule
-        Seed & Best model & Holdout acc. & Holdout \MacroFone{} & CV acc. & CV \MacroFone{} \\
+        Seed & Best model & Holdout acc. & Holdout \MacroFone{} & CV \MacroFone{} \\
         \midrule
-        42 & XGBoost + SMOTE & 87.61 & 87.67 & $\sim$87.57 & 87.57 \\
-        2026 & XGBoost + SMOTE & 86.70 & 86.71 & 87.43 & 87.39 \\
-        2203 & XGBoost + SMOTE & 89.43 & 89.39 & 86.66 & 86.66 \\
-        1512 & XGBoost + SMOTE & 87.31 & 87.37 & 87.79 & 87.79 \\
-        999 & XGBoost + SMOTE & 88.67 & 88.64 & 87.29 & 87.29 \\
+        42 & XGBoost + SMOTE & 87.61 & 87.67 & 87.57 \\
+        2026 & XGBoost + SMOTE & 86.70 & 86.71 & 87.39 \\
+        2203 & XGBoost + SMOTE & 89.43 & 89.39 & 86.66 \\
+        1512 & XGBoost + SMOTE & 87.31 & 87.37 & 87.79 \\
+        999 & XGBoost + SMOTE & 88.67 & 88.64 & 87.29 \\
         \bottomrule
     \end{tabular}
 \end{table}
-
-The corresponding archived run identifiers are retained in the experiment records; they are omitted from Table~\ref{tab:multi-seed-runs} to keep the comparison focused on scientific outcomes.
 
 The aggregate results in Table~\ref{tab:multi-seed-aggregate} show a holdout \MacroFone{} of $87.96 \pm 1.06\%$ and a cross-validation \MacroFone{} of $87.34 \pm 0.43\%$. The larger standard deviation on the holdout metrics compared with the cross-validation metrics is consistent with the interpretation that the group-aware holdout split is sensitive to which signal groups are selected.
 
@@ -66,7 +63,7 @@ The aggregate results in Table~\ref{tab:multi-seed-aggregate} show a holdout \Ma
 \subsection{Normalization Ablation}
 \label{subsec:ablation}
 
-Table~\ref{tab:normalization-ablation} summarizes the normalization ablation. The original feature configuration achieved 84.09\% holdout \MacroFone{} in this ablation setting. Removing the DC component produced a similar score, whereas RMS normalization, peak normalization, and the 23-feature amplitude-independent configuration reduced performance.
+Table~\ref{tab:normalization-ablation} summarizes the normalization ablation. The original feature configuration achieved 84.09\% holdout \MacroFone{} in this ablation setting. Removing the DC component produced a comparable score, whereas RMS normalization, peak normalization, and the 23-feature amplitude-independent configuration reduced performance.
 
 \begin{table}[t]
     \centering

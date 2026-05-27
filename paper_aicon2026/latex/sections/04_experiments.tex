@@ -32,7 +32,7 @@ The current group definition is based on available signal-source information. Un
 
 The experiments compare Random Forest, SVM with an RBF kernel, and XGBoost. Each model is evaluated under the same group-aware splitting protocol. For model variants that use SMOTE, synthetic oversampling is applied only inside training folds and never before train/test splitting.
 
-Execution configuration is retained in the archived experiment records. Where GPU acceleration is used for XGBoost, it is treated as an implementation detail rather than a scientific condition; Random Forest, SVM, scaling, and resampling may still be CPU-based.
+Hardware acceleration is treated as an implementation detail rather than a scientific condition; Random Forest, SVM, scaling, and resampling may still be CPU-based.
 
 \subsection{Evaluation Metrics}
 \label{subsec:evaluation-metrics}
@@ -45,7 +45,7 @@ The main model-selection metric is \MacroFone{}. For three classes, it is comput
 
 \MacroFone{} is emphasized because it averages class-level F1 scores equally and is therefore suitable when class imbalance may affect accuracy. Accuracy, per-class precision, per-class recall, per-class F1, confusion matrices, and feature-importance artifacts are also recorded for analysis.
 
-Only complete experimental runs are used for final paper claims. A complete experimental run must finish the full evaluation pipeline, save expected artifacts and metadata, and contain no warnings that invalidate the evaluation.
+Only complete predefined evaluation runs are used for final paper claims. A complete predefined evaluation run must finish the full evaluation protocol and save the expected outputs.
 
 \subsection{Reproducibility and Multi-Seed Protocol}
 \label{subsec:reproducibility}
