@@ -91,6 +91,99 @@ The 15 DWT statistics computed for each coefficient band are Entropy, Mean, Vari
 
 Thus, the feature dimensionality is $5 + (4 \times 15) + 4 = 69$.
 
+Figure~\ref{fig:dwt_feature_construction} summarizes how the raw-domain, DWT-domain, and energy-ratio features form the final 69-dimensional feature vector.
+
+\begin{figure}[!htbp]
+    \centering
+    \resizebox{\linewidth}{!}{%
+    \begin{tikzpicture}[
+        box/.style={
+            draw=blue!45!black,
+            rounded corners=2pt,
+            fill=blue!4,
+            line width=0.6pt,
+            align=center,
+            font=\small,
+            inner sep=5pt
+        },
+        band/.style={
+            box,
+            font=\small\bfseries,
+            text width=1.25cm,
+            minimum height=0.62cm
+        },
+        statbox/.style={
+            draw=blue!45!black,
+            rounded corners=2pt,
+            fill=gray!5,
+            line width=0.6pt,
+            align=left,
+            font=\scriptsize,
+            inner sep=5pt
+        },
+        flow/.style={-{Latex[length=2.3mm]}, line width=0.65pt, draw=black!75},
+        mergeflow/.style={line width=0.65pt, draw=black!75}
+    ]
+        \node[box, text width=2.35cm, minimum height=0.95cm] (input) at (0,0) {2048-sample\\acoustic window};
+        \node[box, text width=2.15cm, minimum height=0.95cm] (dwt) at (3.0,0) {3-level DWT\\(\texttt{db2})};
+
+        \node[band] (ca3) at (5.15,1.35) {$cA_3$};
+        \node[band] (cd3) at (5.15,0.45) {$cD_3$};
+        \node[band] (cd2) at (5.15,-0.45) {$cD_2$};
+        \node[band] (cd1) at (5.15,-1.35) {$cD_1$};
+
+        \node[statbox] (stats) at (7.55,0) {%
+            \begin{tabular}{@{}l@{}}
+                \multicolumn{1}{c}{\textbf{15 statistics}}\\
+                \multicolumn{1}{c}{\textbf{per band}}\\[1pt]
+                Entropy\\
+                Mean\\
+                Variance\\
+                StdDev\\
+                Max\\
+                Min\\
+                Median\\
+                Energy\\
+                RMS\\
+                PeakToPeak\\
+                ZCR\\
+                Skewness\\
+                Kurtosis\\
+                MAD\\
+                IQR
+            \end{tabular}
+        };
+
+        \node[box, text width=2.75cm, minimum height=0.95cm] (dwtfeatures) at (10.55,0) {60 DWT-domain\\features};
+        \node[box, text width=5.35cm, minimum height=0.85cm] (rawfeatures) at (4.1,-3.05) {\textbf{5 raw-domain features}\\Energy, RMS, ZCR, Skewness, Kurtosis};
+        \node[box, text width=5.35cm, minimum height=0.75cm] (ratiofeatures) at (4.1,-4.15) {\textbf{4 energy-ratio features}};
+        \node[box, text width=11.35cm, minimum height=0.95cm, font=\footnotesize\bfseries] (finalfeatures) at (5.55,-5.75) {60 DWT-domain features + 5 raw-domain features\\+ 4 energy-ratio features = 69 handcrafted features};
+
+        \coordinate (merge) at (5.55,-4.95);
+
+        \draw[flow] (input.east) -- (dwt.west);
+        \draw[flow] (dwt.east) -- (ca3.west);
+        \draw[flow] (dwt.east) -- (cd3.west);
+        \draw[flow] (dwt.east) -- (cd2.west);
+        \draw[flow] (dwt.east) -- (cd1.west);
+        \draw[flow] (ca3.east) -- (stats.west |- ca3.east);
+        \draw[flow] (cd3.east) -- (stats.west |- cd3.east);
+        \draw[flow] (cd2.east) -- (stats.west |- cd2.east);
+        \draw[flow] (cd1.east) -- (stats.west |- cd1.east);
+        \draw[flow] (stats.east) -- (dwtfeatures.west);
+
+        \draw[flow] (input.south) |- (rawfeatures.west);
+        \draw[flow] (input.south) |- (ratiofeatures.west);
+        \draw[mergeflow] (dwtfeatures.south) |- (merge);
+        \draw[mergeflow] (rawfeatures.east) -| (merge);
+        \draw[mergeflow] (ratiofeatures.east) -| (merge);
+        \draw[flow] (merge) -- (finalfeatures.north);
+    \end{tikzpicture}%
+    }
+    \caption{Construction of the 69-dimensional handcrafted feature vector from raw-domain and DWT-domain acoustic statistics.}
+    \label{fig:dwt_feature_construction}
+\end{figure}
+
 \subsection{Leakage-Aware Feature Construction}
 \label{subsec:feature-whitelist}
 
