@@ -1,0 +1,166 @@
+\begin{thebibliography}{15}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Brookshire et~al.(2024)Brookshire, Kasper, Blauch, Wu, Glatt, Merrill,
+  Gerrol, Yoder, Quirk, and Lucero]{brookshireDataLeakageDeep2024}
+Geoffrey Brookshire, Jake Kasper, Nicholas~M. Blauch, Yunan~Charles Wu, Ryan
+  Glatt, David~A. Merrill, Spencer Gerrol, Keith~J. Yoder, Colin Quirk, and
+  Ch{\'e} Lucero.
+\newblock Data leakage in deep learning studies of translational {{EEG}}.
+\newblock \emph{Frontiers in Neuroscience}, 18:\penalty0 1373515, May 2024.
+\newblock ISSN 1662-453X.
+\newblock \doi{10.3389/fnins.2024.1373515}.
+
+\bibitem[Chawla et~al.(2002)Chawla, Bowyer, Hall, and
+  Kegelmeyer]{chawlaSMOTESyntheticMinority2002}
+N.~V. Chawla, K.~W. Bowyer, L.~O. Hall, and W.~P. Kegelmeyer.
+\newblock {{SMOTE}}: {{Synthetic Minority Over-sampling Technique}}.
+\newblock \emph{Journal of Artificial Intelligence Research}, 16:\penalty0
+  321--357, June 2002.
+\newblock ISSN 1076-9757.
+\newblock \doi{10.1613/jair.953}.
+
+\bibitem[Chen et~al.(2018)Chen, Yuan, and
+  Deng]{chenWatermelonRipenessDetection2018}
+Xuan Chen, Peipei Yuan, and Xiaoyan Deng.
+\newblock Watermelon ripeness detection by wavelet multiresolution
+  decomposition of acoustic impulse response signals.
+\newblock \emph{Postharvest Biology and Technology}, 142:\penalty0 135--141,
+  August 2018.
+\newblock ISSN 09255214.
+\newblock \doi{10.1016/j.postharvbio.2017.08.018}.
+
+\bibitem[Chen et~al.(2021)Chen, Liou, Ho, Tsai, Liu, and
+  Hwang]{chenNondestructiveAcousticScreening2021}
+Yenming~J. Chen, Yeong-Cheng Liou, Wen-Hsien Ho, Jinn-Tsong Tsai, Chia-Chuan
+  Liu, and Kao-Shing Hwang.
+\newblock Non-destructive acoustic screening of pineapple ripeness by
+  unsupervised machine learning and {{Wavelet Kernel}} methods.
+\newblock \emph{Science Progress}, 104\penalty0 (3\_suppl):\penalty0
+  00368504221110856, July 2021.
+\newblock ISSN 0036-8504, 2047-7163.
+\newblock \doi{10.1177/00368504221110856}.
+
+\bibitem[Demircio{\u
+  g}lu(2024)]{demirciogluApplyingOversamplingCrossvalidation2024}
+Aydin Demircio{\u g}lu.
+\newblock Applying oversampling before cross-validation will lead to high bias
+  in radiomics.
+\newblock \emph{Scientific Reports}, 14\penalty0 (1):\penalty0 11563, May 2024.
+\newblock ISSN 2045-2322.
+\newblock \doi{10.1038/s41598-024-62585-z}.
+
+\bibitem[Ditcharoen et~al.(2023)Ditcharoen, Sirisomboon, Saengprachatanarug,
+  Phuphaphud, Rittiron, Terdwongworakul, Malai, Saenphon, Panduangnate, and
+  Posom]{ditcharoenImprovingNondestructiveMaturity2023}
+Sirirak Ditcharoen, Panmanas Sirisomboon, Khwantri Saengprachatanarug, Arthit
+  Phuphaphud, Ronnarit Rittiron, Anupun Terdwongworakul, Chayuttapong Malai,
+  Chirawan Saenphon, Lalita Panduangnate, and Jetsada Posom.
+\newblock Improving the non-destructive maturity classification model for
+  durian fruit using near-infrared spectroscopy.
+\newblock \emph{Artificial Intelligence in Agriculture}, 7:\penalty0 35--43,
+  March 2023.
+\newblock ISSN 25897217.
+\newblock \doi{10.1016/j.aiia.2023.02.002}.
+
+\bibitem[Hammerla and Pl{\"o}tz(2015)]{hammerlaLetsNotStick2015}
+Nils~Y. Hammerla and Thomas Pl{\"o}tz.
+\newblock Let's (not) stick together: Pairwise similarity biases
+  cross-validation in activity recognition.
+\newblock In \emph{Proceedings of the 2015 {{ACM International Joint
+  Conference}} on {{Pervasive}} and {{Ubiquitous Computing}}}, pages
+  1041--1051, Osaka Japan, September 2015. ACM.
+\newblock ISBN 978-1-4503-3574-4.
+\newblock \doi{10.1145/2750858.2807551}.
+
+\bibitem[Li et~al.(2018)Li, Lecourt, and
+  Bishop]{liAdvancesNonDestructiveEarly2018}
+Bo~Li, Julien Lecourt, and Gerard Bishop.
+\newblock Advances in {{Non-Destructive Early Assessment}} of {{Fruit
+  Ripeness}} towards {{Defining Optimal Time}} of {{Harvest}} and {{Yield
+  Prediction}}---{{A Review}}.
+\newblock \emph{Plants}, 7\penalty0 (1):\penalty0 3, January 2018.
+\newblock ISSN 2223-7747.
+\newblock \doi{10.3390/plants7010003}.
+
+\bibitem[Liu et~al.(2025)Liu, Sun, Wang, Liu, Zhang, and
+  Fu]{liuNonDestructiveDetectionFruit2025}
+Jingyi Liu, Jun Sun, Yasong Wang, Xin Liu, Yingjie Zhang, and Haijun Fu.
+\newblock Non-{{Destructive Detection}} of {{Fruit Quality}}: {{Technologies}},
+  {{Applications}} and {{Prospects}}.
+\newblock \emph{Foods}, 14\penalty0 (12):\penalty0 2137, June 2025.
+\newblock ISSN 2304-8158.
+\newblock \doi{10.3390/foods14122137}.
+
+\bibitem[Nguyen et~al.(2025)Nguyen, Huynh, Duong, Nguyen, and
+  Tran]{nguyenMachineLearningBasedAcoustic2025}
+Huu-Phuoc Nguyen, Viet-Lam Huynh, Thanh-Phong Duong, Chanh-Nghiem Nguyen, and
+  Nhut-Thanh Tran.
+\newblock Machine {{Learning-Based Acoustic System}} for {{Maturity
+  Classification}} of {{Durian Fruit Before Harvesting}}.
+\newblock In Nguyen {Thai-Nghe}, Thanh-Nghi Do, and Salem Benferhat, editors,
+  \emph{Intelligent {{Systems}} and {{Data Science}}}, volume 2190, pages
+  33--46. Springer Nature Singapore, Singapore, 2025.
+\newblock ISBN 978-981-97-9612-0 978-981-97-9613-7.
+\newblock \doi{10.1007/978-981-97-9613-7_3}.
+
+\bibitem[Orkweha et~al.(2025)Orkweha, Phapatanaburi, Pinthurat, Makhonpas,
+  Pathonsuwan, Anchuen, Uthansakul, and
+  Uthansakul]{orkwehaRFAConvKANNovelDeep2025}
+Khwanjit Orkweha, Khomdet Phapatanaburi, Watcharakorn Pinthurat, Chaiwat
+  Makhonpas, Wongsathon Pathonsuwan, Patikorn Anchuen, Monthippa Uthansakul,
+  and Peerapong Uthansakul.
+\newblock {{RFAConv-KAN}}: {{A}} novel deep learning approach combining
+  receptive-field attention convolution and {{Kolmogorov-Arnold Network}} for
+  classifying durian ripeness from knocking sounds.
+\newblock \emph{Smart Agricultural Technology}, 12:\penalty0 101625, December
+  2025.
+\newblock ISSN 27723755.
+\newblock \doi{10.1016/j.atech.2025.101625}.
+
+\bibitem[Phoophuangpairoj(2013)]{phoophuangpairojComputerizedUnripeRipe2013}
+Rong Phoophuangpairoj.
+\newblock Computerized {{Unripe}} and {{Ripe Durian Striking Sound Recognition
+  Using Syllable-Based HMMs}}.
+\newblock \emph{Applied Mechanics and Materials}, 446--447:\penalty0 927--935,
+  November 2013.
+\newblock ISSN 1662-7482.
+\newblock \doi{10.4028/www.scientific.net/AMM.446-447.927}.
+
+\bibitem[Phoophuangpairoj(2014)]{phoophuangpairojDurianRipenessStriking2014}
+Rong Phoophuangpairoj.
+\newblock Durian {{Ripeness Striking Sound Recognition Using N-gram Models}}
+  with {{N-best Lists}} and {{Majority Voting}}.
+\newblock In Sirapat Boonkrong, Herwig Unger, and Phayung Meesad, editors,
+  \emph{Recent {{Advances}} in {{Information}} and {{Communication
+  Technology}}}, volume 265, pages 167--176. Springer International Publishing,
+  Cham, 2014.
+\newblock ISBN 978-3-319-06537-3 978-3-319-06538-0.
+\newblock \doi{10.1007/978-3-319-06538-0_17}.
+
+\bibitem[Santos et~al.(2018)Santos, Soares, Abreu, Araujo, and
+  Santos]{santosCrossValidationImbalancedDatasets2018}
+Miriam~Seoane Santos, Jastin~Pompeu Soares, Pedro~Henriques Abreu, Helder
+  Araujo, and Joao Santos.
+\newblock Cross-{{Validation}} for {{Imbalanced Datasets}}: {{Avoiding
+  Overoptimistic}} and {{Overfitting Approaches}} [{{Research Frontier}}].
+\newblock \emph{IEEE Computational Intelligence Magazine}, 13\penalty0
+  (4):\penalty0 59--76, November 2018.
+\newblock ISSN 1556-603X, 1556-6048.
+\newblock \doi{10.1109/MCI.2018.2866730}.
+
+\bibitem[Timkhum and
+  Terdwongworakul(2012)]{timkhumNondestructiveClassificationDurian2012}
+Prakit Timkhum and Anupun Terdwongworakul.
+\newblock Non-destructive classification of durian maturity of `{{Monthong}}'
+  cultivar by means of visible spectroscopy of the spine.
+\newblock \emph{Journal of Food Engineering}, 112\penalty0 (4):\penalty0
+  263--267, October 2012.
+\newblock ISSN 02608774.
+\newblock \doi{10.1016/j.jfoodeng.2012.05.018}.
+
+\end{thebibliography}
