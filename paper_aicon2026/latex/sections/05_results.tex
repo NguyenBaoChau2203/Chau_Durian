@@ -90,7 +90,7 @@ These results suggest that amplitude- and energy-related information contributes
 \subsection{Signal Quality and Clipping}
 \label{subsec:signal-quality}
 
-Signal clipping was not uniformly distributed across classes. As shown in Table~\ref{tab:clipping-analysis}, the observed clipping rate was much lower for \ClassXanh{} than for \ClassChin{} and \ClassVuaChin{}. This pattern should be treated as signal-quality evidence and a limitation, not as a resolved issue.
+Signal clipping was not uniformly distributed across classes. As shown in Table~\ref{tab:clipping-analysis}, the observed clipping rate was much lower for \ClassXanh{} than for \ClassChin{} and \ClassVuaChin{}. This pattern should be treated as signal-quality evidence and a limitation, not as an already controlled source of variation.
 
 \begin{table}[t]
     \centering
@@ -107,11 +107,11 @@ Signal clipping was not uniformly distributed across classes. As shown in Table~
     \end{tabular}
 \end{table}
 
-Class-dependent clipping may interact with amplitude- and energy-related features. Future data collection should therefore include stricter recording-level controls, clipping checks, and cross-session validation before making deployment-oriented claims.
+Class-dependent clipping may interact with amplitude- and energy-related features. Future data collection should therefore include stricter recording-level controls, clipping checks, and cross-session validation before making broader-use claims.
 
 \subsection{Interpretation}
 \label{subsec:results-interpretation}
 
-Overall, the results indicate promising feasibility for non-destructive durian ripeness classification under the current dataset, current group definition, and current acquisition setting. The consistent selection of XGBoost with SMOTE across five complete experimental runs suggests that boosted tree models are effective for the current handcrafted acoustic feature representation. However, the results should not be interpreted as a complete solution for durian ripeness classification or as evidence of deployment readiness.
+Overall, the results indicate promising feasibility for non-destructive durian ripeness classification under the current dataset, current group definition, and current acquisition setting. The consistent selection of XGBoost with SMOTE across five complete experimental runs suggests that boosted tree models are effective for the current handcrafted acoustic feature representation. However, the results should not be interpreted as a complete solution for durian ripeness classification or as evidence of readiness for broader use.
 
 The group-aware protocol is designed to reduce window-level leakage risk by keeping windows from the same group together during splitting. Because the available group identifiers may not correspond to verified physical fruit identities, the holdout results should be interpreted as performance on unseen groups/signals under the current group definition, not as confirmed fruit-level generalization.
