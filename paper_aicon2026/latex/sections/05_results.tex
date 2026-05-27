@@ -5,7 +5,7 @@
 \subsection{Reference Experimental Run}
 \label{subsec:main-result}
 
-Table~\ref{tab:reference-run} summarizes the reference complete experimental run with random state 42. Under the group-aware evaluation protocol, XGBoost with SMOTE was selected as the best-performing model among Random Forest, SVM-RBF, and XGBoost. The run achieved 87.61\% holdout accuracy, 87.67\% holdout \MacroFone{}, and 87.57\% cross-validation \MacroFone{}.
+Table~\ref{tab:reference-run} summarizes the reference complete experimental run with random state 42. Under the group-aware evaluation protocol, XGBoost with SMOTE was selected as the best-performing model among Random Forest, SVM-RBF, and XGBoost. The run achieved 87.61\% holdout accuracy, 87.67\% holdout \MacroFone{}, and 87.57\% cross-validation \MacroFone{}. The cross-validation model comparison for this reference run is reported in Table~\ref{tab:model-comparison}.
 
 \begin{table}[H]
     \centering
@@ -99,7 +99,7 @@ Table~\ref{tab:normalization-ablation} summarizes an auxiliary v4 signal-normali
 
 \begin{table}[H]
     \centering
-    \caption{Normalization ablation from the auxiliary RF-based ablation experiment. Values are pooled five-fold macro-F1 percentages.}
+    \caption{Normalization ablation from the auxiliary RF-based ablation experiment. Values are pooled five-fold CV macro-F1 percentages; they are not directly comparable to the main XGBoost + SMOTE holdout macro-F1 results.}
     \label{tab:normalization-ablation}
     \begin{tabular}{lr}
         \toprule
