@@ -6,7 +6,7 @@
 
 The dataset contains 52,320 acoustic windows generated from 545 groups. The group-aware 80/20 holdout split produces 41,856 training windows from 436 groups and 10,464 holdout test windows from 109 groups. The classification task contains three ripeness classes: \ClassXanh{}, \ClassChin{}, and \ClassVuaChin{}.
 
-\begin{table}[t]
+\begin{table}[!htbp]
     \centering
     \caption{Dataset summary under the group-aware holdout split.}
     \label{tab:dataset-summary}
@@ -25,12 +25,46 @@ The dataset contains 52,320 acoustic windows generated from 545 groups. The grou
     \end{tabular}
 \end{table}
 
+\begin{table}[!htbp]
+    \centering
+    \caption{Class distribution under the group-aware holdout split.}
+    \label{tab:class-distribution}
+    \begin{tabular}{lrrr}
+        \toprule
+        Split & \ClassXanh{} & \ClassChin{} & \ClassVuaChin{} \\
+        \midrule
+        Total & 17,280 & 17,280 & 17,760 \\
+        Training & 13,824 & 13,824 & 14,208 \\
+        Holdout test & 3,456 & 3,456 & 3,552 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
 The current group definition is based on available signal-source information. Unless physical fruit identifiers are verified, the holdout test set should be described as containing unseen groups/signals under the current group definition, rather than confirmed physical fruit-level generalization.
 
 \subsection{Compared Methods}
 \label{subsec:compared-methods}
 
 The experiments compare Random Forest, SVM with an RBF kernel, and XGBoost. Each model is evaluated under the same group-aware splitting protocol. For model variants that use SMOTE, synthetic oversampling is applied only inside training folds and never before train/test splitting.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Model-comparison and preprocessing hyperparameters for the reference protocol.}
+    \label{tab:hyperparameters}
+    \small
+    \begin{tabular}{>{\raggedright\arraybackslash}p{0.28\linewidth}>{\raggedright\arraybackslash}p{0.62\linewidth}}
+        \toprule
+        Component & Parameters \\
+        \midrule
+        Random Forest + SMOTE & \texttt{n\_estimators=500}, \texttt{class\_weight=balanced}, \texttt{random\_state=42}, \texttt{n\_jobs=-1}; other defaults. \\
+        SVM-RBF + SMOTE & \texttt{kernel=rbf}, \texttt{class\_weight=balanced}, \texttt{probability=True}, \texttt{random\_state=42}, \texttt{C=1.0} default, \texttt{gamma=scale} default. \\
+        XGBoost + SMOTE & \texttt{n\_estimators=500}, \texttt{max\_depth=6}, \texttt{learning\_rate=0.1}, \texttt{eval\_metric=mlogloss}, \texttt{tree\_method=hist}, \texttt{n\_jobs=-1}, \texttt{random\_state=42}. \\
+        SMOTE & \texttt{random\_state=42}, \texttt{sampling\_strategy=auto} default, \texttt{k\_neighbors=5} default. \\
+        StandardScaler & Default parameters. \\
+        StratifiedGroupKFold & \texttt{n\_splits=5}, \texttt{shuffle=True}, \texttt{random\_state=42}. \\
+        \bottomrule
+    \end{tabular}
+\end{table}
 
 Hardware acceleration is treated as an implementation detail rather than a scientific condition; Random Forest, SVM, scaling, and resampling may still be CPU-based.
 

@@ -8,6 +8,51 @@ This study proposes a leakage-aware acoustic signal-processing pipeline for non-
 
 The processing flow is:
 
+\begin{figure}[!htbp]
+    \centering
+    \resizebox{\linewidth}{!}{%
+    \begin{tikzpicture}[
+        stage/.style={
+            draw,
+            rounded corners=2pt,
+            align=center,
+            font=\small,
+            text width=3.4cm,
+            minimum height=0.85cm
+        },
+        flow/.style={-{Latex[length=2.4mm]}, thick},
+        node distance=0.55cm and 0.6cm
+    ]
+        \node[stage] (raw) {Raw CSV\\signals};
+        \node[stage, right=of raw] (columns) {signal\\columns};
+        \node[stage, right=of columns] (windows) {2048-sample\\windows};
+        \node[stage, right=of windows] (dwt) {DWT \texttt{db2},\\level 3};
+
+        \node[stage, below=of dwt] (features) {69 handcrafted\\features};
+        \node[stage, left=of features] (whitelist) {feature\\whitelist};
+        \node[stage, left=of whitelist] (holdout) {80/20 group-aware\\holdout};
+        \node[stage, left=of holdout] (sgkf) {StratifiedGroupKFold\\on training groups};
+
+        \node[stage, below=of sgkf] (foldlocal) {fold-local\\StandardScaler + SMOTE};
+        \node[stage, right=of foldlocal] (models) {RF / SVM-RBF /\\XGBoost comparison};
+        \node[stage, right=of models] (final) {final holdout\\evaluation};
+
+        \draw[flow] (raw) -- (columns);
+        \draw[flow] (columns) -- (windows);
+        \draw[flow] (windows) -- (dwt);
+        \draw[flow] (dwt) -- (features);
+        \draw[flow] (features) -- (whitelist);
+        \draw[flow] (whitelist) -- (holdout);
+        \draw[flow] (holdout) -- (sgkf);
+        \draw[flow] (sgkf) -- (foldlocal);
+        \draw[flow] (foldlocal) -- (models);
+        \draw[flow] (models) -- (final);
+    \end{tikzpicture}%
+    }
+    \caption{Leakage-aware acoustic signal-processing and evaluation pipeline used in this study.}
+    \label{fig:pipeline}
+\end{figure}
+
 \begin{enumerate}
     \item load all valid acoustic signal columns from raw CSV files;
     \item segment each signal column into 2048-sample windows;
@@ -23,7 +68,11 @@ The processing flow is:
 
 The raw input data consist of tapping-acoustic signals stored as numerical samples in CSV columns. The current pipeline loads all valid signal columns rather than a small manual subset. Each signal column is segmented into fixed-length windows of 2048 samples. This produces a consistent input length for feature extraction and increases the number of training examples available to the machine-learning models.
 
+Each signal column contains 198,000 samples. Based on the dataset provider's information that each signal corresponds to an 8-second acquisition, the sampling frequency of the current repository data is derived as 198,000 / 8 = 24,750 Hz. Because the original acquisition metadata were not fully preserved in the current repository, this value is reported as a derived sampling frequency for the present data representation.
+
 Because multiple windows may originate from the same source signal or source column, a random window-level split can cause related samples to appear in both training and testing partitions. Each generated window is therefore associated with a group identifier. Subsequent holdout splitting and cross-validation use this group identifier so that windows from the same group are not divided across evaluation partitions.
+
+In the current dataset, each group identifier operationally corresponds to one signal column, so all windows generated from the same signal column share the same group and are kept within the same evaluation partition.
 
 \subsection{DWT-Based Feature Engineering}
 \label{subsec:dwt-features}
@@ -38,12 +87,14 @@ The DWT itself does not directly produce the final 69 features. Instead, it deco
     \item 4 energy-ratio features describing relative energy distribution across the DWT bands.
 \end{itemize}
 
+The 15 DWT statistics computed for each coefficient band are Entropy, Mean, Variance, StdDev, Max, Min, Median, Energy, RMS, PeakToPeak, ZCR, Skewness, Kurtosis, MAD, and IQR.
+
 Thus, the feature dimensionality is $5 + (4 \times 15) + 4 = 69$.
 
 \subsection{Leakage-Aware Feature Construction}
 \label{subsec:feature-whitelist}
 
-To reduce metadata leakage, the model input matrix is built using a feature whitelist. Only acoustic features derived from the raw-domain signal and DWT coefficients are included. Columns that encode labels, source identifiers, group identifiers, file names, or other metadata-like information are excluded from model input.
+To reduce metadata leakage, the model input matrix is built using a feature whitelist. Only acoustic features derived from the raw-domain signal and DWT coefficients are included. Columns that encode labels, source identifiers, group identifiers, file names, or other metadata-like information are excluded from model input (e.g., label columns, \texttt{source\_file}, \texttt{source\_column}, \texttt{group\_id}, and filename-like fields).
 
 This design is important because metadata-like fields may correlate with class labels or collection conditions without representing acoustic evidence. The whitelist therefore separates acoustic feature construction from run bookkeeping and dataset identifiers.
 
@@ -53,6 +104,8 @@ This design is important because metadata-like fields may correlate with class l
 The evaluation protocol is designed to reduce window-level leakage risk. First, an 80/20 group-aware holdout split is used, ensuring that windows from the same group do not appear in both the training and holdout test partitions. The training partition is then evaluated using five-fold StratifiedGroupKFold cross-validation. This strategy attempts to preserve class balance while maintaining group separation between folds.
 
 Preprocessing is performed in a fold-local manner. StandardScaler is fitted only on the training portion of each fold and then applied to the corresponding validation fold. SMOTE is also applied only to the training portion of each fold and is never fitted on validation or holdout test data. The same principle is applied before final holdout testing: preprocessing and resampling are learned from the training partition only, and the holdout set remains untouched until final evaluation.
+
+Although the global class distribution is approximately balanced, group-aware splitting can still produce fold-local imbalance depending on how signal groups are assigned to each fold; therefore, SMOTE is applied only within training folds to address possible fold-level imbalance without using validation or holdout information.
 
 \subsection{Model Training and Selection}
 \label{subsec:model-training}
