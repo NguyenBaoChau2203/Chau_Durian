@@ -105,11 +105,11 @@ The aggregate results in Table~\ref{tab:multi-seed-aggregate} show a holdout \Ma
 \subsection{Auxiliary RF-Based Normalization Ablation}
 \label{subsec:ablation}
 
-Table~\ref{tab:normalization-ablation} summarizes an auxiliary signal-normalization ablation. This experiment used RandomForestClassifier with 100 trees and did not use SMOTE. The reported 84.09\% value for the original feature configuration is pooled five-fold \MacroFone{} from this RF-based ablation, not a holdout \MacroFone{}. It is therefore not directly comparable to the main XGBoost + SMOTE holdout \MacroFone{} of 87.67\%. This ablation is retained as an auxiliary exploratory diagnostic because it was run under a lighter RF-based configuration, and it is not intended as a direct ablation of the final XGBoost + SMOTE model.
+Table~\ref{tab:normalization-ablation} summarizes an auxiliary signal-normalization ablation conducted under a lighter RF-based configuration; it should not be interpreted as a direct ablation of the main XGBoost + SMOTE model. This experiment used RandomForestClassifier with 100 trees and did not use SMOTE. The reported 84.09\% value for the original feature configuration is pooled five-fold \MacroFone{} from this RF-based ablation, not a holdout \MacroFone{}. It is therefore not directly comparable to the main XGBoost + SMOTE holdout \MacroFone{} of 87.67\%. This ablation is retained as an auxiliary exploratory diagnostic because it was run under a lighter RF-based configuration, and it is not intended as a direct ablation of the final XGBoost + SMOTE model.
 
 \begin{table}[H]
     \centering
-    \caption{Normalization ablation from the auxiliary RF-based ablation experiment. Values are pooled five-fold CV macro-F1 percentages; they are not directly comparable to the main XGBoost + SMOTE holdout macro-F1 results.}
+    \caption{Auxiliary RF-based normalization ablation. Values are pooled five-fold CV macro-F1 percentages; they are not directly comparable to the main XGBoost + SMOTE holdout macro-F1 results.}
     \label{tab:normalization-ablation}
     \begin{tabular}{lr}
         \toprule

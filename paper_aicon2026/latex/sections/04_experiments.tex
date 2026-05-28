@@ -66,16 +66,18 @@ The experiments compare Random Forest, SVM with an RBF kernel, and XGBoost. Each
     \end{tabular}
 \end{table}
 
-Hardware acceleration is treated as an implementation detail rather than a scientific condition; Random Forest, SVM, scaling, and resampling may still be CPU-based.
+Hardware acceleration is treated as an implementation detail rather than a scientific condition; Random Forest, SVM, scaling, and resampling may still be CPU-based. Experiments used scikit-learn version 1.8.0.
 
 \subsection{Evaluation Metrics}
 \label{subsec:evaluation-metrics}
 
-The main model-selection metric is \MacroFone{}. For three classes, it is computed as:
+The main model-selection metric is \MacroFone{}. In general, it is computed as:
 
 \begin{equation}
-    F_{1,\mathrm{macro}} = \frac{1}{3}\sum_{c=1}^{3} F_{1,c}.
+    F_{1,\mathrm{macro}} = \frac{1}{C}\sum_{c=1}^{C} F_{1,c}.
 \end{equation}
+
+Here, $C=3$ for the three-class task in this study.
 
 \MacroFone{} is emphasized because it averages class-level F1 scores equally and is therefore suitable when class imbalance may affect accuracy. Accuracy, per-class precision, per-class recall, per-class F1, confusion matrices, and feature-importance artifacts are also recorded for analysis.
 
