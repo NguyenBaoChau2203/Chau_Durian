@@ -39,16 +39,16 @@ Table~\ref{tab:reference-run} summarizes the reference complete experimental run
 
 The same holdout confusion matrix is visualized in Figure~\ref{fig:holdout_confusion_matrix}.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
   \centering
-  \includegraphics[width=0.62\linewidth]{figures/confusion_matrix_holdout_seed42.png}
-  \caption{Holdout confusion matrix for the reference run using XGBoost + SMOTE under the group-aware holdout split.}
+  \includegraphics[width=0.38\linewidth]{figures/confusion_matrix_holdout_seed42.png}
+  \caption{Holdout confusion matrix for the reference run (seed 42) using XGBoost + SMOTE under the group-aware holdout split.}
   \label{fig:holdout_confusion_matrix}
 \end{figure}
 
 \begin{table}[H]
     \centering
-    \caption{Cross-validation model comparison for the reference run. Values are percentages.}
+    \caption{Cross-validation model comparison for the reference run (seed 42). \(\pm\) denotes standard deviation across the five cross-validation folds. Values are percentages.}
     \label{tab:model-comparison}
     \begin{tabular}{lrr}
         \toprule
@@ -61,6 +61,7 @@ The same holdout confusion matrix is visualized in Figure~\ref{fig:holdout_confu
     \end{tabular}
 \end{table}
 
+\FloatBarrier
 \subsection{Multi-Seed Robustness}
 \label{subsec:multi-seed}
 
@@ -87,7 +88,7 @@ The aggregate results in Table~\ref{tab:multi-seed-aggregate} show a holdout \Ma
 
 \begin{table}[H]
     \centering
-    \caption{Aggregate multi-seed performance. Values are percentages.}
+    \caption{Aggregate multi-seed performance across five complete experimental runs. \(\pm\) denotes standard deviation across the five random states. Values are percentages.}
     \label{tab:multi-seed-aggregate}
     \begin{tabular}{lrrr}
         \toprule
@@ -101,7 +102,7 @@ The aggregate results in Table~\ref{tab:multi-seed-aggregate} show a holdout \Ma
     \end{tabular}
 \end{table}
 
-\subsection{Normalization Ablation}
+\subsection{Auxiliary RF-Based Normalization Ablation}
 \label{subsec:ablation}
 
 Table~\ref{tab:normalization-ablation} summarizes an auxiliary signal-normalization ablation. This experiment used RandomForestClassifier with 100 trees and did not use SMOTE. The reported 84.09\% value for the original feature configuration is pooled five-fold \MacroFone{} from this RF-based ablation, not a holdout \MacroFone{}. It is therefore not directly comparable to the main XGBoost + SMOTE holdout \MacroFone{} of 87.67\%. This ablation is retained as an auxiliary exploratory diagnostic because it was run under a lighter RF-based configuration, and it is not intended as a direct ablation of the final XGBoost + SMOTE model.
