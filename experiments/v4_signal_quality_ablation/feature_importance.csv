@@ -1,0 +1,209 @@
+config,display_name,rank,feature,importance_mean,importance_std
+01_all_windows,All windows,1,Raw_Skewness,0.09324430229353106,0.004487460974171607
+01_all_windows,All windows,2,L3_cA_Skewness,0.08186825199371056,0.007599678189852198
+01_all_windows,All windows,3,L3_cA_Min,0.038649878913245644,0.0029056572575860955
+01_all_windows,All windows,4,L3_cA_MAD,0.03677848306029478,0.0024007393348249592
+01_all_windows,All windows,5,L3_cA_Max,0.03625465360984495,0.0012910664117015407
+01_all_windows,All windows,6,L3_cA_StdDev,0.03502723310420306,0.0030939019683471707
+01_all_windows,All windows,7,L3_cA_Variance,0.03423021164611272,0.0025547845476614206
+01_all_windows,All windows,8,L3_cA_Median,0.03253461467602135,0.004613676231288668
+01_all_windows,All windows,9,Raw_RMS,0.03214712427638239,0.0026073541453759284
+01_all_windows,All windows,10,L3_cA_RMS,0.031348937329023246,0.0037680445783764287
+01_all_windows,All windows,11,L3_cA_Energy,0.030342066631250997,0.003961105177220474
+01_all_windows,All windows,12,Raw_Energy,0.028497887808474686,0.0028716279790261495
+01_all_windows,All windows,13,L3_cA_PeakToPeak,0.02771784217396417,0.0029927190301558054
+01_all_windows,All windows,14,L3_cA_Entropy,0.0243804611265249,0.003246346344318099
+01_all_windows,All windows,15,L3_cA_IQR,0.02092934816107498,0.0025424126500199346
+01_all_windows,All windows,16,L1_cD_Mean,0.019101712020627916,0.0004813342582843542
+01_all_windows,All windows,17,L3_cD_MAD,0.015407496472698715,0.00283074795826874
+01_all_windows,All windows,18,L3_cA_Kurtosis,0.015300865965653188,0.0007643917958534562
+01_all_windows,All windows,19,L3_cD_IQR,0.014316614013906919,0.002282637211083825
+01_all_windows,All windows,20,Raw_Kurtosis,0.014177495638803217,0.0006771342489983921
+01_all_windows,All windows,21,L3_cA_Mean,0.012986248882450702,0.00027565444351917176
+01_all_windows,All windows,22,L1_cD_Median,0.011972371894256359,0.000811915290759443
+01_all_windows,All windows,23,L1_cD_ZCR,0.011223738079181731,0.00011426934794222661
+01_all_windows,All windows,24,L3_cD_ZCR,0.01092201857363941,0.0005665869267638699
+01_all_windows,All windows,25,L1_cD_IQR,0.009376372195168216,0.00039963262267022476
+01_all_windows,All windows,26,L1_cD_MAD,0.009357915778627168,0.00038063273615204963
+01_all_windows,All windows,27,L1_cD_Entropy,0.008179501458062885,0.0004757766766905767
+01_all_windows,All windows,28,L3_cD_Entropy,0.00811809126010136,0.0013229175267726366
+01_all_windows,All windows,29,L3_cD_Skewness,0.00775342232105901,0.00016194366099126498
+01_all_windows,All windows,30,L3_cD_StdDev,0.007750599285692576,0.0007296858634814834
+01_all_windows,All windows,31,L3_cD_Variance,0.007663338177317826,0.0006729573886028892
+01_all_windows,All windows,32,L3_cD_Kurtosis,0.007644152580700683,0.0005047476575311927
+01_all_windows,All windows,33,L3_cD_RMS,0.007584370606314758,0.0006110622574550966
+01_all_windows,All windows,34,L2_cD_Entropy,0.007559769430419971,0.0005138868974362131
+01_all_windows,All windows,35,L3_cD_Energy,0.00754366869375655,0.0007435895185536683
+01_all_windows,All windows,36,L2_cD_MAD,0.0075376021484216986,0.0007077936911160733
+01_all_windows,All windows,37,L2_cD_ZCR,0.007380677350449455,0.0004241083573205751
+01_all_windows,All windows,38,L2_cD_IQR,0.00737326335494895,0.0011746399611036388
+01_all_windows,All windows,39,L1_cD_Kurtosis,0.0071918440288785,0.0003576842540438746
+01_all_windows,All windows,40,L3_cD_Mean,0.006768753532249145,0.0001270898551849373
+01_all_windows,All windows,41,L1_cD_Variance,0.006744572762290216,0.0002207102478868209
+01_all_windows,All windows,42,L3_cD_Max,0.006733302902036549,0.0005633770660934124
+01_all_windows,All windows,43,L1_cD_StdDev,0.006728041361182232,0.00035077453617485016
+01_all_windows,All windows,44,L1_cD_RMS,0.006708537169079984,0.00017607849494767066
+01_all_windows,All windows,45,L3_cD_EnergyRatio,0.006618984831919733,0.00041228693149591587
+01_all_windows,All windows,46,L2_cD_Kurtosis,0.006557711307354931,0.0005056856637216154
+01_all_windows,All windows,47,L3_cA_EnergyRatio,0.006514022047121192,0.00021850630222990756
+01_all_windows,All windows,48,L1_cD_Energy,0.006511464546278846,0.00020700643509908843
+01_all_windows,All windows,49,L3_cD_PeakToPeak,0.006500282151253617,0.00017506413411199
+01_all_windows,All windows,50,L3_cD_Min,0.006458609522817379,0.00013620492782693116
+01_all_windows,All windows,51,L1_cD_Skewness,0.006404110772509719,9.713022244204295e-05
+01_all_windows,All windows,52,L2_cD_Mean,0.006396656189497818,0.00013606933407463485
+01_all_windows,All windows,53,L3_cD_Median,0.00631082043029792,0.00013514176099699044
+01_all_windows,All windows,54,L1_cD_Min,0.006168814012283209,0.0003212151691825466
+01_all_windows,All windows,55,L2_cD_Skewness,0.006077541656680787,0.00023240333719417038
+01_all_windows,All windows,56,L1_cD_PeakToPeak,0.006021803898143633,0.0002565616929562392
+01_all_windows,All windows,57,L2_cD_Max,0.00601022144673899,0.000900013680386871
+01_all_windows,All windows,58,L1_cD_Max,0.005980694147884204,0.0002196494460242412
+01_all_windows,All windows,59,L2_cD_Min,0.005681177878291766,0.00010542444863501367
+01_all_windows,All windows,60,L2_cD_Median,0.005661772296974907,0.00012416552174839018
+01_all_windows,All windows,61,L2_cD_PeakToPeak,0.005245916379214649,0.00023293397354516706
+01_all_windows,All windows,62,L2_cD_StdDev,0.005080715221094495,0.0002110863591096562
+01_all_windows,All windows,63,L2_cD_RMS,0.005078607211557395,0.00017515076717668012
+01_all_windows,All windows,64,L2_cD_Variance,0.005074562126060161,0.0003576680714427238
+01_all_windows,All windows,65,L2_cD_Energy,0.004988451930063249,9.902810786857428e-05
+01_all_windows,All windows,66,L2_cD_EnergyRatio,0.0040954238257289765,0.00017455197757067445
+01_all_windows,All windows,67,L1_cD_EnergyRatio,0.0037535305299282963,0.0002035167950412119
+01_all_windows,All windows,68,Raw_ZCR,0.0030447877275381835,0.00013250144044511998
+01_all_windows,All windows,69,L3_cA_ZCR,0.002705663171130519,0.00010416876234074622
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,1,Raw_Skewness,0.10028981989211239,0.009591325736853933
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,2,L3_cA_Skewness,0.08468192033364796,0.00993013383250722
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,3,L3_cA_Min,0.03956120782350828,0.004049375675453385
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,4,L3_cA_MAD,0.03669306037615219,0.002543177627569623
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,5,L3_cA_StdDev,0.03592704656687532,0.004985641757805758
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,6,L3_cA_RMS,0.03318469907899256,0.004365363136946558
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,7,L3_cA_Variance,0.0330857245598609,0.005219981424233887
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,8,L3_cA_Median,0.031201240126772778,0.003143879047880311
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,9,Raw_RMS,0.03032710543605787,0.0015878293101892291
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,10,L3_cA_Max,0.03021233867440949,0.0046139236264259465
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,11,L3_cA_Energy,0.027833868475677776,0.001633192976136955
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,12,Raw_Energy,0.027766041779092802,0.0030593154206121215
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,13,L3_cA_Entropy,0.026443560658749032,0.004148377229716039
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,14,L3_cA_PeakToPeak,0.022378230035489544,0.0015206614278587512
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,15,L1_cD_Mean,0.019866139078069583,0.0008015033801605704
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,16,L3_cD_MAD,0.01968927268049528,0.0015089304904574194
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,17,L3_cA_IQR,0.01797667541132473,0.002128613266545034
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,18,L3_cD_IQR,0.01745996263321147,0.0029909587194173683
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,19,L3_cA_Kurtosis,0.01617100462220714,0.0005813317349286297
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,20,Raw_Kurtosis,0.014794487106495313,0.0005638284158889776
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,21,L3_cA_Mean,0.012453815666624554,0.0003977990430022557
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,22,L3_cD_ZCR,0.011385418354536627,0.0007733991345534267
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,23,L1_cD_ZCR,0.010098870730840717,0.00028618456342501816
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,24,L1_cD_MAD,0.00913600495317105,0.0005242398810038019
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,25,L2_cD_IQR,0.008850661504485376,0.0009594203716602424
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,26,L1_cD_IQR,0.008790082475263932,0.0003499100247676024
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,27,L1_cD_Entropy,0.008570548797901506,0.0005968529368275411
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,28,L3_cD_Entropy,0.008560286209380147,0.0008815321101435862
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,29,L2_cD_MAD,0.008506124532617579,0.001063693793295901
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,30,L3_cD_Kurtosis,0.008362749640485074,0.0006135054262803296
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,31,L2_cD_Entropy,0.0076020710843921774,0.000487176281714645
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,32,L3_cD_Energy,0.007453857468381819,0.0007813466210963066
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,33,L3_cD_RMS,0.0074499937004647975,0.0007472786762081667
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,34,L3_cD_StdDev,0.007332474637797917,0.0007169653278913564
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,35,L1_cD_Kurtosis,0.007289000019119743,0.0002366192898938851
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,36,L3_cD_Mean,0.007079604440469856,0.00022247088694071445
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,37,L1_cD_Energy,0.007077928358208652,0.0003607392903427789
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,38,L2_cD_ZCR,0.006994843438393392,0.00027098470813380923
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,39,L1_cD_StdDev,0.006937052858399251,0.0003267813006518723
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,40,L3_cD_EnergyRatio,0.00689960055160047,0.00022243975079655316
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,41,L3_cD_Variance,0.006863824644005642,0.0005615305107106778
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,42,L2_cD_Kurtosis,0.006860602953364636,0.0003116037562061883
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,43,L1_cD_Variance,0.006837318115625063,0.00020329269230520713
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,44,L3_cD_Median,0.006833027109288373,9.782078998003208e-05
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,45,L1_cD_RMS,0.006770647041002195,0.0003774775251976523
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,46,L2_cD_Mean,0.006760951444221492,9.142301056243212e-05
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,47,L1_cD_Skewness,0.006610806544424155,0.00020673771433678585
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,48,L3_cD_Min,0.006553836314778,0.0001261389017860846
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,49,L3_cD_PeakToPeak,0.006537404816312839,0.0001569019386352085
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,50,L3_cA_EnergyRatio,0.0065003900516596895,0.0003425958834375846
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,51,L1_cD_Min,0.006432081096117337,0.00040273252808380557
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,52,L3_cD_Skewness,0.006421027733628971,0.00017083425267136365
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,53,L1_cD_PeakToPeak,0.00627721424121257,0.00023973937505338488
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,54,L1_cD_Median,0.006216398984609858,0.00013126067777129315
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,55,L2_cD_Skewness,0.006164655158447874,0.0001405331908582833
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,56,L2_cD_Median,0.006134394582290626,0.00013519809033982346
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,57,L3_cD_Max,0.006021670838599213,0.00030834899501137246
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,58,L1_cD_Max,0.005873925801123036,0.00019736267402647973
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,59,L2_cD_Min,0.005721916236415232,0.0002090473410040098
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,60,L2_cD_StdDev,0.005333531754955559,0.00026753065689323965
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,61,L2_cD_Max,0.005315675477208892,7.332901891372833e-05
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,62,L2_cD_PeakToPeak,0.005233357867765647,0.0001125955481419878
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,63,L2_cD_RMS,0.005137557994544972,0.0001747028374724298
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,64,L2_cD_Energy,0.005131806333644756,0.00023291048904974454
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,65,L2_cD_Variance,0.004973483818056813,0.0003232738572285596
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,66,L2_cD_EnergyRatio,0.00424619858280824,0.00018922734449771137
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,67,L1_cD_EnergyRatio,0.0038145563309155165,0.0002688132275421187
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,68,Raw_ZCR,0.0031601789404183843,0.00021779311322793376
+02_drop_clip_ratio_gt_5pct,Drop clip_ratio > 5%,69,L3_cA_ZCR,0.0028871644208173755,0.00015277191252623034
+03_keep_high_clip_flag,Keep + high-clip flag,1,Raw_Skewness,0.10022464773824347,0.006501538596844056
+03_keep_high_clip_flag,Keep + high-clip flag,2,L3_cA_Skewness,0.08878954233728853,0.008889863390989728
+03_keep_high_clip_flag,Keep + high-clip flag,3,L3_cA_Min,0.039827008669154576,0.003844802685681201
+03_keep_high_clip_flag,Keep + high-clip flag,4,L3_cA_Variance,0.035789832029797006,0.0020404840580964313
+03_keep_high_clip_flag,Keep + high-clip flag,5,L3_cA_Max,0.03373478386328867,0.0021232574893439507
+03_keep_high_clip_flag,Keep + high-clip flag,6,L3_cA_StdDev,0.0336396543590491,0.0018447135965750643
+03_keep_high_clip_flag,Keep + high-clip flag,7,L3_cA_MAD,0.033419135331298186,0.0028594075129125675
+03_keep_high_clip_flag,Keep + high-clip flag,8,L3_cA_Median,0.032689720676365275,0.003382468654565093
+03_keep_high_clip_flag,Keep + high-clip flag,9,L3_cA_Energy,0.03230966755069472,0.003790185165540576
+03_keep_high_clip_flag,Keep + high-clip flag,10,L3_cA_RMS,0.030414186275682674,0.0036713493822319544
+03_keep_high_clip_flag,Keep + high-clip flag,11,Raw_RMS,0.029004216736276022,0.0018677355258112627
+03_keep_high_clip_flag,Keep + high-clip flag,12,Raw_Energy,0.02870464459836116,0.0020089832367958214
+03_keep_high_clip_flag,Keep + high-clip flag,13,L3_cA_PeakToPeak,0.027508703244790333,0.0036080014911604886
+03_keep_high_clip_flag,Keep + high-clip flag,14,L3_cA_Entropy,0.022876054559496335,0.0036033097689712346
+03_keep_high_clip_flag,Keep + high-clip flag,15,L3_cA_IQR,0.021361134328681298,0.001688223047897612
+03_keep_high_clip_flag,Keep + high-clip flag,16,L1_cD_Mean,0.01880912297999029,0.0005260364183708287
+03_keep_high_clip_flag,Keep + high-clip flag,17,L3_cA_Kurtosis,0.014808279868712387,0.0009384326100679274
+03_keep_high_clip_flag,Keep + high-clip flag,18,L3_cD_IQR,0.014684985075046193,0.0035308770366827688
+03_keep_high_clip_flag,Keep + high-clip flag,19,Raw_Kurtosis,0.014484381601616345,0.0007548875482123899
+03_keep_high_clip_flag,Keep + high-clip flag,20,L3_cD_MAD,0.013761487875037223,0.0020093783117895053
+03_keep_high_clip_flag,Keep + high-clip flag,21,L3_cA_Mean,0.013329700001473658,0.0005259606417190617
+03_keep_high_clip_flag,Keep + high-clip flag,22,L1_cD_Median,0.01207043148274063,0.0008638075788853447
+03_keep_high_clip_flag,Keep + high-clip flag,23,L3_cD_ZCR,0.010921812680581986,0.0003510829244341673
+03_keep_high_clip_flag,Keep + high-clip flag,24,L1_cD_ZCR,0.010633566930418847,0.000453830484646844
+03_keep_high_clip_flag,Keep + high-clip flag,25,L1_cD_MAD,0.009429338897337346,0.0005288024913493969
+03_keep_high_clip_flag,Keep + high-clip flag,26,L1_cD_IQR,0.009272856354587574,0.0003244978564589197
+03_keep_high_clip_flag,Keep + high-clip flag,27,L1_cD_Entropy,0.008007470573610497,0.000393549052949911
+03_keep_high_clip_flag,Keep + high-clip flag,28,L2_cD_ZCR,0.007587985725512012,0.00036525397801877226
+03_keep_high_clip_flag,Keep + high-clip flag,29,L3_cD_Entropy,0.007578907394896474,0.0008069730107206813
+03_keep_high_clip_flag,Keep + high-clip flag,30,L2_cD_Entropy,0.007524549649267373,0.00018343628279812266
+03_keep_high_clip_flag,Keep + high-clip flag,31,L3_cD_StdDev,0.0074691665494259,0.001070074631045748
+03_keep_high_clip_flag,Keep + high-clip flag,32,L3_cD_Skewness,0.00745316215669112,0.0008270216184832886
+03_keep_high_clip_flag,Keep + high-clip flag,33,L3_cD_Energy,0.007262509953318559,0.0007101913812049875
+03_keep_high_clip_flag,Keep + high-clip flag,34,L1_cD_Kurtosis,0.00715396467401036,0.00031854679705424136
+03_keep_high_clip_flag,Keep + high-clip flag,35,L3_cD_RMS,0.007107528516492992,0.0005572862220563637
+03_keep_high_clip_flag,Keep + high-clip flag,36,L2_cD_IQR,0.007107243245337851,0.0009983635114436886
+03_keep_high_clip_flag,Keep + high-clip flag,37,L3_cD_Kurtosis,0.007087738339482877,0.0005316883371290641
+03_keep_high_clip_flag,Keep + high-clip flag,38,L2_cD_MAD,0.007005274465765767,0.0006348513054985333
+03_keep_high_clip_flag,Keep + high-clip flag,39,L3_cD_Variance,0.006888281887729483,0.0005704089305996971
+03_keep_high_clip_flag,Keep + high-clip flag,40,L3_cD_Mean,0.006729898370048322,0.00014378652649001732
+03_keep_high_clip_flag,Keep + high-clip flag,41,L1_cD_Variance,0.006692038573046508,0.00047491690840645485
+03_keep_high_clip_flag,Keep + high-clip flag,42,L3_cD_Max,0.006686040063046551,0.000497875408016356
+03_keep_high_clip_flag,Keep + high-clip flag,43,L3_cD_PeakToPeak,0.0066040750730304975,0.00024046824226899556
+03_keep_high_clip_flag,Keep + high-clip flag,44,L1_cD_StdDev,0.006602794682112982,8.660641076360598e-05
+03_keep_high_clip_flag,Keep + high-clip flag,45,L2_cD_Mean,0.0065322218671921605,0.0001388847001153718
+03_keep_high_clip_flag,Keep + high-clip flag,46,L3_cA_EnergyRatio,0.006496482416888133,0.0003229629710787527
+03_keep_high_clip_flag,Keep + high-clip flag,47,L2_cD_Kurtosis,0.006450928078446075,0.0003626868120605219
+03_keep_high_clip_flag,Keep + high-clip flag,48,L1_cD_Energy,0.006433955635407135,0.0004086702090063688
+03_keep_high_clip_flag,Keep + high-clip flag,49,L3_cD_EnergyRatio,0.006409614735528889,0.00030618417977376557
+03_keep_high_clip_flag,Keep + high-clip flag,50,L3_cD_Min,0.006402965014059186,0.0001561716673324881
+03_keep_high_clip_flag,Keep + high-clip flag,51,L1_cD_RMS,0.006359603733261795,0.0001700479809471409
+03_keep_high_clip_flag,Keep + high-clip flag,52,L1_cD_Skewness,0.006327833109830146,0.00013733522252167127
+03_keep_high_clip_flag,Keep + high-clip flag,53,L1_cD_Min,0.0063085470922719464,0.0001964517869740519
+03_keep_high_clip_flag,Keep + high-clip flag,54,L3_cD_Median,0.006227454333506763,0.00022855109180312512
+03_keep_high_clip_flag,Keep + high-clip flag,55,L1_cD_PeakToPeak,0.0060563246597614435,0.0002257465144614962
+03_keep_high_clip_flag,Keep + high-clip flag,56,L2_cD_Skewness,0.005939081732193917,0.0002048380788964721
+03_keep_high_clip_flag,Keep + high-clip flag,57,L2_cD_Max,0.005936307333227833,0.00018260629167706993
+03_keep_high_clip_flag,Keep + high-clip flag,58,L1_cD_Max,0.005918380707639217,7.18445976006248e-05
+03_keep_high_clip_flag,Keep + high-clip flag,59,L2_cD_Median,0.005673620710599836,4.678985742167362e-05
+03_keep_high_clip_flag,Keep + high-clip flag,60,L2_cD_Min,0.005540998961578031,0.0002548805762285677
+03_keep_high_clip_flag,Keep + high-clip flag,61,L2_cD_Variance,0.00520914426439208,0.0003862309765552161
+03_keep_high_clip_flag,Keep + high-clip flag,62,L2_cD_Energy,0.005164500070579536,0.0003239785120437454
+03_keep_high_clip_flag,Keep + high-clip flag,63,L2_cD_RMS,0.00512682916442357,0.00028685632236028136
+03_keep_high_clip_flag,Keep + high-clip flag,64,L2_cD_PeakToPeak,0.00506889321806386,0.00010601287669819896
+03_keep_high_clip_flag,Keep + high-clip flag,65,L2_cD_StdDev,0.005039044421194848,0.00028490716292970054
+03_keep_high_clip_flag,Keep + high-clip flag,66,L2_cD_EnergyRatio,0.003993822412045956,0.00014395376867842465
+03_keep_high_clip_flag,Keep + high-clip flag,67,L1_cD_EnergyRatio,0.0037681135184740666,0.00013165811327397095
+03_keep_high_clip_flag,Keep + high-clip flag,68,Raw_ZCR,0.0029609059123178122,0.00013174760092554016
+03_keep_high_clip_flag,Keep + high-clip flag,69,L3_cA_ZCR,0.0028710277337127507,0.00013614552893416432
+03_keep_high_clip_flag,Keep + high-clip flag,70,high_clip_gt_5pct,0.0007358732245669665,0.00033669118904778244

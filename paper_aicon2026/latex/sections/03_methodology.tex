@@ -1,0 +1,220 @@
+\section{Methodology}
+\label{sec:methodology}
+
+\subsection{Pipeline Overview}
+\label{subsec:pipeline-overview}
+
+This study proposes a leakage-aware acoustic signal-processing pipeline for non-destructive durian ripeness classification from tapping-acoustic signals. The pipeline converts raw CSV-based acoustic recordings into fixed-length windows, extracts handcrafted raw-domain and wavelet-domain features, and evaluates machine-learning models under a group-aware protocol designed to reduce window-level leakage risk.
+
+The processing flow is summarized in Figure~\ref{fig:pipeline}.
+
+\begin{figure}[!htbp]
+    \centering
+    \resizebox{\linewidth}{!}{%
+    \begin{tikzpicture}[
+        stage/.style={
+            draw,
+            rounded corners=2pt,
+            align=center,
+            font=\small,
+            text width=3.4cm,
+            minimum height=0.85cm
+        },
+        flow/.style={-{Latex[length=2.4mm]}, thick},
+        node distance=0.55cm and 0.6cm
+    ]
+        \node[stage] (raw) {Raw CSV\\signals};
+        \node[stage, right=of raw] (columns) {signal\\columns};
+        \node[stage, right=of columns] (windows) {2048-sample\\windows};
+        \node[stage, right=of windows] (dwt) {DWT \texttt{db2},\\level 3};
+
+        \node[stage, below=of dwt] (features) {69 handcrafted\\features};
+        \node[stage, left=of features] (whitelist) {feature\\whitelist};
+        \node[stage, left=of whitelist] (holdout) {80/20 group-aware\\holdout};
+        \node[stage, left=of holdout] (sgkf) {StratifiedGroupKFold\\on training groups};
+
+        \node[stage, below=of sgkf] (foldlocal) {fold-local\\StandardScaler + SMOTE};
+        \node[stage, right=of foldlocal] (models) {RF / SVM-RBF /\\XGBoost comparison};
+        \node[stage, right=of models] (final) {final holdout\\evaluation};
+
+        \draw[flow] (raw) -- (columns);
+        \draw[flow] (columns) -- (windows);
+        \draw[flow] (windows) -- (dwt);
+        \draw[flow] (dwt) -- (features);
+        \draw[flow] (features) -- (whitelist);
+        \draw[flow] (whitelist) -- (holdout);
+        \draw[flow] (holdout) -- (sgkf);
+        \draw[flow] (sgkf) -- (foldlocal);
+        \draw[flow] (foldlocal) -- (models);
+        \draw[flow] (models) -- (final);
+    \end{tikzpicture}%
+    }
+    \caption{Leakage-aware acoustic signal-processing and evaluation pipeline used in this study. Arrows indicate processing order from left to right.}
+    \label{fig:pipeline}
+\end{figure}
+
+\begin{enumerate}
+    \item load all valid acoustic signal columns from raw CSV files;
+    \item segment each signal column into 2048-sample windows;
+    \item apply a three-level DWT using the Daubechies-2 (\texttt{db2}) wavelet;
+    \item compute a 69-dimensional handcrafted feature vector;
+    \item apply a feature whitelist so that metadata-like columns are excluded from the model input;
+    \item perform group-aware holdout splitting and group-aware cross-validation;
+    \item compare Random Forest, SVM-RBF, and XGBoost using fold-local preprocessing and model selection by \MacroFone{}.
+\end{enumerate}
+
+\subsection{Acoustic Windowing}
+\label{subsec:windowing}
+
+The raw input data consist of tapping-acoustic signals stored as numerical samples in CSV columns. The current pipeline loads all valid signal columns rather than a small manual subset. Each signal column is segmented into fixed-length windows of 2048 samples. This produces a consistent input length for feature extraction and increases the number of training examples available to the machine-learning models.
+
+Each signal column contains 198,000 samples. The implied sampling frequency is approximately 24,750 Hz (derived as 198,000 samples divided by 8 s), though this derivation depends on an 8-second acquisition duration reported in the available dataset description, which could not be independently verified from the preserved repository metadata. Because the original acquisition metadata were not fully preserved in the current repository, this value is reported as a derived sampling frequency for the present data representation.
+
+Because multiple windows may originate from the same source signal or source column, a random window-level split can cause related samples to appear in both training and testing partitions. Windows derived from the same signal source are therefore not independent observations, even though they provide separate fixed-length inputs for feature extraction. Each generated window is therefore associated with a group identifier. Subsequent holdout splitting and cross-validation use this group identifier so that windows from the same group are not divided across evaluation partitions.
+
+In the current dataset, each group identifier operationally corresponds to one signal column, so all windows generated from the same signal column share the same group and are kept within the same evaluation partition. This operational grouping prevents windows from the same signal column from crossing evaluation partitions, but it does not by itself verify separation at the physical-fruit level; this limitation is discussed further in the Limitations section.
+
+\subsection{DWT-Based Feature Engineering}
+\label{subsec:dwt-features}
+
+For each 2048-sample acoustic window, the pipeline applies a three-level DWT using the \texttt{db2} wavelet. The decomposition produces one approximation coefficient band and three detail coefficient bands, denoted as \texttt{cA3}, \texttt{cD3}, \texttt{cD2}, and \texttt{cD1}. These bands provide a multi-resolution representation of the tapping signal, allowing the feature extractor to summarize lower-frequency structure and higher-frequency transient components.
+
+The DWT itself does not directly produce the final 69 features. Instead, it decomposes each acoustic window into coefficient bands, after which handcrafted statistics are computed from both the raw signal and the DWT coefficient bands. The feature vector contains:
+
+\begin{itemize}
+    \item 5 raw-domain features: energy, root mean square (RMS), zero-crossing rate, skewness, and kurtosis;
+    \item 60 DWT coefficient statistics: 15 statistical descriptors computed for each of the four coefficient bands;
+    \item 4 energy-ratio features describing relative energy distribution across the DWT bands.
+\end{itemize}
+
+The 15 DWT statistics computed for each coefficient band are Entropy, Mean, Variance, StdDev, Max, Min, Median, Energy, RMS, PeakToPeak, ZCR, Skewness, Kurtosis, MAD, and IQR.
+
+Thus, the feature dimensionality is $5 + (4 \times 15) + 4 = 69$.
+
+Figure~\ref{fig:dwt_feature_construction} summarizes how the raw-domain, DWT-domain, and energy-ratio features form the final 69-dimensional feature vector.
+
+\begin{figure}[H]
+    \centering
+    \resizebox{\linewidth}{!}{%
+    \begin{tikzpicture}[
+        box/.style={
+            draw=blue!45!black,
+            rounded corners=2pt,
+            fill=blue!4,
+            line width=0.6pt,
+            align=center,
+            font=\small,
+            inner sep=5pt
+        },
+        band/.style={
+            box,
+            font=\small\bfseries,
+            text width=1.45cm,
+            minimum height=0.68cm
+        },
+        statbox/.style={
+            draw=blue!45!black,
+            rounded corners=2pt,
+            fill=gray!5,
+            line width=0.6pt,
+            align=left,
+            font=\small,
+            inner xsep=14pt,
+            inner ysep=9pt
+        },
+        flow/.style={-{Latex[length=2.3mm]}, line width=0.65pt, draw=black!75},
+        mergeflow/.style={line width=0.65pt, draw=black!75}
+    ]
+        \node[box, text width=2.35cm, minimum height=1.25cm] (input) at (0,1.25) {2048-sample\\acoustic window};
+        \node[box, text width=2.20cm, minimum height=0.92cm] (dwt) at (3.15,1.25) {3-level DWT\\(\texttt{db2})};
+
+        \node[band] (ca3) at (5.80,2.55) {$cA_3$};
+        \node[band] (cd3) at (5.80,1.65) {$cD_3$};
+        \node[band] (cd2) at (5.80,0.75) {$cD_2$};
+        \node[band] (cd1) at (5.80,-0.15) {$cD_1$};
+
+        \node[statbox] (stats) at (9.50,1.25) {%
+            \begin{tabular}{@{\hspace{0.05cm}}ll@{\hspace{0.05cm}}}
+                \multicolumn{2}{c}{\textbf{15 statistics}}\\
+                \multicolumn{2}{c}{\textbf{per band}}\\[1pt]
+                Entropy & Energy\\
+                Mean & RMS\\
+                Variance & PeakToPeak\\
+                StdDev & ZCR\\
+                Max & Skewness\\
+                Min & Kurtosis\\
+                Median & MAD\\
+                & IQR
+            \end{tabular}
+        };
+
+        \node[box, text width=2.75cm, minimum height=0.90cm] (dwtfeatures) at (11.15,-2.55) {60 DWT-domain\\features};
+        \node[box, text width=5.15cm, minimum height=0.95cm] (rawfeatures) at (4.25,-2.15) {\textbf{5 raw-domain features}\\Energy, RMS, ZCR,\\Skewness, Kurtosis};
+        \node[box, text width=5.15cm, minimum height=0.62cm] (ratiofeatures) at (4.25,-3.35) {\textbf{4 energy-ratio features}};
+        \node[box, text width=10.85cm, minimum height=0.85cm, font=\footnotesize\bfseries] (finalfeatures) at (6.80,-5.00) {60 DWT-domain features + 5 raw-domain features\\+ 4 energy-ratio features = 69 handcrafted features};
+
+        \coordinate (dwtbranch) at (4.55,1.25);
+        \coordinate (inputbranch) at (0,-3.35);
+        \coordinate (rawstart) at (0,-2.15);
+        \coordinate (merge) at (6.80,-4.15);
+        \coordinate (sidejoin) at (8.45,-3.85);
+        \coordinate (dwtstatout) at ([xshift=1.65cm]stats.south);
+        \coordinate (dwtdrop) at (11.15,-3.85);
+
+        \draw[flow] (input.east) -- (dwt.west);
+        \draw[mergeflow] (dwt.east) -- (dwtbranch);
+        \draw[mergeflow] (dwtbranch |- ca3.west) -- (dwtbranch |- cd1.west);
+        \draw[flow] (dwtbranch |- ca3.west) -- (ca3.west);
+        \draw[flow] (dwtbranch |- cd3.west) -- (cd3.west);
+        \draw[flow] (dwtbranch |- cd2.west) -- (cd2.west);
+        \draw[flow] (dwtbranch |- cd1.west) -- (cd1.west);
+        \draw[flow] (ca3.east) -- (stats.west |- ca3.east);
+        \draw[flow] (cd3.east) -- (stats.west |- cd3.east);
+        \draw[flow] (cd2.east) -- (stats.west |- cd2.east);
+        \draw[flow] (cd1.east) -- (stats.west |- cd1.east);
+        \draw[flow] (dwtstatout) -- (dwtfeatures.north);
+
+        \draw[mergeflow] (input.south) -- (inputbranch);
+        \draw[flow] (rawstart) -- (rawfeatures.west);
+        \draw[flow] (inputbranch) -- (ratiofeatures.west);
+        \draw[mergeflow] (rawfeatures.east) -- (rawfeatures.east -| sidejoin) -- (sidejoin);
+        \draw[mergeflow] (ratiofeatures.east) -- (ratiofeatures.east -| sidejoin) -- (sidejoin);
+        \draw[mergeflow] (dwtfeatures.south) -- (dwtdrop) -- (sidejoin);
+        \draw[mergeflow] (sidejoin) -- (sidejoin |- merge) -- (merge);
+        \draw[flow] (merge) -- (finalfeatures.north);
+    \end{tikzpicture}%
+    }
+    \caption{Construction of the 69-dimensional handcrafted feature vector from raw-domain and DWT-domain acoustic statistics.}
+    \label{fig:dwt_feature_construction}
+\end{figure}
+
+\subsection{Leakage-Aware Feature Construction}
+\label{subsec:feature-whitelist}
+
+To reduce metadata leakage, the model input matrix is built using a feature whitelist. Only acoustic features derived from the raw-domain signal and DWT coefficients are included. Columns that encode labels, source identifiers, group identifiers, file names, or other metadata-like information are excluded from model input (e.g., label columns, \texttt{source\_file}, \texttt{source\_column}, \texttt{group\_id}, and filename-like fields).
+
+This design is important because metadata-like fields may correlate with class labels or collection conditions without representing acoustic evidence. The whitelist therefore separates acoustic feature construction from run bookkeeping and dataset identifiers.
+
+\subsection{Group-Aware Evaluation Protocol}
+\label{subsec:group-aware-evaluation}
+
+The evaluation protocol is designed to reduce window-level leakage risk. First, an 80/20 group-aware holdout split is used, ensuring that windows from the same group do not appear in both the training and holdout test partitions. The training partition is then evaluated using five-fold StratifiedGroupKFold cross-validation. This strategy attempts to preserve class balance while maintaining group separation between folds.
+
+Preprocessing is performed in a fold-local manner. StandardScaler is fitted only on the training portion of each fold and then applied to the corresponding validation fold. SMOTE is also applied only to the training portion of each fold and is never fitted on validation or holdout test data. The same principle is applied before final holdout testing: preprocessing and resampling are learned from the training partition only, and the holdout set remains untouched until final evaluation.
+
+Although the global class distribution is approximately balanced, group-aware splitting can still produce fold-local imbalance depending on how signal groups are assigned to each fold; therefore, SMOTE is applied only within training folds to address possible fold-level imbalance without using validation or holdout information.
+
+\subsection{Model Training and Selection}
+\label{subsec:model-training}
+
+Three machine-learning model families are compared under the same evaluation protocol:
+
+\begin{itemize}
+    \item Random Forest, used as an ensemble baseline for handcrafted tabular features;
+    \item SVM with an RBF kernel, used as a classical nonlinear comparator;
+    \item XGBoost, used as a gradient-boosted tree model for nonlinear feature interactions.
+\end{itemize}
+
+The best model is selected according to \MacroFone{}, which gives equal weight to all classes and is more informative than accuracy when class imbalance is present. After cross-validation-based model selection, the selected model is trained on the full training partition and evaluated once on the group-aware holdout test set.
+
+SMOTE is included to address possible fold-local imbalance introduced by group-aware splitting, and it is applied only to training folds.

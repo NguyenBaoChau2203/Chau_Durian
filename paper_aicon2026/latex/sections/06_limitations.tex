@@ -1,0 +1,14 @@
+\section{Limitations}
+\label{sec:limitations}
+
+The results should be interpreted within the scope of the current dataset, current group definition, and current acquisition setting. The group-aware protocol is designed to reduce window-level leakage risk by keeping windows from the same group in the same partition. However, the available \texttt{group\_id} values may correspond to signal-source identifiers rather than verified physical fruit identifiers. The holdout evaluation therefore measures performance on unseen groups/signals under the current group definition, not confirmed physical fruit-level generalization.
+
+Detailed acquisition metadata, including the original recording device, tapping protocol, and verified physical fruit identifiers, were not fully preserved in the current repository and should be documented explicitly in future dataset releases.
+
+The dataset also does not establish cross-device, cross-session, cross-location, or field robustness. The observed holdout variation across random states suggests that performance depends partly on which signal groups are selected for evaluation. This does not invalidate the reported results, but it indicates that broader validation with explicit physical fruit identifiers and more diverse acquisition conditions is needed before broader-use conclusions can be drawn.
+
+The normalization ablation further suggests that amplitude- and energy-related information is useful for the present classification task. At the same time, such features may introduce sensitivity to tapping force, microphone position, recording device, and session-specific recording conditions. Future data collection should therefore include more controlled tapping procedures, calibrated or documented recording setups, and validation protocols that separate acquisition sessions and devices when such metadata are available.
+
+Finally, signal quality remains an important limitation. High-clipping window rates were class-dependent in the current data, with observed rates of 1.46\% for \ClassXanh{}, 13.11\% for \ClassChin{}, and 9.79\% for \ClassVuaChin{}, using the \texttt{clip\_ratio} greater than 5\% window-level threshold. This pattern should be treated as evidence that recording-level quality control, clipping checks, and cross-session validation are necessary future work, rather than as a controlled or interpretable source of variation.
+
+\FloatBarrier

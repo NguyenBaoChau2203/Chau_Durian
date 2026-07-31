@@ -1,0 +1,91 @@
+\section{Experiments}
+\label{sec:experiments}
+
+\subsection{Dataset and Classes}
+\label{subsec:dataset}
+
+The dataset contains 52,320 acoustic windows generated from 545 groups. The group-aware 80/20 holdout split produces 41,856 training windows from 436 groups and 10,464 holdout test windows from 109 groups. The classification task contains three ripeness classes: \ClassXanh{}, \ClassChin{}, and \ClassVuaChin{}.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Dataset summary under the group-aware holdout split.}
+    \label{tab:dataset-summary}
+    \begin{tabular}{lr}
+        \toprule
+        Item & Value \\
+        \midrule
+        Total windows & 52,320 \\
+        Total groups & 545 \\
+        Training windows & 41,856 \\
+        Training groups & 436 \\
+        Holdout test windows & 10,464 \\
+        Holdout test groups & 109 \\
+        Number of classes & 3 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Class distribution under the group-aware holdout split.}
+    \label{tab:class-distribution}
+    \begin{tabular}{lrrr}
+        \toprule
+        Split & \ClassXanh{} & \ClassChin{} & \ClassVuaChin{} \\
+        \midrule
+        Total & 17,280 & 17,280 & 17,760 \\
+        Training & 13,824 & 13,824 & 14,208 \\
+        Holdout test & 3,456 & 3,456 & 3,552 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The current group definition is based on available signal-source information. Unless physical fruit identifiers are verified, the holdout test set should be described as containing unseen groups/signals under the current group definition, rather than confirmed physical fruit-level generalization.
+
+\subsection{Compared Methods}
+\label{subsec:compared-methods}
+
+The experiments compare Random Forest, SVM with an RBF kernel, and XGBoost. Each model is evaluated under the same group-aware splitting protocol. For model variants that use SMOTE, synthetic oversampling is applied only inside training folds and never before train/test splitting.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Model-comparison and preprocessing hyperparameters for the reference protocol.}
+    \label{tab:hyperparameters}
+    \small
+    \begin{tabular}{>{\raggedright\arraybackslash}p{0.28\linewidth}>{\raggedright\arraybackslash}p{0.62\linewidth}}
+        \toprule
+        Component & Parameters \\
+        \midrule
+        Random Forest + SMOTE & \texttt{n\_estimators=500}, \texttt{class\_weight=balanced}, \texttt{random\_state=42}, \texttt{n\_jobs=-1}; other defaults. \\
+        SVM-RBF + SMOTE & \texttt{kernel=rbf}, \texttt{class\_weight=balanced}, \texttt{probability=True}, \texttt{random\_state=42}, \texttt{C=1.0} default, \texttt{gamma=scale} default. \\
+        XGBoost + SMOTE & \texttt{n\_estimators=500}, \texttt{max\_depth=6}, \texttt{learning\_rate=0.1}, \texttt{eval\_metric=mlogloss}, \texttt{tree\_method=hist}, \texttt{n\_jobs=-1}, \texttt{random\_state=42}. \\
+        SMOTE & \texttt{random\_state=42}, \texttt{sampling\_strategy=auto} default, \texttt{k\_neighbors=5} default. \\
+        StandardScaler & Default parameters. \\
+        StratifiedGroupKFold & \texttt{n\_splits=5}, \texttt{shuffle=True}, \texttt{random\_state=42}. \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Hardware acceleration is treated as an implementation detail rather than a scientific condition; Random Forest, SVM, scaling, and resampling may still be CPU-based. Experiments used scikit-learn version 1.8.0.
+
+\subsection{Evaluation Metrics}
+\label{subsec:evaluation-metrics}
+
+The main model-selection metric is \MacroFone{}. In general, it is computed as:
+
+\begin{equation}
+    F_{1,\mathrm{macro}} = \frac{1}{C}\sum_{c=1}^{C} F_{1,c}.
+\end{equation}
+
+Here, $C=3$ for the three-class task in this study.
+
+\MacroFone{} is emphasized because it averages class-level F1 scores equally and is therefore suitable when class imbalance may affect accuracy. Accuracy, per-class precision, per-class recall, per-class F1, confusion matrices, and feature-importance artifacts are also recorded for analysis.
+
+Only complete predefined evaluation runs are used for final paper claims. A complete predefined evaluation run must finish the full evaluation protocol and save the expected outputs.
+
+\subsection{Reproducibility and Multi-Seed Protocol}
+\label{subsec:reproducibility}
+
+The study distinguishes fixed-seed reproducibility from multi-seed reporting. Repeating a full run with the same random state verifies deterministic reproducibility under the same configuration. In contrast, multi-seed reporting evaluates whether the conclusion remains stable across different random states and group-aware splits.
+
+The multi-seed analysis uses five random states: 42, 2026, 2203, 1512, and 999. The same model comparison and group-aware evaluation protocol are applied for each random state.

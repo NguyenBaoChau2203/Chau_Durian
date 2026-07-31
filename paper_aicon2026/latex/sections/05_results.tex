@@ -1,0 +1,158 @@
+\FloatBarrier
+\section{Results}
+\label{sec:results}
+
+\subsection{Reference Experimental Run}
+\label{subsec:main-result}
+
+Table~\ref{tab:reference-run} summarizes the reference complete experimental run with random state 42. Under the group-aware evaluation protocol, XGBoost with SMOTE was selected as the best-performing model among Random Forest, SVM-RBF, and XGBoost. The run achieved 87.61\% holdout accuracy, 87.67\% holdout \MacroFone{}, and 87.57\% cross-validation \MacroFone{}. The cross-validation model comparison for this reference run is reported in Table~\ref{tab:model-comparison}.
+
+\begin{table}[H]
+    \centering
+    \caption{Reference complete experimental run. Values are percentages.}
+    \label{tab:reference-run}
+    \begin{tabular}{rlrrr}
+        \toprule
+        Seed & Best model & Holdout acc. & Holdout \MacroFone{} & CV \MacroFone{} \\
+        \midrule
+        42 & XGBoost + SMOTE & 87.61 & 87.67 & 87.57 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \caption{Holdout confusion matrix for the reference run with XGBoost + SMOTE.}
+    \label{tab:holdout-confusion-matrix}
+    \begin{tabular}{lrrr}
+        \toprule
+        & \multicolumn{3}{c}{Predicted class} \\
+        \cmidrule(lr){2-4}
+        True class & \ClassXanh{} & \ClassChin{} & \ClassVuaChin{} \\
+        \midrule
+        \ClassXanh{} & 3,052 & 355 & 49 \\
+        \ClassChin{} & 407 & 2,986 & 63 \\
+        \ClassVuaChin{} & 150 & 272 & 3,130 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The same holdout confusion matrix is visualized in Figure~\ref{fig:holdout_confusion_matrix}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.38\linewidth]{figures/confusion_matrix_holdout_seed42.png}
+  \caption{Holdout confusion matrix for the reference run (seed 42) using XGBoost + SMOTE under the group-aware holdout split.}
+  \label{fig:holdout_confusion_matrix}
+\end{figure}
+
+\begin{table}[H]
+    \centering
+    \caption{Cross-validation model comparison for the reference run (seed 42). \(\pm\) denotes standard deviation across the five cross-validation folds. Values are percentages.}
+    \label{tab:model-comparison}
+    \begin{tabular}{lrr}
+        \toprule
+        Model & CV accuracy & CV \MacroFone{} \\
+        \midrule
+        Random Forest + SMOTE & $83.64 \pm 1.84$ & $83.57 \pm 1.84$ \\
+        SVM-RBF + SMOTE & $79.00 \pm 1.88$ & $79.15 \pm 1.87$ \\
+        XGBoost + SMOTE & $87.59 \pm 1.07$ & $87.57 \pm 1.06$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\FloatBarrier
+\subsection{Multi-Seed Robustness}
+\label{subsec:multi-seed}
+
+Table~\ref{tab:multi-seed-runs} reports five complete experimental runs with different random states. XGBoost with SMOTE was consistently selected as the best-performing model across random states 42, 2026, 2203, 1512, and 999. The holdout \MacroFone{} ranged from 86.71\% to 89.39\%. The range across seeds reflects sensitivity to group assignment under the current protocol rather than confirming stability across broader conditions.
+
+\begin{table}[H]
+    \centering
+    \caption{Results across random states. Values are percentages.}
+    \label{tab:multi-seed-runs}
+    \begin{tabular}{rlrrr}
+        \toprule
+        Seed & Best model & Holdout accuracy & Holdout \MacroFone{} & CV \MacroFone{} \\
+        \midrule
+        42 & XGBoost + SMOTE & 87.61 & 87.67 & 87.57 \\
+        2026 & XGBoost + SMOTE & 86.70 & 86.71 & 87.39 \\
+        2203 & XGBoost + SMOTE & 89.43 & 89.39 & 86.66 \\
+        1512 & XGBoost + SMOTE & 87.31 & 87.37 & 87.79 \\
+        999 & XGBoost + SMOTE & 88.67 & 88.64 & 87.29 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The aggregate results in Table~\ref{tab:multi-seed-aggregate} show a holdout \MacroFone{} of $87.96 \pm 1.06\%$ and a cross-validation \MacroFone{} of $87.34 \pm 0.43\%$. The larger standard deviation on the holdout metrics compared with the cross-validation metrics is consistent with the interpretation that the group-aware holdout split is sensitive to which signal groups are selected.
+
+\begin{table}[H]
+    \centering
+    \caption{Aggregate multi-seed performance across five complete experimental runs. \(\pm\) denotes standard deviation across the five random states. Values are percentages.}
+    \label{tab:multi-seed-aggregate}
+    \begin{tabular}{lrrr}
+        \toprule
+        Metric & Mean $\pm$ std. & Min. & Max. \\
+        \midrule
+        Holdout accuracy & $87.94 \pm 1.10$ & 86.70 & 89.43 \\
+        Holdout \MacroFone{} & $87.96 \pm 1.06$ & 86.71 & 89.39 \\
+        CV accuracy & $87.35 \pm 0.43$ & 86.66 & 87.79 \\
+        CV \MacroFone{} & $87.34 \pm 0.43$ & 86.66 & 87.79 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{Auxiliary RF-Based Normalization Ablation}
+\label{subsec:ablation}
+
+Table~\ref{tab:normalization-ablation} summarizes an auxiliary signal-normalization ablation conducted under a lighter RF-based configuration; it should not be interpreted as a direct ablation of the main XGBoost + SMOTE model. This experiment used RandomForestClassifier with 100 trees and did not use SMOTE. The reported 84.09\% value for the original feature configuration is pooled five-fold \MacroFone{} from this RF-based ablation, not a holdout \MacroFone{}. It is therefore not directly comparable to the main XGBoost + SMOTE holdout \MacroFone{} of 87.67\%. This ablation is retained as an auxiliary exploratory diagnostic because it was run under a lighter RF-based configuration, and it is not intended as a direct ablation of the final XGBoost + SMOTE model.
+
+\begin{table}[H]
+    \centering
+    \caption{Auxiliary RF-based normalization ablation. Values are pooled five-fold CV macro-F1 percentages; they are not directly comparable to the main XGBoost + SMOTE holdout macro-F1 results.}
+    \label{tab:normalization-ablation}
+    \begin{tabular}{lr}
+        \toprule
+        Setting & Pooled five-fold \MacroFone{} \\
+        \midrule
+        Original features & 84.09 \\
+        Remove DC & 84.02 \\
+        RMS normalization & 80.56 \\
+        Peak normalization & 79.81 \\
+        23 amplitude-independent features & 77.99 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+These results suggest that amplitude- and energy-related information contributes to classification performance under the current dataset. At the same time, reliance on such information may create sensitivity to tapping force, microphone position, recording device, or session-specific acquisition conditions. The ablation is consistent with amplitude- and energy-related features contributing under this RF-based configuration, and it motivates stronger acquisition controls in future work; it should not be interpreted as causal evidence about the main XGBoost model's feature reliance.
+
+\subsection{Signal Quality and Clipping}
+\label{subsec:signal-quality}
+
+Signal clipping was not uniformly distributed across classes. As shown in Table~\ref{tab:clipping-analysis}, the observed high-clipping window rate, defined as the percentage of windows with \texttt{clip\_ratio} greater than 5\%, was much lower for \ClassXanh{} than for \ClassChin{} and \ClassVuaChin{}. This class-dependent high-clipping pattern should be treated as an uncontrolled acquisition confound and a limitation, not as a controlled or interpretable source of variation.
+
+\begin{table}[H]
+    \centering
+    \caption{Observed high-clipping window rate by class, where high clipping denotes windows with \texttt{clip\_ratio} greater than 5\%.}
+    \label{tab:clipping-analysis}
+    \begin{tabular}{lr}
+        \toprule
+        Class & High-clipping windows (\%) \\
+        \midrule
+        \ClassXanh{} & 1.46 \\
+        \ClassChin{} & 13.11 \\
+        \ClassVuaChin{} & 9.79 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Class-dependent clipping may interact with amplitude- and energy-related features. Future data collection should therefore include stricter recording-level controls, clipping checks, and cross-session validation before making broader-use claims.
+
+\subsection{Interpretation}
+\label{subsec:results-interpretation}
+
+Overall, the results indicate that the proposed pipeline achieves non-trivial classification performance for non-destructive durian ripeness classification under the current dataset, current group definition, and current acquisition setting. The consistent selection of XGBoost with SMOTE across five complete experimental runs suggests that boosted-tree models performed best among the compared model families for the current handcrafted acoustic feature representation. However, the results should not be interpreted as a complete solution for durian ripeness classification or as evidence of readiness for broader use.
+
+The group-aware protocol is designed to reduce window-level leakage risk by keeping windows from the same group together during splitting. Because the available group identifiers may not correspond to verified physical fruit identities, the holdout results should be interpreted as performance on unseen groups/signals under the current group definition, not as confirmed fruit-level generalization.
+
+\FloatBarrier

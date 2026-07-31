@@ -1,0 +1,20 @@
+\section{Introduction}
+\label{sec:introduction}
+
+Durian ripeness assessment is commonly performed using human experience, including visual inspection, smell, and tapping. These practices can be effective in familiar settings, but they remain subjective and may vary across handlers, cultivars, devices, and collection conditions. Non-destructive sensing methods provide a complementary direction for assessing fruit quality without cutting or damaging the fruit \citep{liAdvancesNonDestructiveEarly2018,liuNonDestructiveDetectionFruit2025}. Among these methods, acoustic tapping is attractive because the recorded response may reflect mechanical and structural properties of the fruit while requiring relatively simple instrumentation \citep{phoophuangpairojDurianRipenessStriking2014,nguyenMachineLearningBasedAcoustic2025,orkwehaRFAConvKANNovelDeep2025,phoophuangpairojComputerizedUnripeRipe2013}.
+
+This work frames durian ripeness classification as an acoustic signal-processing and machine-learning problem. Instead of relying on raw recordings directly, the proposed pipeline segments tapping signals into fixed-length windows and extracts handcrafted features from both the raw signal and a multi-resolution wavelet representation. The discrete wavelet transform (DWT) decomposes each acoustic window into coefficient bands, and the final feature vector is formed from raw-domain and wavelet-domain statistics. This representation is intended to capture frequency-localized and transient properties of the tapping response \citep{chenWatermelonRipenessDetection2018,chenNondestructiveAcousticScreening2021}.
+
+A central challenge in windowed acoustic classification is evaluation leakage. When multiple windows are produced from the same source signal or signal column, randomly splitting individual windows can place highly related samples in both training and test sets. This may produce overly optimistic results that reflect source overlap rather than generalization to unseen signals \citep{hammerlaLetsNotStick2015,brookshireDataLeakageDeep2024}. For this reason, the evaluation in this paper uses group-aware splitting so that all windows associated with the same group remain in the same partition. Scaling and synthetic oversampling are also applied only within the training portion of each split, so preprocessing does not use validation or holdout information.
+
+The paper makes the following contributions:
+
+\begin{enumerate}
+    \item A DWT-supported handcrafted acoustic feature pipeline for durian tapping signals, using 2048-sample windows and raw-domain and wavelet-domain statistical features.
+    \item A leakage-aware grouped evaluation protocol based on group-aware holdout testing and StratifiedGroupKFold cross-validation.
+    \item Fold-local StandardScaler and SMOTE application to avoid preprocessing and resampling leakage.
+    \item A comparative evaluation of Random Forest, SVM-RBF, and XGBoost under the same model-selection protocol.
+    \item Repeated-seed reporting, normalization ablation, and signal-quality analysis to contextualize robustness and acquisition limitations.
+\end{enumerate}
+
+Among the compared models and under the current protocol, XGBoost with SMOTE was consistently selected as the best-performing model across five complete experimental runs, with aggregate holdout \MacroFone{} of $87.96 \pm 1.06\%$ and cross-validation \MacroFone{} of $87.34 \pm 0.43\%$. The scope of this claim is intentionally bounded. The results indicate that the proposed pipeline achieves non-trivial classification performance under the current dataset and group-aware protocol, and they should be interpreted as evidence of performance on unseen groups/signals under the current group definition, not as confirmed physical fruit-level, cross-device, cross-session, or field generalization.

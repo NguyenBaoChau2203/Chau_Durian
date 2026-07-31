@@ -1,0 +1,56 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{placeins}
+\usepackage[hidelinks]{hyperref}
+\usepackage[numbers,sort&compress]{natbib}
+\usetikzlibrary{arrows.meta,positioning}
+
+% Class-label macros use ASCII transliterations so this starter compiles with
+% common pdfLaTeX setups. Replace with the official Vietnamese labels if the
+% final venue template supports them.
+\newcommand{\ClassXanh}{\texttt{Xanh}}
+\newcommand{\ClassChin}{\texttt{Chin}}
+\newcommand{\ClassVuaChin}{\texttt{Vua chin}}
+\newcommand{\MacroFone}{macro-F1}
+
+\title{Leakage-Aware Acoustic Signal Processing for Non-Destructive Durian Ripeness Classification Using Machine Learning}
+\author{Nguyen Bao Chau\\
+Institute of Digital Technology\\
+Thu Dau Mot University\\
+Ho Chi Minh City, Vietnam\\
+\texttt{2424802010046@student.tdmu.edu.vn}}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+This paper addresses durian ripeness classification from tapping-acoustic signals using a leakage-aware evaluation protocol for windowed acoustic data. Windowed acoustic datasets can suffer from evaluation leakage when related windows from the same signal source are split across the training and test partitions. To reduce window-level leakage risk, we segment signals into 2048-sample windows, apply a three-level Daubechies-2 discrete wavelet transform, compute handcrafted acoustic features, and use a feature whitelist to exclude metadata-like inputs. The evaluation uses a group-aware holdout split, StratifiedGroupKFold cross-validation, and fold-local StandardScaler and SMOTE. Random Forest, SVM-RBF, and XGBoost are compared under the same protocol. XGBoost with SMOTE was consistently selected as the best-performing model, achieving an aggregate holdout \MacroFone{} of $87.96 \pm 1.06\%$ and aggregate cross-validation \MacroFone{} of $87.34 \pm 0.43\%$ across five runs, with \(\pm\) denoting standard deviation across random states. These results indicate that the proposed pipeline achieves non-trivial classification performance on the current dataset under the current group-aware protocol, but they measure performance on unseen groups/signals under the current group definition rather than verified physical fruit-level or field generalization.
+\end{abstract}
+
+\noindent\textbf{Keywords:} durian ripeness classification; acoustic signal processing; non-destructive testing; discrete wavelet transform; group-aware evaluation; data leakage; machine learning
+
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_methodology}
+\input{sections/04_experiments}
+\input{sections/05_results}
+\input{sections/06_limitations}
+\input{sections/07_conclusion}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

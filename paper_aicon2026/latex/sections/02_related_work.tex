@@ -1,0 +1,38 @@
+\section{Related Work}
+\label{sec:related-work}
+
+\subsection{Non-Destructive Fruit Ripeness Assessment}
+
+Non-destructive fruit assessment aims to estimate maturity, firmness, internal quality, or ripeness without cutting or damaging the sample. Prior work has explored optical imaging, spectroscopy, electronic noses, vibration sensing, and acoustic response analysis as complementary sensing modalities \citep{liAdvancesNonDestructiveEarly2018,liuNonDestructiveDetectionFruit2025}. These approaches differ in what physical property they observe: spectral and imaging methods mainly measure surface or optical responses, while acoustic and vibration methods observe a mechanical response that may be affected by stiffness, damping, and internal structure.
+
+Durian has also been studied with non-acoustic sensing. Visible spectroscopy of the spine and near-infrared spectroscopy have both been used for durian maturity classification \citep{timkhumNondestructiveClassificationDurian2012,ditcharoenImprovingNondestructiveMaturity2023}. These studies establish durian ripeness assessment as a relevant non-destructive sensing problem, but they rely on optical or spectroscopic measurements rather than tapping-acoustic signals.
+
+\subsection{Acoustic Tapping and Impulse-Response Analysis}
+
+Acoustic fruit assessment commonly uses tapping, knocking, impact response, or resonance-like signals to probe mechanical properties of agricultural products. Wavelet-based acoustic impulse-response analysis has been applied to watermelon, and acoustic screening has been studied for pineapple ripeness \citep{chenWatermelonRipenessDetection2018,chenNondestructiveAcousticScreening2021}. These studies support acoustic sensing as a practical direction for fruit quality assessment, while also illustrating the need for signal conditioning and careful feature extraction.
+
+For durian specifically, prior work has modeled striking or knocking sounds using sequence models, acoustic recognition pipelines, and more recent machine-learning or deep-learning systems \citep{phoophuangpairojDurianRipenessStriking2014,phoophuangpairojComputerizedUnripeRipe2013,nguyenMachineLearningBasedAcoustic2025,orkwehaRFAConvKANNovelDeep2025}. The present study follows this durian-acoustic line of work, but it focuses on a classical handcrafted-feature pipeline evaluated under a group-aware protocol for windowed tapping signals.
+
+\subsection{Wavelet-Based Acoustic Feature Extraction}
+
+Tapping and impulse-response signals are short, transient, and non-stationary. Wavelet-based representations are therefore attractive because they summarize signal content at multiple resolutions. In fruit acoustics, wavelet multiresolution decomposition and wavelet-kernel methods have been used for acoustic impulse-response or screening tasks \citep{chenWatermelonRipenessDetection2018,chenNondestructiveAcousticScreening2021}. These papers provide application-level support for using wavelet representations in acoustic fruit analysis, rather than serving as foundational theory for all wavelet signal processing.
+
+In this work, DWT is used as one stage of feature engineering. It decomposes each 2048-sample acoustic window into coefficient bands. The final 69-dimensional feature vector is then formed by handcrafted statistics computed from both the raw-domain samples and the DWT coefficient bands, rather than being produced directly by the transform itself.
+
+\subsection{Leakage-Aware and Group-Aware Evaluation}
+
+Windowed signal datasets can contain many samples derived from the same original recording, source column, subject, or acquisition unit. If such related windows are randomly divided across the training and test partitions, estimated performance can reflect shared source-specific information rather than robust classification behavior. Similar concerns have been documented in activity-recognition and EEG settings, where segment-level or similarity-driven splitting can overestimate performance \citep{hammerlaLetsNotStick2015,brookshireDataLeakageDeep2024}.
+
+This issue is directly relevant to durian tapping data because many windows can be produced from the same signal source. The present study therefore uses group-aware holdout testing and StratifiedGroupKFold cross-validation to keep windows from the same group in the same partition. This protocol is intended to reduce window-level leakage risk and to evaluate performance on unseen groups/signals under the current group definition.
+
+\subsection{Imbalanced Learning and Fold-Safe Resampling}
+
+Agricultural datasets may contain uneven class distributions, making accuracy alone insufficient for model selection. SMOTE is a standard synthetic oversampling method for imbalanced learning \citep{chawlaSMOTESyntheticMinority2002}. However, resampling can also introduce optimistic bias if it is applied before cross-validation or before holdout splitting. Prior studies on imbalanced evaluation and radiomics demonstrate that oversampling should be confined to the training data within each validation split \citep{santosCrossValidationImbalancedDatasets2018,demirciogluApplyingOversamplingCrossvalidation2024}.
+
+For this reason, SMOTE is treated only as a training-fold operation in this paper. It is fitted after each group-aware split on the training portion only, and it is never fitted on validation or holdout test data. This design aligns the resampling procedure with the leakage-aware evaluation protocol.
+
+\subsection{Positioning of the Present Study}
+
+Taken together, prior work supports non-destructive fruit sensing, acoustic tapping for fruit assessment, and wavelet-based representations for acoustic fruit signals. Existing durian-acoustic studies also show that knocking or striking sounds can be used as inputs to machine-learning systems. The contribution of the present study is therefore not simply the use of acoustic features. Rather, it combines windowed durian tapping signals, DWT-supported handcrafted feature extraction, fold-local preprocessing and SMOTE, and group-aware evaluation in a single experimental protocol. Existing durian-acoustic studies do not typically emphasize the combined handling of DWT-supported handcrafted features, fold-local resampling, group-aware splitting, and repeated-seed reporting for windowed tapping signals.
+
+This positioning is intentionally conservative. The study reports performance under the current dataset and current group definition. It does not claim readiness for broader use or verified generalization beyond unseen groups/signals in this evaluation setting.
