@@ -1,44 +1,43 @@
-# 🤖 AI Context — Tóm tắt dự án
+# DurianSoundAI — Project brief
 
-> **File này dành cho AI đọc.** Nếu bạn là AI assistant, hãy đọc file này trước tiên để hiểu dự án.
+Đọc `AGENTS.md` trước; file đó là nguồn chuẩn cho claim scope và quy tắc review.
 
-## Dự án là gì?
-**Phân loại độ chín sầu riêng bằng Machine Learning** — sử dụng tín hiệu âm thanh gõ vỏ sầu riêng.
+## Mục tiêu
 
-## Ba lớp phân loại
-- **Xanh (Unripe)** = Label 0
-- **Chín (Ripe)** = Label 1  
-- **Vừa chín (Mid-ripe)** = Label 2
+Phân loại ba trạng thái chín của sầu riêng từ tín hiệu âm thanh gõ vỏ:
 
-## Pipeline kỹ thuật
-```
-Raw CSV (âm thanh gõ) → Windowing (2048 samples) → DWT db2 3-level → 69 features → XGBoost → Prediction
-```
+- `0`: Xanh / unripe
+- `1`: Chín / ripe
+- `2`: Vừa chín / mid-ripe
 
-## Mô hình hiện tại: v3/v4 — Hardened Pipeline (XGBoost/RF)
-- **Status**: Pipeline đã được cứng hóa (hardened) chống data leakage và metadata contamination.
-- **Evaluation**: 
-  - Group-aware 5-Fold Cross-Validation (trên tập Train).
-  - 20% Held-out Test Set (độc lập hoàn toàn theo group).
-- **Hardening Features**:
-  - Whitelist đặc trưng âm học (`Raw_`, `L1_`, `L2_`, `L3_`).
-  - Fail-fast validation cho `NaN` và `Inf`.
-  - Chuẩn hóa nhãn `label` đồng bộ với CSV v3.
-- **Features**: 69 đặc trưng wavelet nâng cao.
-- **SMOTE**: Áp dụng nội bộ trong pipeline (chỉ tập Train).
+## Pipeline hiện tại
 
-## Cấu trúc thư mục quan trọng
-- `data/Raw/[Xanh|Chin|Vua]/` — CSV gốc (tín hiệu âm thanh)
-- `data/Processed/` — CSV đã trích xuất features
-- `data/Models/` — Model .pkl đã huấn luyện
-- `DataAnalyzer/scripts/feature_extraction/` — Code trích xuất đặc trưng
-- `DataAnalyzer/scripts/training/` — Code huấn luyện
-- `DataAnalyzer/scripts/prediction/` — Code demo dự đoán
-- `DataAnalyzer/ModelHistory/` — Lịch sử các phiên bản model
+`11 raw CSV -> 545 source signals -> 96 non-overlapping windows/signal -> DWT db2 level 3 -> 69 features -> grouped classical-ML pipelines`
 
-## Files chính cho AI tham khảo thêm
-- `PROJECT.md` — Mô tả chi tiết toàn bộ dự án
-- `.ai-context/CURRENT_STATUS.md` — Đang làm gì, ở đâu
-- `.ai-context/CONVENTIONS.md` — Quy ước coding
-- `.ai-context/journal/` — Nhật ký hàng ngày
-- `DataAnalyzer/ModelHistory/CHANGELOG.md` — Lịch sử cải tiến mô hình
+Pipeline chính:
+
+- Feature extraction: `src/features/extract_features_v3_all_columns.py`
+- Training: `src/models/train_model_advanced.py`
+- Inference demo: `src/inference/predict_live_advanced.py`
+- Features: `data/Processed/durian_features_v3_all_columns.csv`
+- Promoted model metadata: `models/training_metadata.json`
+
+## Phạm vi bằng chứng
+
+- `group_id` hiện là `source_file + source_column`; chưa có `fruit_id`, device, session, operator hoặc location được kiểm chứng.
+- Group-aware split chỉ hỗ trợ kết luận trên unseen signal groups theo định nghĩa hiện tại.
+- Scaler và SMOTE của advanced trainer nằm trong fold-local pipeline.
+- XGBoost + SMOTE là mô hình tốt nhất trong các pipeline đã so sánh theo protocol hiện tại.
+- Holdout đã được xem qua nhiều seed/run và không còn là holdout cuối hoàn toàn độc lập.
+- Metric báo cáo hiện là window-level; demo majority-vote ở signal level chưa có metric tương ứng.
+
+Không diễn giải demo ngẫu nhiên trên raw data của repository như independent validation và không claim fruit/field/device/session generalization hoặc zero leakage.
+
+## Tài liệu tiếp theo
+
+- `.ai-context/EXPERIMENT_RULES.md`
+- `.ai-context/CONVENTIONS.md`
+- `.ai-context/CURRENT_STATUS.md`
+- `docs/data-collection-protocol.md`
+- `docs/experiment-protocol.md`
+- `experiments/run_history/index.csv`

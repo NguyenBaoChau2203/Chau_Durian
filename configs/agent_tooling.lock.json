@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-07-31",
+  "global_plugins": [
+    {
+      "id": "agent-skills@agent-skills",
+      "source": "https://github.com/addyosmani/agent-skills",
+      "version": "1.0.0",
+      "revision": "7829ffd90d973b6325f5f12f1b1226dcace74443",
+      "license": "MIT"
+    },
+    {
+      "id": "ponytail@ponytail",
+      "source": "https://github.com/DietrichGebert/ponytail",
+      "version": "4.8.4",
+      "revision": "16f29800fd2681bdf24f3eb4ccffe38be3baec6b",
+      "license": "MIT",
+      "default_mode": "off",
+      "note": "Review and trust lifecycle hooks in Codex before enabling explicitly."
+    }
+  ],
+  "project_skills": [
+    {
+      "names": [
+        "exploratory-data-analysis",
+        "scientific-visualization"
+      ],
+      "source": "https://github.com/K-Dense-AI/scientific-agent-skills",
+      "revision": "ab2f84ab10597c59fac186ecda6d5edd5dcc8b92",
+      "install_root": ".agents/skills"
+    },
+    {
+      "names": [
+        "skill-scanner"
+      ],
+      "source": "https://github.com/getsentry/skills",
+      "revision": "e7a87fa72645158f9b5e722cbb1c7e09266f48f1",
+      "license": "Apache-2.0",
+      "install_root": ".agents/skills"
+    }
+  ],
+  "tools": [
+    {
+      "package": "@fission-ai/openspec",
+      "version": "1.6.0",
+      "scope": "npm-global",
+      "updated_project_adapters": [
+        "antigravity",
+        "claude",
+        "codex",
+        "gemini"
+      ]
+    }
+  ]
+}

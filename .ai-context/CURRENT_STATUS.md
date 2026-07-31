@@ -269,9 +269,9 @@ Avoid saying:
 ## Dữ liệu và pipeline hiện tại
 
 - Dữ liệu thô đang nằm ở `data/raw/[unripe|ripe|mid_ripe]/`.
-- Báo cáo kiểm kê dữ liệu thô v3: `data/processed/raw_inventory_v3.csv`.
-- File feature v2 kế thừa: `data/processed/durian_features_advanced.csv`.
-- File feature v3 đọc toàn bộ cột: `data/processed/durian_features_v3_all_columns.csv`.
+- Báo cáo kiểm kê dữ liệu thô v3: `data/Processed/raw_inventory_v3.csv`.
+- File feature v2 kế thừa: `data/Processed/durian_features_advanced.csv`.
+- File feature v3 đọc toàn bộ cột: `data/Processed/durian_features_v3_all_columns.csv`.
 - Model hiện tại: `models/best_durian_model_advanced.pkl`.
 - Metadata/model kế thừa chưa đồng bộ với feature v3, nên không dùng làm nguồn kết luận duy nhất:
   - `models/training_metadata.json` ghi 1728 mẫu cho pipeline cũ.
@@ -294,7 +294,7 @@ Avoid saying:
 ## Phát hiện rủi ro và trạng thái xử lý
 
 1. ✅ CSV thô có nhiều cột tín hiệu: Đã khắc phục bằng pipeline v3 (`extract_features_v3_all_columns.py`) đọc toàn bộ cột.
-2. ✅ Rò rỉ dữ liệu (Data Leakage): Đã khắc phục bằng Group-aware CV và Group-aware 20% Holdout Split.
+2. ✅ Rủi ro leakage giữa các window cùng signal đã được giảm bằng Group-aware CV và Group-aware 20% Holdout theo `group_id` hiện tại; không được diễn giải là leakage-free hoặc fruit-level split.
 3. 🟨 Feature quan trọng nghiêng về năng lượng: Đã lượng hóa qua ablation v4, cần thận trọng khi diễn giải.
 4. ✅ Clipping: Đã lượng hóa qua ablation v4, đã thêm kiểm tra và loại bỏ window lỗi.
 5. ✅ Metadata Leakage: Đã khắc phục bằng Feature Whitelisting (chỉ lấy `Raw_`, `L1_`, `L2_`, `L3_`).
@@ -312,7 +312,7 @@ Avoid saying:
 ## Pipeline feature v3 đã tạo
 
 - Script mới: `src/features/extract_features_v3_all_columns.py`.
-- Output mới: `data/processed/durian_features_v3_all_columns.csv`.
+- Output mới: `data/Processed/durian_features_v3_all_columns.csv`.
 - Feature file có `52320` dòng và `79` cột: `10` metadata + `69` feature hiện tại.
 - Metadata theo window gồm `source_file`, `source_column`, `raw_label`, `label`, `window_id`, `start_sample`, `end_sample`, `group_id`, `clip_count`, `clip_ratio`.
 - Số `group_id` duy nhất: `545`, khớp tổng số tín hiệu/cột.
@@ -324,7 +324,7 @@ Avoid saying:
 
 ## Nền tảng metadata cho test độc lập theo trái/source
 
-- Template metadata nguồn mới: `data/processed/source_metadata_template.csv`.
+- Template metadata nguồn mới: `data/Processed/source_metadata_template.csv`.
 - Template có `545` dòng, mỗi dòng là một source hiện tại theo `source_file + source_column`; số group duy nhất cũng là `545`.
 - Các cột `fruit_id`, `durian_variety`, `label_status`, `collection_date`, `device`, `tap_position`, `tap_count`, `tapper`, `collection_conditions`, `collection_session_id` và `notes` đang để trống vì dữ liệu hiện tại không có thông tin thật để điền. Không tự bịa `fruit_id`.
 - Protocol thu dữ liệu mới: `docs/data-collection-protocol.md`.
@@ -380,7 +380,7 @@ Artifacts chính:
 - Mục tiêu: lượng hóa clipping tại `-32768`/`32767` theo lớp, source và window; sau đó so sánh metric khi giữ toàn bộ window, loại window `clip_ratio > 5%`, và giữ window kèm cờ high-clip.
 - Đánh giá chính: group-level 5-fold CV bằng cùng `group_id = source_file + source_column`.
 - Model dùng cho ablation: `RandomForestClassifier` với `class_weight="balanced"`.
-- Không sửa dữ liệu thô; script chỉ đọc `data/processed/durian_features_v3_all_columns.csv`.
+- Không sửa dữ liệu thô; script chỉ đọc `data/Processed/durian_features_v3_all_columns.csv`.
 - Metadata `clip_count`, `clip_ratio`, `source_file`, `source_column`, `group_id` không đưa vào `X`; riêng cấu hình 3 thêm cờ nhị phân `high_clip_gt_5pct` để kiểm tra chẩn đoán.
 
 Clipping theo lớp:
